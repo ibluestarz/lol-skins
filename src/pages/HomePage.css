@@ -1,0 +1,81 @@
+.home {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 2.75rem);
+  padding-top: clamp(1rem, 4vw, 2.5rem);
+}
+
+.home__intro {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.home__title {
+  font-size: clamp(2.125rem, 6.4vw, 4.25rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.home__subtitle {
+  color: var(--muted);
+  font: 600 clamp(1.125rem, 2vw, 1.375rem) / 1.2 var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+/*
+ * Bureau : Best en grande carte sur deux rangées à gauche, 2 × 2 à droite, Skin Rarity en bandeau.
+ * L'ordre du DOM suit l'ordre de lecture (et donc de tabulation).
+ */
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  grid-template-rows: repeat(2, minmax(13.5rem, 15.5rem)) minmax(10rem, 11.5rem);
+  grid-template-areas:
+    'best full lines'
+    'best single multi'
+    'rarity rarity rarity';
+  gap: clamp(0.875rem, 1.6vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mode-grid__item[data-mode='best'] { grid-area: best; }
+.mode-grid__item[data-mode='full'] { grid-area: full; }
+.mode-grid__item[data-mode='lines'] { grid-area: lines; }
+.mode-grid__item[data-mode='single'] { grid-area: single; }
+.mode-grid__item[data-mode='multi'] { grid-area: multi; }
+.mode-grid__item[data-mode='rarity'] { grid-area: rarity; }
+
+/* Sous 1100 px : deux colonnes, la grande carte en haut. */
+@container shell (width < 1100px) {
+  .mode-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(17rem, 20rem) repeat(2, minmax(13rem, 14.5rem)) minmax(10rem, 11rem);
+    grid-template-areas:
+      'best best'
+      'full lines'
+      'single multi'
+      'rarity rarity';
+  }
+}
+
+/* Mobile : six cartes horizontales identiques, empilées. */
+@container shell (width < 700px) {
+  .home__intro {
+    gap: 0.5rem;
+  }
+
+  .mode-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-template-areas: none;
+    grid-auto-rows: 128px;
+    gap: 0.75rem;
+  }
+
+  .mode-grid__item[data-mode] {
+    grid-area: auto;
+  }
+}

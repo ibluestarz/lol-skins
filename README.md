@@ -48,8 +48,14 @@ Cloudflare Workers Static Assets, configuration dans `wrangler.jsonc` : Worker s
 
 ```text
 src/
+  app/         routeur (react-router), layout, résolution des routes de mode
+  components/  Header, ThemeToggle, ModeCard, Footer
   domain/      logique pure, sans React ni DOM (typecheck sans lib DOM) — T07
-  ui/          styles et composants — T04
+  feedback/    annonces aria-live et toasts (FeedbackProvider)
+  home/        les six modes de l'accueil (titres, phrases, splashs)
+  pages/       accueil, pages d'attente des modes, 404
+  theme/       thème Light/Dark : résolution (aussi dans le script inline d'index.html), stockage, synchro
+  ui/          tokens.css (jetons sémantiques) et base.css
   legal.ts     mentions Riot et crédits, à l'identique de docs/policy.md §3
 tests/e2e/     Playwright
 public/        fichiers statiques, dont _headers (en-têtes Cloudflare)

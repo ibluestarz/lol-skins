@@ -11,6 +11,8 @@ Ne jamais perdre le travail d'un joueur et l'informer quand la sauvegarde échou
 ## Entrées
 Clé `league-of-skins:v1` du prototype : `{ v, theme, drafts, lastScope, savedAt }`.
 
+> Note de T04 : le thème est déjà stocké seul sous `league-of-skins:theme` (`"light"` ou `"dark"`), lu par le script inline d'`index.html` avant le premier rendu (`src/theme/resolve.ts`). Si T11 le range dans `v1`, il faut migrer cette clé **et** mettre à jour le script inline, sinon le flash revient.
+
 ## Sorties
 Module de stockage, migrations, tests.
 

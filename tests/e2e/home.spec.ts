@@ -1,44 +1,183 @@
+// Les callbacks de page.evaluate s'exécutent dans le navigateur.
+/// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { LEGAL_JIBBER_JABBER_NOTICE, RIOT_NOTICE, SOURCE_CREDITS } from '../../src/legal.ts';
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test.describe(`home (${colorScheme})`, () => {
-    test.use({ colorScheme });
+/** Ordre de lecture attendu (grande carte, 2 × 2, bandeau) et destination de chaque carte. */
+const CARDS = [
+  { name: 'Best Skin per Champion', href: '/edit/best' },
+  { name: 'Full Collection', href: '/edit/full' },
+  { name: 'Skin Lines', href: '/select/lines' },
+  { name: 'Single Champion', href: '/select/single' },
+  { name: 'Selected Champions', href: '/select/multi' },
+  { name: 'Skin Rarity', href: '/select/rarity' },
+] as const;
 
-    test('renders an English page with the product name', async ({ page }) => {
-      const errors: string[] = [];
-      page.on('pageerror', (e) => errors.push(e.message));
+function modeCards(page: Page) {
+  return page.getByRole('list', { name: 'Choose a tier list' }).getByRole('link');
+}
+
+async function axeBlocking(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+}
+
+test.describe('home', () => {
+  test('renders the brand, the prompt and six mode cards in reading order', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/');
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveTitle('Choose a tier list — League of Skins');
+    await expect(page.getByRole('heading', { level: 1, name: 'League of Skins' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Choose a tier list' })).toBeVisible();
+
+    const cards = modeCards(page);
+    await expect(cards).toHaveCount(6);
+    for (const [i, card] of CARDS.entries()) {
+      // Nom = texte visible : le titre d'abord, puis la phrase courte.
+      await expect(cards.nth(i)).toHaveAccessibleName(new RegExp(`^${card.name} \\S`));
+      await expect(cards.nth(i).getByRole('heading', { level: 3 })).toHaveText(card.name);
+      await expect(cards.nth(i)).toHaveAttribute('href', card.href);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('every card is reachable with Tab and opens with Enter', async ({ page }) => {
+    for (const card of CARDS) {
       await page.goto('/');
+      await expect(modeCards(page)).toHaveCount(6);
+      // Depuis le début du document : lien d'évitement, bascule de thème, puis les cartes dans l'ordre.
+      let reached = false;
+      for (let i = 0; i < 12 && !reached; i++) {
+        await page.keyboard.press('Tab');
+        reached = await page.evaluate((href) => document.activeElement?.getAttribute('href') === href, card.href);
+      }
+      expect(reached, `Tab never reached ${card.name}`).toBe(true);
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(card.href);
+      await expect(page.getByRole('heading', { level: 1, name: card.name })).toBeVisible();
+      await expect(page).toHaveTitle(`${card.name} — League of Skins`);
+    }
+  });
 
-      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-      await expect(page).toHaveTitle(/League of Skins/);
-      await expect(page.getByRole('heading', { level: 1, name: 'League of Skins' })).toBeVisible();
-      await expect(page.getByRole('main')).toBeVisible();
-      expect(errors).toEqual([]);
-    });
+  test('tab order follows the visual order', async ({ page }) => {
+    await page.goto('/');
+    await expect(modeCards(page)).toHaveCount(6);
+    const order: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab');
+      order.push(await page.evaluate(() => document.activeElement?.getAttribute('href') ?? document.activeElement?.getAttribute('aria-label') ?? ''));
+    }
+    // Lien d'évitement, bascule de thème, puis les six cartes.
+    expect(order[0]).toBe('#main');
+    expect(order[1]).toMatch(/^Switch to (dark|light) mode$/);
+    expect(order.slice(2)).toEqual(CARDS.map((c) => c.href));
+  });
 
-    test('shows the Riot notices and source credits verbatim', async ({ page }) => {
-      await page.goto('/');
+  test('desktop layout: large Best card on the left, 2 × 2 on the right, Rarity banner below', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1440', 'desktop layout only');
+    await page.goto('/');
+    const box = async (i: number) => {
+      const b = await modeCards(page).nth(i).boundingBox();
+      if (!b) throw new Error(`card ${i} is not visible`);
+      return b;
+    };
+    const [best, full, lines, single, multi, rarity] = [await box(0), await box(1), await box(2), await box(3), await box(4), await box(5)];
+
+    expect(best.x).toBeLessThan(full.x);
+    expect(best.width).toBeGreaterThan(full.width);
+    expect(best.height).toBeGreaterThan(full.height * 1.8);
+    expect(Math.abs(full.y - lines.y)).toBeLessThan(1);
+    expect(Math.abs(single.y - multi.y)).toBeLessThan(1);
+    expect(single.y).toBeGreaterThan(full.y);
+    expect(rarity.y).toBeGreaterThan(best.y + best.height);
+    expect(Math.abs(rarity.width - (lines.x + lines.width - best.x))).toBeLessThan(1);
+  });
+
+  test('mobile layout: six stacked 128 px cards, no horizontal scroll', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile-360', 'mobile layout only');
+    await page.goto('/');
+    const cards = modeCards(page);
+    await expect(cards).toHaveCount(6);
+    let previousBottom = 0;
+    for (let i = 0; i < 6; i++) {
+      const box = await cards.nth(i).boundingBox();
+      expect(box?.height).toBeCloseTo(128, 0);
+      expect(box?.y).toBeGreaterThan(previousBottom);
+      previousBottom = (box?.y ?? 0) + (box?.height ?? 0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('has English metadata for search and sharing', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Build tier lists of League of Legends skins/);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'League of Skins — Skin tier lists');
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /\S/);
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', 'League of Skins');
+  });
+});
+
+test.describe('every page', () => {
+  for (const path of ['/', '/select/lines', '/edit/full', '/does-not-exist']) {
+    test(`${path} shows the Riot notices and source credits verbatim`, async ({ page }) => {
+      await page.goto(path);
       const footer = page.getByRole('contentinfo');
       for (const text of [RIOT_NOTICE, LEGAL_JIBBER_JABBER_NOTICE, SOURCE_CREDITS]) {
         await expect(footer.getByText(text, { exact: true })).toBeVisible();
       }
     });
 
-    test('has no serious or critical accessibility violations', async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto('/');
+    test(`${path} has no non-English text`, async ({ page }) => {
+      await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-      const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-      expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+      // Garde-fou simple : aucun caractère accentué du français dans l'interface.
+      expect(await page.locator('body').innerText()).not.toMatch(/[àâäçéèêëîïôöûùüÿœæ]/i);
     });
-  });
-}
 
-test('client routes fall back to the app shell', async ({ page }) => {
-  // vite preview sert index.html pour les routes inconnues, comme `not_found_handling` en production.
-  await page.goto('/select/lines');
-  await expect(page.getByRole('heading', { level: 1, name: 'League of Skins' })).toBeVisible();
+    for (const theme of ['dark', 'light'] as const) {
+      test(`${path} has no serious accessibility violations (${theme})`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
+        await page.goto(path);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const blocking = await axeBlocking(page);
+        expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe('routes', () => {
+  test('the brand in the header goes back home', async ({ page }) => {
+    await page.goto('/edit/best');
+    const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(nav.getByText('Best Skin per Champion')).toHaveAttribute('aria-current', 'page');
+    await nav.getByRole('link', { name: 'League of Skins' }).click();
+    await expect(page).toHaveURL('/');
+    await expect(modeCards(page)).toHaveCount(6);
+  });
+
+  test('moves focus to the main content after navigation', async ({ page }) => {
+    await page.goto('/');
+    await modeCards(page).first().click();
+    await expect(page.locator('main')).toBeFocused();
+  });
+
+  test('a scoped mode opened without a scope goes to its selector', async ({ page }) => {
+    await page.goto('/edit/lines');
+    await expect(page).toHaveURL('/select/lines');
+  });
+
+  test('unknown modes and pages show "Page not found"', async ({ page }) => {
+    for (const path of ['/select/full', '/select/nope', '/edit/best/extra', '/nope']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+    }
+  });
 });

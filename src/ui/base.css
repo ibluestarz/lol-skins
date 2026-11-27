@@ -1,28 +1,4 @@
-/* Socle provisoire (T03). Les jetons sémantiques et la bascule [data-theme] arrivent avec T04. */
-
-:root {
-  color-scheme: light dark;
-  --bg: #f6f4ef;
-  --bg-glow: rgb(176 132 44 / 0.14);
-  --text: #15171c;
-  --text-muted: #4a505c;
-  --accent: #7a5a14;
-  --line: rgb(21 23 28 / 0.12);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0c0e13;
-    --bg-glow: rgb(214 179 106 / 0.12);
-    --text: #f2efe8;
-    --text-muted: #a9adb8;
-    --accent: #d6b36a;
-    --line: rgb(242 239 232 / 0.12);
-  }
-}
+/* Socle : reset, coquille, typographie, accessibilité. Les couleurs viennent de tokens.css. */
 
 *,
 *::before,
@@ -33,24 +9,68 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--bg);
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background:
-    radial-gradient(60rem 36rem at 50% -10%, var(--bg-glow), transparent 70%),
-    var(--bg);
+  background: var(--glow), var(--bg);
   color: var(--text);
-  font: 400 1rem/1.6 var(--font-sans);
+  font: 400 1rem/1.6 var(--font-body);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--cyan);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+/* Le focus programmatique de <main> (changement de route) ne dessine pas d'anneau. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--cyan);
+  color: var(--on-cyan);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .noscript {
@@ -58,125 +78,82 @@ body {
   text-align: center;
 }
 
+/* Coquille : les points de rupture des composants sont des requêtes de conteneur sur « shell ». */
 .shell {
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
+  container: shell / inline-size;
 }
 
-.hero {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1rem;
-  padding: clamp(3rem, 12vh, 8rem) 1.5rem;
-  text-align: center;
+.shell__main {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding: 0 var(--gutter) clamp(2.5rem, 6vw, 4.5rem);
 }
 
-.hero__eyebrow {
-  margin: 0;
-  color: var(--accent);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.hero__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 9vw, 5.5rem);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
-.hero__lead {
-  max-width: 36rem;
-  margin: 0;
-  color: var(--text-muted);
-  font-size: clamp(1rem, 2.4vw, 1.125rem);
-  text-wrap: pretty;
-}
-
-.hero__status {
+/* Bouton principal (cyan) et secondaire, réutilisables. */
+.button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  margin: 0.5rem 0 0;
-  padding: 0.375rem 0.875rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 500;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 1rem/1 var(--font-display);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
-.hero__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: pulse 2.4s var(--ease-out) infinite;
+.button:hover {
+  border-color: var(--cyan);
+  background: var(--surface2);
 }
 
-.legal {
-  display: grid;
-  gap: 0.5rem;
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.5rem 2rem;
-  border-top: 1px solid var(--line);
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  text-align: center;
+.button:active {
+  transform: scale(0.97);
 }
 
-.legal p {
-  margin: 0;
-  text-wrap: pretty;
+.button--primary {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: var(--on-cyan);
 }
 
-/* Sur mobile, les mentions longues se lisent mieux alignées à gauche. */
-@media (max-width: 40rem) {
-  .legal {
-    text-align: start;
-  }
+.button--primary:hover {
+  background: color-mix(in srgb, var(--cyan) 86%, var(--text));
 }
 
-/* Entrée : fondu et léger glissement, décalés. */
+/* Entrée décalée : chaque élément porte --i (son rang). */
 .reveal {
-  animation: reveal 700ms var(--ease-out) both;
+  animation: reveal var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
 }
-.reveal:nth-child(2) { animation-delay: 80ms; }
-.reveal:nth-child(3) { animation-delay: 160ms; }
-.reveal:nth-child(4) { animation-delay: 240ms; }
 
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.8);
+    transform: translateY(10px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;

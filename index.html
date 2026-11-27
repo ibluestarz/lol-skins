@@ -1,14 +1,34 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0e13" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0A1428" />
+    <!-- Thème avant le premier rendu (aucun flash). Même logique que src/theme/resolve.ts (vérifié par resolve.test.ts). -->
+    <script>
+      (function () {
+        var d = document.documentElement, t = null;
+        try { t = localStorage.getItem('league-of-skins:theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        d.setAttribute('data-theme', t);
+        d.style.colorScheme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'light' ? '#F7F5F0' : '#0A1428');
+      })();
+    </script>
+    <title>Choose a tier list — League of Skins</title>
     <meta name="description" content="Build tier lists of League of Legends skins: your whole collection, the best skin per champion, skin lines, single or selected champions, and rarities." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="League of Skins" />
+    <meta property="og:title" content="League of Skins — Skin tier lists" />
+    <meta property="og:description" content="Build tier lists of League of Legends skins: your whole collection, the best skin per champion, skin lines, single or selected champions, and rarities." />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>League of Skins — Skin tier lists</title>
+    <link rel="preconnect" href="https://ddragon.leagueoflegends.com" />
   </head>
   <body>
     <div id="root"></div>

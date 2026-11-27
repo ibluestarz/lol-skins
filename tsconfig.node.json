@@ -17,6 +17,8 @@
     "tests",
     "src/domain",
     "src/legal.ts",
+    "src/theme/resolve.ts",
+    "src/theme/resolve.test.ts",
     "scripts/rules-examples.mjs"
   ]
 }

@@ -1,0 +1,74 @@
+# Design — LEAGUE OF SKINS
+
+Source : canvas Design « LEAGUE OF SKINS » (24 vues, dont « Review 1 » à « Review 4 » pour la refonte). Le prototype `prototype/App.dc.html` fait foi pour les comportements.
+
+## Identité (refonte du 27/11/2026)
+
+- **Typographie :** Cinzel 700, en or, **uniquement** pour le nom LEAGUE OF SKINS. Titres de modes, noms de skins, lettres de rang et filtres en **Barlow Semi Condensed** 600/700. Texte courant en **Inter**.
+- **Couleurs :** palette inspirée du client LoL (bleu nuit, or, cyan). L'or est réservé à la signature (logo). Le cyan sert à la sélection, au focus, à l'emplacement de dépôt et au bouton principal.
+- **Surfaces :** sobres, filets de 1 px, rayons de 8 à 14 px, plus d'espace entre les sections. Pas de cadre doré, pas de néon permanent, pas de verre dépoli.
+- **Illustrations :** le contenu principal.
+  - Accueil : splash en `object-fit: cover`, cadré sur le visage, avec un dégradé sombre limité au bas de l'image (à gauche sur les cartes larges et sur mobile). Le texte reste ivoire #F5EFE3 dans les deux thèmes, pour rester lisible sur le splash.
+  - Rangs et réserve : loading screen recadré en haut (`object-position: 50% 12%`).
+  - Galerie : splash entier (ratio 1215/717).
+- **Mouvements (150 à 420 ms) :** survol (léger soulèvement, contour cyan, zoom de 3–5 % sur l'image), sélection (anneau cyan), dépôt (rebond et halo cyan sur la carte), apparition des dialogues et du toast. Tout est coupé si `prefers-reduced-motion`.
+
+## Tokens sémantiques
+
+| Token | Sombre (bleu nuit / ivoire) | Clair (blanc cassé / bleu encre) | Usage |
+|---|---|---|---|
+| `--bg` | #0A1428 | #F7F5F0 | fond de page |
+| `--surface` / `--surface2` | #0F1C30 / #14243B | #FFFFFF / #F1EEE7 | panneaux, barre d'outils, survols |
+| `--well` | #0C182A | #F4F1EA | fond calme derrière les cartes d'un rang |
+| `--line` / `--line2` | #1D2E46 / #2B4061 | #E4DFD5 / #CFC7B8 | filets / bordures de contrôles |
+| `--text` / `--muted` | #F0E6D2 / #A6B3C4 | #0E1E33 / #4B5868 | texte (≥ 4,5:1) |
+| `--gold` | #C8AA6E | #8A6A2B | logo uniquement |
+| `--cyan` | #0AC8B9 | #007C80 | sélection, focus, emplacement de dépôt, bouton principal |
+| `--danger` | #F29A8A | #A3361F | erreurs |
+
+- **Étiquettes de rang :** couleur pleine sur l'étiquette seulement, lettre de 40 px en encre #0A1428 : S #E9A07A, A #E6C36A, B #B6D58F, C #86C8DA, D #B4ACE3 (8 couleurs au choix).
+- **Icônes de rareté :** ce sont les icônes du client (`assets/rarity/`), découpées dans la capture fournie par Tristan avec un fond transparent. Elles apparaissent en bas à gauche de chaque carte (20 px sur desktop, 15 px sur mobile, ombre portée pour rester lisibles sur le splash), dans la galerie, l'aperçu, les en-têtes de groupe du tri Rarity et le sélecteur Skin Rarity.
+  - Correspondance : Transcendent `gem-transcendent`, Exalted `gem-exalted`, Ultimate `gem-ultimate`, Mythic `gem-mythic`, Legendary `gem-legendary`, Epic `gem-epic`. Les skins de base ont le masque `base-mask`.
+  - Rare et Standard n'ont pas d'icône dans le client : ils ne gardent que le libellé texte.
+  - En production, préférer les fichiers officiels de CommunityDragon (`rarityGemPath` des fiches ou icônes du plugin `rcp-fe-lol-static-assets`) en meilleure résolution. Les captures (environ 25 px) ne sont qu'un relais pour le prototype. Vérifier l'usage de ces visuels lors de T02.
+
+## Mises en page clés
+
+- **Accueil desktop :** grille 1,25fr / 1fr / 1fr. Best Skin per Champion en grande carte sur deux rangées à gauche, Full / Skin Lines / Single / Selected en 2 × 2 à droite, Skin Rarity en bandeau sur toute la largeur. Sous 1100 px : deux colonnes, la grande carte en haut.
+- **Accueil mobile :** pas de bannière, six cartes horizontales de 128 px (splash plein cadre, dégradé à gauche, nom et phrase courte).
+- **Éditeur :** rangs empilés et séparés, étiquette colorée de 76 px, cartes de 96 × 120 (66 × 84 sur mobile) avec nom sur deux lignes et rareté. Au glisser, un emplacement fantôme pointillé cyan, de la taille d'une carte, s'insère exactement à la position de dépôt. Sous le tableau, une barre compacte et collante réunit Unranked (compteur), recherche, tri, filtre de rareté, « Group by champion » et le nombre de résultats.
+- **Galerie de skins :** dialogue de 1120 px. À gauche, un grand aperçu du skin survolé ou ciblé (nom, rareté, gammes, « Current choice »). À droite, une grille de cartes splash entièrement cliquables ; le choix actuel a un contour cyan et une coche. Sur mobile : panneau bas, grille à deux colonnes, sans aperçu.
+
+## Composants et états
+
+| Composant | États | Notes |
+|---|---|---|
+| Header | accueil / sélecteur / éditeur | Nom = bouton retour accueil sans effacer le brouillon. Fil « mode », pastille de source du catalogue (« Imported catalog » dans le prototype, numéro de patch en production), état de sauvegarde (`role=status`), bascule de thème 44×44 |
+| ThemeToggle | dark (icône soleil) / light (icône lune) | `aria-label` = action : « Switch to light mode » / « Switch to dark mode » |
+| ModeCard ×6 | repos, survol, focus, « Draft: N ranked » | Mise en page : voir « Accueil desktop / mobile » ci-dessus (arbitrage T04 : l'ancienne grille « 6 colonnes, 3 sous 1180 px, 1 sous 700 px » contredisait la grille 1,25fr/1fr/1fr et le ticket, elle est abandonnée). Pictogramme rareté : gemme taillée |
+| Selector | vide, sélection, recherche sans résultat, source de gammes indisponible | Liste à cases ou radios (44 px), pastilles amovibles, compteur combiné, aperçu 16 vignettes, CTA « Create tier list » ou « Open tier list » |
+| TierBoard / TierRow | vide (« Drop cards here or use Move to… »), cible de dépôt | Libellé 80 px (46 px mobile), bouton ⋮ 48 px par rang |
+| Card | repos, survol (poignée ↔), glissée (35 %), insertion avant/après (barre 3 px `--cool`), image absente, entrée indisponible, badge de gamme | 96×120 desktop, 64×80 mobile. Nom sur 2 lignes toujours visible, sous-titre « Base skin » ou skin choisi |
+| Pool « Unranked » | normal, groupé par champion, trié par rareté (groupes de Transcendent à Standard, puis Base skins), chargement (squelettes), « All ranked », « No matching results », « Show more » | Recherche + effacement, tri segmenté, compteur filtré |
+| SkinPicker | ancré sous la carte (≥ 700 px), centré (sans ancre), panneau bas (< 700 px) | Base en premier, repère « Current choice », bouton « Move <champ> to… » |
+| MoveDialog | tier choisi, position (première, −, +, dernière), « Back to Unranked » | Dialogue nommé, Échap, retour du focus sur la carte, annonce `aria-live` |
+| TierMenu | renommer, 8 couleurs, monter, descendre, supprimer (+ confirmation avec nombre de cartes) | Toast avec Undo après suppression |
+| Toast | info, avec Undo | `role=status`, 8 s |
+
+## Responsive
+
+- Points de rupture **par conteneur** (`container-type: inline-size` sur la coquille) : 1180, 860, 700 px.
+- 360 px : pas de défilement horizontal. Trois cartes de 64 px par ligne de rang, outils sur toute la largeur, tri segmenté plein écran, cibles ≥ 44 px (la poignée de carte est masquée, le tap ouvre l'action).
+- 1440 px : accueil en grille 1,25fr/1fr/1fr (arbitrage T04, et non « six modes sur une ligne »), environ 12 cartes par ligne de rang.
+
+## Accessibilité
+
+- Uniquement de vrais `button`, `input` et `label`. Focus visible de 2 px. Dialogues `role=dialog` avec `aria-modal`, `aria-labelledby`, Échap et retour du focus.
+- Chaque carte annonce « nom, skin, rang et position, action ».
+- Une région `aria-live` annonce les déplacements, les changements de skin, l'annulation et le thème.
+- `prefers-reduced-motion` coupe les animations.
+
+## À reprendre en React
+
+- Remplacer les emplacements nommés par `<img>` Data Dragon : portrait `loading/{alias}_{num}.jpg` dans les cartes, `splash` recadré en `object-position: 50% 20%` dans le sélecteur. Garder la boîte à ratio fixe pour éviter les sauts.
+- Pièges dans les rangs : focus géré par dnd-kit. Garder l'id stable de la carte pour le retour du focus.
