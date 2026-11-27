@@ -96,7 +96,7 @@ const NOTICES = [
     template: `[The title of your Project] was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.`,
     placeholder: '[The title of your Project]',
   },
-];
+] as const;
 
 /**
  * Gammes de référence. Les IDs attendus viennent de docs/regles.md §6 (T01) ;
@@ -170,7 +170,7 @@ async function status(url: string): Promise<number> {
 }
 
 async function pool<T, R>(items: readonly T[], size: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
+  const out = new Array<R>(items.length);
   let next = 0;
   const worker = async (): Promise<void> => {
     while (next < items.length) {
@@ -265,7 +265,6 @@ async function main(): Promise<void> {
   const catalog = buildCatalog(full, cdSkinsRaw, cdSkinlines) as Catalog;
   const cdSkins = new Map(Object.values(cdSkinsRaw).map((s) => [s.id, s]));
   const lineById = new Map(cdSkinlines.map((l) => [l.id, l]));
-  const champByAlias = new Map(catalog.champions.map((c) => [c.alias, c]));
   const aliasOf = new Map(catalog.champions.map((c) => [c.championId, c.alias]));
   const fixture = JSON.parse(await readFile(join(ROOT, 'reports/rules-examples.json'), 'utf8')) as {
     details: Record<string, string[]>;
@@ -296,6 +295,7 @@ async function main(): Promise<void> {
       const cd = cdById.get(id) ?? null;
       const flat = cdSkins.get(id) ?? null;
       const isBase = s.num === 0;
+      const images: Record<string, string | { url: string; status: number }> = { loading: loadingUrl(alias, s.num), splash: splashUrl(alias, s.num) };
       return {
         id,
         num: s.num,
@@ -317,7 +317,7 @@ async function main(): Promise<void> {
           name: isBase ? (s.name === 'default' && cd?.name === dd.name ? 'base: DD « default », CD = nom du champion' : 'différent')
             : cd?.name === s.name ? 'identique' : 'différent',
         },
-        images: { loading: loadingUrl(alias, s.num), splash: splashUrl(alias, s.num) } as Record<string, string | { url: string; status: number }>,
+        images,
       };
     });
     const nums = skins.map((s) => s.num).sort(byNum);
@@ -533,8 +533,8 @@ async function main(): Promise<void> {
   check('aucune anomalie de jointure dans buildCatalog (T01)', catalogAnomalies.length === 0);
 
   // 7. Écriture ------------------------------------------------------------
-  const out = (name: string): string => join(ROOT, OUT_DIR, name);
-  await mkdir(join(ROOT, OUT_DIR), { recursive: true });
+  const out = (name: string): string => resolve(ROOT, OUT_DIR, name);
+  await mkdir(resolve(ROOT, OUT_DIR), { recursive: true });
   const sources = { ...SOURCES, cdChampions: sample.map((c) => cdChampionUrl(c.championId)) };
   delete (sources as Record<string, unknown>).versions;
   await writeFile(out('sample-swain-fizz.json'), `${JSON.stringify({
@@ -599,7 +599,7 @@ async function main(): Promise<void> {
   const effective = (url: string): string => imageFailures.find((x) => x.url === url && x.fixStatus === 200)?.fixUrl ?? url;
   visual.forEach((v, i) => L.push(`| ${i + 1} | ${v.id} | ${md(v.name)} | ${effective(loadingUrl(v.alias, v.num))} |`));
   L.push('');
-  await writeFile(out('skinline-proof.md'), `${L.join('\n')}`);
+  await writeFile(out('skinline-proof.md'), L.join('\n'));
 
   const G: string[] = [];
   G.push('# Registre des écarts entre sources', '');

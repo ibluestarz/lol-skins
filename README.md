@@ -1,1 +1,64 @@
-# lol-skins
+# League of Skins
+
+Site de fan, non officiel, pour composer des tier lists de skins League of Legends (six modes, voir `docs/regles.md`). L'interface est en anglais ; la documentation du projet est en français.
+
+> Aucune diffusion publique avant l'enregistrement Riot documenté dans `docs/policy.md` (T15). Le site renvoie `X-Robots-Tag: noindex` d'ici là.
+
+## Prérequis
+
+- Node **22** (≥ 22.18, version de `.nvmrc`) : `nvm install && nvm use`
+- pnpm via Corepack, version figée par `packageManager` : `corepack enable`
+
+```sh
+pnpm install --frozen-lockfile
+```
+
+## Commandes
+
+| Commande | Rôle |
+|---|---|
+| `pnpm dev` | Serveur de développement Vite (http://localhost:5173) |
+| `pnpm build` | Typecheck (`tsc -b`) puis build de production dans `dist/` |
+| `pnpm preview` | Sert `dist/` (http://localhost:4173) |
+| `pnpm lint` | ESLint (flat config, type-aware, jsx-a11y strict), zéro avertissement toléré |
+| `pnpm typecheck` | `tsc -b --noEmit` sur l'app, l'outillage/domaine et `scripts/` |
+| `pnpm test` | Tests unitaires Vitest (`src/**/*.test.ts`) |
+| `pnpm test:watch` | Vitest en mode watch |
+| `pnpm e2e` | Playwright sur le build de production, projets `desktop-1440` et `mobile-360`, avec axe |
+| `pnpm check` | lint → typecheck → test → build → e2e (ce que fait la CI) |
+| `pnpm cf:dev` | `wrangler dev` : sert `dist/` comme en production (en-têtes `_headers`, repli SPA), http://localhost:8787 |
+| `pnpm cf:check` | `wrangler deploy --dry-run` pour `staging` et `production` (sans compte Cloudflare) |
+| `pnpm rules:examples` | Contrat T01 : `scripts/rules-examples.mjs` (réseau) |
+| `pnpm probe:sources` | Sonde T02 : `scripts/probe-sources.ts` (réseau, ~4 300 requêtes, hors CI) |
+
+Première exécution des E2E : `pnpm exec playwright install chromium`.
+
+## Prévisualisation locale
+
+```sh
+pnpm build && pnpm preview   # build servi par Vite
+pnpm build && pnpm cf:dev    # build servi par le runtime Cloudflare (workerd)
+```
+
+## Déploiement
+
+Cloudflare Workers Static Assets, configuration dans `wrangler.jsonc` : Worker sans script, environnements `staging` (`league-of-skins-staging`) et `production` (`league-of-skins-production`). Le déploiement réel relève de T15.
+
+## Arborescence
+
+```text
+src/
+  domain/      logique pure, sans React ni DOM (typecheck sans lib DOM) — T07
+  ui/          styles et composants — T04
+  legal.ts     mentions Riot et crédits, à l'identique de docs/policy.md §3
+tests/e2e/     Playwright
+public/        fichiers statiques, dont _headers (en-têtes Cloudflare)
+scripts/       contrats exécutables T01/T02 (Node, sans dépendance)
+docs/          règles, politique
+reports/       fixtures et rapports générés
+tasks/         tickets (tasks/done/ pour les terminés)
+```
+
+## CI
+
+`.github/workflows/ci.yml`, à chaque push sur `main` et chaque PR : install figée, lint, typecheck, tests, build, validation Cloudflare, E2E. Actions épinglées par SHA.

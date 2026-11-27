@@ -1,0 +1,23 @@
+// Cloudflare Workers Static Assets : Worker sans script, qui sert dist/.
+// Pas de déploiement dans T03 (voir T15) ; la CI valide la configuration par `pnpm cf:check`.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "league-of-skins",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./dist",
+    // Routes client (/edit/..., /select/:mode) : index.html au lieu d'un 404.
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "env": {
+    "staging": {
+      "name": "league-of-skins-staging"
+    },
+    "production": {
+      "name": "league-of-skins-production",
+      "workers_dev": false
+    }
+  }
+}

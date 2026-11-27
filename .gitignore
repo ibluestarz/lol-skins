@@ -1,2 +1,15 @@
 # Métadonnées Windows (téléchargements)
 *:Zone.Identifier
+# Dépendances et builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+# Cloudflare
+.wrangler/
+.dev.vars*
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+/playwright/.cache/
