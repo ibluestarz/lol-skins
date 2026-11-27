@@ -1,0 +1,23 @@
+# Tâches — ordre d'exécution
+
+Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à « Fait » que si son livrable existe et a passé la vérification du ticket. Créer un ticket ne vaut ni déploiement ni audit Riot.
+
+| Ordre | ID | Titre | Dépend de | Statut | Note |
+|---|---|---|---|---|---|
+| 1 | [T01](T01-cadrage-modes.md) | Cadrer les six modes, le périmètre PC live et les règles d'identité | — | À faire | Matrice proposée dans le ticket, à valider |
+| 2 | [T02](T02-sources-politique.md) | Vérifier les sources, la politique de publication et les visuels | T01 | À faire | Réseau indisponible pendant la conception |
+| 2 | [T03](T03-depot-ci.md) | Initialiser le dépôt, les scripts, la CI et la prévisualisation | T01 | À faire | En parallèle de T02 |
+| 3 | [T04](T04-accueil-themes.md) | Accueil à cinq choix et thèmes Light/Dark | T01, T02 | À faire | Maquette et comportement dans le prototype |
+| 3 | [T05](T05-catalogue-ddragon.md) | Générer champions, skins, images et manifeste depuis Data Dragon | T02, T03 | À faire | Référence : `data/catalog-import.json` |
+| 4 | [T06](T06-familles.md) | Normaliser les familles, agréger les variantes, seuil | T05 | À faire | Seuil 6 champions + K/DA ; contrôle sur 106 familles cibles |
+| 5 | [T07](T07-modele-etat.md) | Modèle d'état, cinq périmètres, invariants | T03, T05, T06 | À faire | Logique du prototype à porter |
+| 6 | [T08](T08-tableau-deplacements.md) | Tableau, édition des rangs, trois modes de déplacement | T04, T07 | À faire | |
+| 6 | [T09](T09-modes-selecteurs.md) | Relier les six modes, la réserve et les sélecteurs | T04, T07 | À faire | Inclut mode Skin Rarity + tri Rarity |
+| 7 | [T10](T10-selecteur-skin.md) | Sélecteur du meilleur skin, en réserve et dans un rang | T08, T09 | À faire | |
+| 8 | [T11](T11-persistance.md) | Sauvegarder, restaurer, annuler et migrer | T07–T10 | À faire | |
+| 9 | [T12](T12-performance.md) | Optimiser catalogue complet, images, tableau très rempli | T08–T11 | À faire | |
+| 10 | [T13](T13-recette.md) | Recette fonctionnelle, visuelle et accessible | T10–T12 | À faire | Voir `docs/recette.md` |
+| 11 | [T14](T14-automatisation-catalogue.md) | Détection de patch, validation, publication, reprise | T05, T06, T13 | À faire | Nouveaux skins automatiques ; nouvelles gammes par PR |
+| 12 | [T15](T15-riot-livraison.md) | Enregistrement Riot, mentions, livraison, suivi | T02, T14 | À faire | Responsable : Tristan |
+
+Chemin critique : T01 → T03 → T05 → T06 → T07 → T08/T09 → T10 → T11 → T12 → T13 → T14 → T15.
