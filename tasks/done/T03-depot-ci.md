@@ -52,3 +52,4 @@ Entrées absentes : `CLAUDE.md` (arborescence et scripts), prototype, maquettes.
 - Captures 1440 et 360, en clair et en sombre : aucun message de console.
 - Non-régression T01/T02 : `rules-examples.mjs` régénère une fixture identique octet pour octet ; `probe-sources.ts` donne 56/56 contrôles et trois rapports identiques octet pour octet.
 - Clone propre : `pnpm install --frozen-lockfile && pnpm build` produit `dist/` sans avertissement TS.
+- CI GitHub Actions verte sur `main` (5652f5e) : https://github.com/ibluestarz/lol-skins/actions/runs/46024256955
