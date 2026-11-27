@@ -57,6 +57,9 @@ describe('eligibleKeys matches the reference implementation (scripts/rules-examp
     ['lines', catalog.families.map((f) => f.id)],
     ...RARITY_IDS.map((r): [string, string[]] => ['rarity', [r]]),
     ['rarity', [...RARITY_IDS]],
+    // Doublons mixtes chaîne / nombre (référence corrigée en ee71e79).
+    ['single', ['105', 105]],
+    ['multi', ['105', 50, 105]],
   ];
 
   it(`agrees on ${cases.length} selections (every champion, family and rarity)`, () => {
