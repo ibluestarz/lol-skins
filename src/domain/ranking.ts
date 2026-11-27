@@ -12,6 +12,7 @@ import {
   type ChampionId,
   DEFAULT_TIERS,
   type Draft,
+  TIER_COLORS,
   DRAFT_SCHEMA_VERSION,
   type Selection,
   type SkinId,
@@ -174,13 +175,13 @@ function normalizeColor(color: string): string {
   return color.toUpperCase();
 }
 
-/** Ajoute un rang vide (en dernier par défaut). Libellé : première lettre libre de S, A, B…; couleur : palette par défaut, en boucle. */
+/** Ajoute un rang vide (en dernier par défaut). Libellé : première lettre libre de S, A, B…; couleur : `TIER_COLORS`, en boucle. */
 export function addTier(draft: Draft, options: { readonly label?: string; readonly color?: string; readonly index?: number } = {}): Draft {
   if (options.index !== undefined) assertIndex(options.index);
   const usedLabels = new Set(draft.tiers.map((t) => t.label));
   const label = options.label ?? (TIER_LETTERS.find((l) => !usedLabels.has(l)) ?? `Tier ${draft.tiers.length + 1}`);
-  const palette = DEFAULT_TIERS[draft.tiers.length % DEFAULT_TIERS.length] as Tier;
-  const tier: Tier = { id: nextTierId(draft.tiers.map((t) => t.id)), label: normalizeLabel(label), color: normalizeColor(options.color ?? palette.color), items: [] };
+  const palette = TIER_COLORS[draft.tiers.length % TIER_COLORS.length] as string;
+  const tier: Tier = { id: nextTierId(draft.tiers.map((t) => t.id)), label: normalizeLabel(label), color: normalizeColor(options.color ?? palette), items: [] };
   const tiers = [...draft.tiers];
   tiers.splice(clamp(options.index ?? tiers.length, 0, tiers.length), 0, tier);
   return { ...draft, tiers };
@@ -216,6 +217,24 @@ export function moveTier(draft: Draft, tierId: TierId, toIndex: number): Draft {
 export function deleteTier(draft: Draft, tierId: TierId): { readonly draft: Draft; readonly freed: readonly CardKey[] } {
   const i = tierIndex(draft, tierId);
   return { draft: { ...draft, tiers: draft.tiers.toSpliced(i, 1) }, freed: (draft.tiers[i] as Tier).items };
+}
+
+/**
+ * Annule une suppression de rang (toast « Undo », T08) sans écraser ce qui a été fait depuis.
+ * Le rang revient à l'index `index` (borné) avec son id, son libellé et sa couleur. Parmi les cartes
+ * libérées (`freed`, ordre d'origine), seules celles qui sont encore en réserve y retournent : une carte
+ * reclassée ailleurs entre-temps reste où elle est. Si l'id a été repris entre-temps par un nouveau rang
+ * (`addTier` réutilise un id libéré), le rang restauré reçoit un id neuf : deux rangs n'ont jamais le même id.
+ */
+export function restoreTier(draft: Draft, tier: Tier, index: number, freed: readonly CardKey[]): Draft {
+  assertIndex(index);
+  for (const key of freed) assertKeyFits(draft, key);
+  const ids = draft.tiers.map((t) => t.id);
+  const id = ids.includes(tier.id) ? nextTierId([...ids, tier.id]) : tier.id;
+  const ranked = new Set(rankedKeys(draft));
+  const items = [...new Set(freed)].filter((k) => !ranked.has(k));
+  const restored: Tier = { id, label: normalizeLabel(tier.label), color: normalizeColor(tier.color), items };
+  return { ...draft, tiers: draft.tiers.toSpliced(clamp(index, 0, draft.tiers.length), 0, restored) };
 }
 
 // ------------------------------------------------------------------ réparation

@@ -5,10 +5,11 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
     // T07 : `pnpm test` mesure la couverture du domaine et échoue sous 90 %.
+    // T08 : la logique pure de l'éditeur (glisser-déposer, textes des cartes) est mesurée aussi.
     coverage: {
       enabled: true,
       provider: 'v8',
-      include: ['src/domain/**/*.ts'],
+      include: ['src/domain/**/*.ts', 'src/editor/dnd.ts', 'src/editor/cardText.ts'],
       exclude: ['src/domain/**/*.test.ts', 'src/domain/__fixtures__/**'],
       reporter: ['text-summary', 'text'],
       thresholds: { lines: 90, statements: 90, functions: 90, branches: 90 },

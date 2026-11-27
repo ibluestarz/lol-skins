@@ -87,6 +87,21 @@ export const DEFAULT_TIERS: readonly Tier[] = [
   { id: 't5', label: 'D', color: '#B4ACE3', items: [] },
 ];
 
+/**
+ * Les 8 couleurs proposées par le TierMenu (T08). Les 5 premières sont celles de `DEFAULT_TIERS`
+ * (design.md) ; rose, menthe et pierre complètent la palette (décision T08 C6). Toutes gardent un
+ * contraste ≥ 4,5:1 avec l'encre #0A1428 de la lettre de rang (vérifié par model.test.ts).
+ */
+export const TIER_COLORS: readonly string[] = [
+  ...DEFAULT_TIERS.map((t) => t.color),
+  '#E6A3C8',
+  '#8ED6B8',
+  '#C9C1B1',
+];
+
+/** Encre de la lettre de rang, posée sur la couleur de l'étiquette dans les deux thèmes. */
+export const TIER_INK = '#0A1428';
+
 /** Accès O(1) au catalogue, calculé une fois par objet catalogue (WeakMap). */
 export interface CatalogIndex {
   readonly catalog: Catalog;

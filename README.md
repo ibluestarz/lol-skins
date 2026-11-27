@@ -51,14 +51,17 @@ Cloudflare Workers Static Assets, configuration dans `wrangler.jsonc` : Worker s
 ```text
 src/
   app/         routeur (react-router), layout, résolution des routes de mode
-  components/  Header, ThemeToggle, ModeCard, Footer
+  components/  Header, ThemeToggle, ModeCard, Footer, Dialog (modal natif)
   catalog/     schéma zod du catalogue et URL d'image Data Dragon (partagés avec scripts/) — T05
   domain/      logique pure, sans React ni DOM (typecheck sans lib DOM) — T07
+  data/        chargement du catalogue publié (validé, Retry) — T08
+  editor/      éditeur de tier list : rangs, réserve, glisser-déposer dnd-kit, Move to…, TierMenu — T08
+  assets/      gemmes de rareté (CommunityDragon 16.23), importées par Vite
   feedback/    annonces aria-live et toasts (FeedbackProvider)
   home/        les six modes de l'accueil (titres, phrases, splashs)
   pages/       accueil, pages d'attente des modes, 404
   theme/       thème Light/Dark : résolution (aussi dans le script inline d'index.html), stockage, synchro
-  ui/          tokens.css (jetons sémantiques) et base.css
+  ui/          tokens.css (jetons sémantiques), base.css, motion.ts (reduced motion, transitions de vue)
   legal.ts     mentions Riot et crédits, à l'identique de docs/policy.md §3
 tests/e2e/     Playwright
 public/        fichiers statiques, dont _headers (en-têtes Cloudflare) et catalog/ (catalogue généré, T05)

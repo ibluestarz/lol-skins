@@ -14,6 +14,8 @@ Vues Picker-Swain, After-Replace et Mobile-Picker. Méthode `choose()` du protot
 ## Sorties
 Composant et tests.
 
+> Note de T08 : l'action principale d'une carte (clic, tap, Entrée) passe par `onActivate(key)` dans `src/editor/Editor.tsx` et ouvre aujourd'hui MoveDialog. En mode `best`, elle doit ouvrir le SkinPicker. Réutiliser `Dialog` (`src/components/Dialog.tsx` : modal natif, panneau bas sous 700 px, `data-autofocus`) et `describePosition` (`src/editor/dnd.ts`) pour « S, 1 of 2 ». Le bouton « Move <champ> to… » peut appeler `openMove(key)`.
+
 ## Étapes
 1. Ouverture au clic sur la carte : galerie centrée de 1120 px. Sous 700 px : panneau bas, grille à deux colonnes, sans aperçu.
 2. À gauche, un grand aperçu du skin survolé ou ciblé (splash, nom, icône et nom de rareté, gammes, « Current choice »). À droite, une grille de cartes splash entièrement cliquables : base en premier (« <Champion> — Base skin »), puis les skins dans l'ordre de `num`, avec le nom complet et la rareté. Le choix actuel a un contour cyan et une coche.

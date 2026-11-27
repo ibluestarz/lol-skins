@@ -80,6 +80,11 @@ test.describe('home', () => {
   test('desktop layout: large Best card on the left, 2 × 2 on the right, Rarity banner below', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-1440', 'desktop layout only');
     await page.goto('/');
+    // Mesurer après l'entrée décalée (.reveal, translateY) : en cours d'animation, deux cartes d'une même rangée diffèrent de quelques px.
+    await expect(modeCards(page)).toHaveCount(6);
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+    );
     const box = async (i: number) => {
       const b = await modeCards(page).nth(i).boundingBox();
       if (!b) throw new Error(`card ${i} is not visible`);

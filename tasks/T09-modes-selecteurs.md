@@ -14,6 +14,8 @@ Vues Lines-Select, Lines-Editor, Multi-SwainFizz et Mobile-Select du canvas.
 ## Sorties
 Composants et routes. L'URL encode le périmètre canonique (`/edit/multi/Fizz+Swain`).
 
+> Note de T08 : l'éditeur existe (`src/editor/Editor.tsx`, `<Editor catalog selection />`). `EditRoute` ne l'ouvre encore que pour `full` et `best` : il reste à décoder `:scope` en `Selection` pour les autres modes. La barre collante de la réserve attend la recherche, le tri, le filtre et le groupement dans la prop `toolbar` de `Pool`, et `Pool` affiche encore une liste à plat (afficher `view.groups` avec leurs en-têtes). Voir « Pour les tickets suivants » dans `done/T08-tableau-deplacements.md`.
+
 ## Étapes
 1. Sélecteur de gammes : familles au-dessus du seuil, plus celles d'un brouillon existant. Compteur, case, pastilles amovibles. Recherche qui accepte « KDA ».
 2. Single : radios. Selected : cases. Skin Rarity : cases, de Transcendent à Standard, avec « N skins · M champions ». Le compteur combiné vient de `eligibleKeys`.

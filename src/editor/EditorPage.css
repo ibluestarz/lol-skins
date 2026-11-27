@@ -1,0 +1,63 @@
+/* Chargement (squelette) et erreur du catalogue. */
+
+.editor--loading .tier--skeleton {
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+.tier--skeleton .tier__label {
+  background: var(--surface2);
+}
+
+.tier--skeleton .tier__name {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.tier--skeleton .tier__cards {
+  background:
+    linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--text) 5%, transparent) 50%, transparent 70%) 0 0 / 220% 100%,
+    var(--well);
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+.tier--skeleton .tier__menu {
+  cursor: default;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -220% 0, 0 0;
+  }
+}
+
+.editor-error {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  max-width: 36rem;
+  margin: clamp(2rem, 8vw, 5rem) auto 0;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+  animation: reveal var(--dur-slow) var(--ease-out) both;
+}
+
+.editor-error__title {
+  font: 700 clamp(1.5rem, 3vw, 2rem) / 1.1 var(--font-display);
+}
+
+.editor-error__text {
+  max-width: 44ch;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.editor-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-top: 0.5rem;
+}

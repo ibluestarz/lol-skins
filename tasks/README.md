@@ -11,7 +11,7 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 | 3 | [T05](done/T05-catalogue-ddragon.md) | Générer champions, skins, images et manifeste depuis Data Dragon | T02, T03 | Fait (vérifié) | `docs/catalogue.md` ; `public/catalog/16.23.1/` (173 champions, 2 140 entrées) ; `pnpm catalog:sync` / `catalog:validate` |
 | 4 | [T06](done/T06-familles.md) | Normaliser les familles, agréger les variantes, seuil | T05 | Fait (vérifié) | `docs/familles-cibles.md` ; `scripts/family-map.json` (202 familles, 107 proposées = 107 cibles) ; schéma 2 ; `pnpm catalog:check-families` |
 | 5 | [T07](done/T07-modele-etat.md) | Modèle d'état, cinq périmètres, invariants | T03, T05, T06 | Fait (vérifié) | `src/domain/` (scope, ranking, search) ; 15 exemples T01 rejoués et 390 sélections identiques à la référence ; couverture domaine ≥ 90 % imposée par `pnpm test` |
-| 6 | [T08](T08-tableau-deplacements.md) | Tableau, édition des rangs, trois modes de déplacement | T04, T07 | À faire | |
+| 6 | [T08](done/T08-tableau-deplacements.md) | Tableau, édition des rangs, trois modes de déplacement | T04, T07 | Fait (vérifié) | `src/editor/` (dnd-kit souris/tactile/clavier, MoveDialog, TierMenu, Undo) ; `/edit/full` et `/edit/best` ; E2E `editor.spec.ts` (E5) ; test sur appareils réels à faire |
 | 6 | [T09](T09-modes-selecteurs.md) | Relier les six modes, la réserve et les sélecteurs | T04, T07 | À faire | Inclut mode Skin Rarity + tri Rarity |
 | 7 | [T10](T10-selecteur-skin.md) | Sélecteur du meilleur skin, en réserve et dans un rang | T08, T09 | À faire | |
 | 8 | [T11](T11-persistance.md) | Sauvegarder, restaurer, annuler et migrer | T07–T10 | À faire | |

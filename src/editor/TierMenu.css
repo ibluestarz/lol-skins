@@ -1,0 +1,133 @@
+/* TierMenu : nom, 8 couleurs, ordre, suppression. */
+
+.tier-menu__field {
+  display: grid;
+}
+
+.tier-menu__input {
+  min-height: 48px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+  background: var(--well);
+  color: var(--text);
+  font: 600 1.125rem/1 var(--font-display);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.tier-menu__input:focus-visible {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 30%, transparent);
+}
+
+.tier-menu__swatches {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 50%;
+  background: var(--swatch);
+  color: var(--tier-ink);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.swatch:hover {
+  transform: scale(1.08);
+}
+
+.swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 50%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch__check {
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur) var(--ease-spring);
+}
+
+.swatch:has(input:checked) {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--cyan);
+}
+
+.swatch:has(input:checked) .swatch__check {
+  opacity: 1;
+  transform: none;
+}
+
+.swatch:has(input:focus-visible) {
+  outline: 2px solid var(--cyan);
+  outline-offset: 5px;
+}
+
+.tier-menu__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.tier-menu__order[aria-disabled] {
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tier-menu__order[aria-disabled]:hover {
+  border-color: var(--line2);
+  background: var(--surface);
+}
+
+.tier-menu__foot {
+  justify-content: space-between;
+}
+
+.button--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--bg);
+}
+
+.button--danger:hover {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 86%, var(--text));
+}
+
+.button--danger-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--danger);
+}
+
+.button--danger-ghost:hover {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+@media (width < 380px) {
+  .tier-menu__swatches {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 14rem;
+  }
+}

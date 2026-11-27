@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalog, FIZZ, SWAIN } from './__fixtures__/catalog.ts';
-import { type CardKey, DEFAULT_TIERS, type Draft, DRAFT_SCHEMA_VERSION } from './model.ts';
+import { type CardKey, DEFAULT_TIERS, type Draft, DRAFT_SCHEMA_VERSION, TIER_COLORS, TIER_INK } from './model.ts';
 import {
   addTier,
   carryOver,
@@ -15,6 +15,7 @@ import {
   recolorTier,
   renameTier,
   reset,
+  restoreTier,
   TIER_LABEL_MAX,
   unrank,
 } from './ranking.ts';
@@ -151,7 +152,7 @@ describe('chooseSkin (best)', () => {
 describe('tier editing', () => {
   it('adds a tier with the next free letter and a palette colour, at the end or at an index', () => {
     const d = addTier(multi());
-    expect(d.tiers.at(-1)).toEqual({ id: 't6', label: 'E', color: '#E9A07A', items: [] });
+    expect(d.tiers.at(-1)).toEqual({ id: 't6', label: 'E', color: '#E6A3C8', items: [] });
     const first = addTier(multi(), { label: '  Top   tier ', color: '#0ac8b9', index: 0 });
     expect(first.tiers[0]).toEqual({ id: 't6', label: 'Top tier', color: '#0AC8B9', items: [] });
     expect(addTier(multi(), { index: -3 }).tiers[0]?.id).toBe('t6');
@@ -274,6 +275,80 @@ describe('carryOver (neighbour selection)', () => {
   });
 });
 
+describe('tier palette (T08)', () => {
+  // Contraste WCAG 2.x entre deux couleurs #RRGGBB.
+  const luminance = (hex: string): number => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string): number => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it('offers 8 distinct #RRGGBB colours, the 5 defaults first', () => {
+    expect(TIER_COLORS).toHaveLength(8);
+    expect(new Set(TIER_COLORS).size).toBe(8);
+    expect(TIER_COLORS.slice(0, 5)).toEqual(DEFAULT_TIERS.map((t) => t.color));
+    for (const c of TIER_COLORS) expect(c).toMatch(/^#[0-9A-F]{6}$/);
+  });
+
+  it('keeps the ink letter at 4.5:1 or more on every colour', () => {
+    for (const c of TIER_COLORS) expect(contrast(c, TIER_INK), c).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('new tiers cycle through all 8 colours', () => {
+    let d = newDraft(catalog, 'full', [], { tiers: [] });
+    for (let i = 0; i < 9; i++) d = addTier(d);
+    expect(d.tiers.map((t) => t.color)).toEqual([...TIER_COLORS, TIER_COLORS[0]]);
+  });
+});
+
+describe('restoreTier (Undo after a tier deletion, T08)', () => {
+  const deleted = () => {
+    const d = withS([50001, 50002, 50003]);
+    const tier = d.tiers[0] as (typeof d.tiers)[number];
+    return { before: d, tier, ...deleteTier(d, 't1') };
+  };
+
+  it('puts the tier back at its index with its id, label, colour and cards in order', () => {
+    const { before, tier, draft, freed } = deleted();
+    expect(freed).toEqual([50001, 50002, 50003]);
+    const r = restoreTier(draft, tier, 0, freed);
+    expect(r).toEqual(before);
+    expect(pool(r, catalog).unranked).toBe(pool(before, catalog).unranked);
+  });
+
+  it('keeps the moves made after the deletion: a card ranked elsewhere stays there', () => {
+    const { tier, draft, freed } = deleted();
+    const moved = place(place(draft, 50002, 't3', 0), FIZZ * 1000 + 1, 't2');
+    const r = restoreTier(moved, tier, 0, freed);
+    expect(items(r)).toMatchObject({ S: [50001, 50003], A: [FIZZ * 1000 + 1], B: [50002] });
+    expect(new Set(rankedKeys(r)).size).toBe(rankedKeys(r).length);
+  });
+
+  it('clamps the index and gives a fresh id if the old one was taken meanwhile', () => {
+    const d = addTier(multi());
+    const t6 = d.tiers.at(-1) as (typeof d.tiers)[number];
+    const { draft, freed } = deleteTier(place(d, 50001, 't6'), 't6');
+    const reused = addTier(draft);
+    expect(reused.tiers.at(-1)?.id).toBe('t6');
+    const r = restoreTier(reused, { ...t6, items: [50001] }, 99, freed);
+    expect(r.tiers.map((t) => t.id)).toEqual(['t1', 't2', 't3', 't4', 't5', 't6', 't7']);
+    expect(r.tiers.at(-1)).toMatchObject({ label: t6.label, color: t6.color, items: [50001] });
+    expect(new Set(r.tiers.map((t) => t.id)).size).toBe(7);
+  });
+
+  it('rejects a bad index or a key of the wrong kind', () => {
+    const { tier, draft, freed } = deleted();
+    expect(() => restoreTier(draft, tier, 0.5, freed)).toThrow(RangeError);
+    expect(() => restoreTier(draft, tier, 0, [SWAIN])).toThrow(TypeError);
+  });
+});
+
 describe('invariants under random operation sequences (uniqueness, union, cardinality)', () => {
   // PRNG déterministe (mulberry32) : un échec se rejoue à l'identique.
   const rng = (seed: number) => () => {
@@ -301,7 +376,13 @@ describe('invariants under random operation sequences (uniqueness, union, cardin
       if (op < 5 && tiers.length) d = place(d, pick(eligible), pick(tiers).id, int(8) - 1);
       else if (op === 5) d = unrank(d, pick(eligible));
       else if (op === 6 && tiers.length) d = moveTier(d, pick(tiers).id, int(tiers.length + 1));
-      else if (op === 7 && tiers.length > 1) d = deleteTier(d, pick(tiers).id).draft;
+      else if (op === 7 && tiers.length > 1) {
+        const tier = pick(tiers);
+        const at = tiers.indexOf(tier);
+        const { draft, freed } = deleteTier(d, tier.id);
+        // Undo une fois sur deux, après une opération intercalée : restoreTier ne doit jamais dupliquer.
+        d = random() < 0.5 ? restoreTier(place(draft, pick(eligible), pick(draft.tiers).id), tier, at, freed) : draft;
+      }
       else if (op === 8 && tiers.length < 8) d = addTier(d, { index: int(tiers.length + 1) });
       else if (op === 9) d = carryOver(d, catalog, mode, [...scope].reverse());
 
