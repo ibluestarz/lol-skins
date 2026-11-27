@@ -1,0 +1,1607 @@
+{
+ "type": "champion",
+ "format": "full",
+ "version": "16.23.1",
+ "data": {
+  "Fiddlesticks": {
+   "id": "Fiddlesticks",
+   "key": "9",
+   "name": "Fiddlesticks",
+   "skins": [
+    {
+     "id": "9000",
+     "num": 0,
+     "name": "default",
+     "chromas": false
+    },
+    {
+     "id": "9001",
+     "num": 1,
+     "name": "Spectral Fiddlesticks",
+     "chromas": false
+    },
+    {
+     "id": "9002",
+     "num": 2,
+     "name": "Union Jack Fiddlesticks",
+     "chromas": false
+    },
+    {
+     "id": "9003",
+     "num": 3,
+     "name": "Bandito Fiddlesticks",
+     "chromas": true
+    },
+    {
+     "id": "9004",
+     "num": 4,
+     "name": "Pumpkinhead Fiddlesticks",
+     "chromas": false
+    },
+    {
+     "id": "9005",
+     "num": 5,
+     "name": "Fiddle Me Timbers",
+     "chromas": false
+    },
+    {
+     "id": "9006",
+     "num": 6,
+     "name": "Surprise Party Fiddlesticks",
+     "chromas": true
+    },
+    {
+     "id": "9007",
+     "num": 7,
+     "name": "Dark Candy Fiddlesticks",
+     "chromas": false
+    },
+    {
+     "id": "9008",
+     "num": 8,
+     "name": "Risen Fiddlesticks",
+     "chromas": false
+    },
+    {
+     "id": "9009",
+     "num": 9,
+     "name": "Praetorian Fiddlesticks",
+     "chromas": true
+    },
+    {
+     "id": "9010",
+     "num": 10,
+     "name": "Praetorian Fiddlesticks (Ruby)",
+     "chromas": false,
+     "parentSkin": 9
+    },
+    {
+     "id": "9011",
+     "num": 11,
+     "name": "Praetorian Fiddlesticks (Obsidian)",
+     "chromas": false,
+     "parentSkin": 9
+    },
+    {
+     "id": "9012",
+     "num": 12,
+     "name": "Praetorian Fiddlesticks (Citrine)",
+     "chromas": false,
+     "parentSkin": 9
+    },
+    {
+     "id": "9013",
+     "num": 13,
+     "name": "Praetorian Fiddlesticks (Pearl)",
+     "chromas": false,
+     "parentSkin": 9
+    },
+    {
+     "id": "9014",
+     "num": 14,
+     "name": "Praetorian Fiddlesticks (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 9
+    },
+    {
+     "id": "9015",
+     "num": 15,
+     "name": "Praetorian Fiddlesticks (Tanzanite)",
+     "chromas": false,
+     "parentSkin": 9
+    },
+    {
+     "id": "9016",
+     "num": 16,
+     "name": "Surprise Party Fiddlesticks (Ruby)",
+     "chromas": false,
+     "parentSkin": 6
+    },
+    {
+     "id": "9017",
+     "num": 17,
+     "name": "Surprise Party Fiddlesticks (Peridot)",
+     "chromas": false,
+     "parentSkin": 6
+    },
+    {
+     "id": "9018",
+     "num": 18,
+     "name": "Surprise Party Fiddlesticks (Amethyst)",
+     "chromas": false,
+     "parentSkin": 6
+    },
+    {
+     "id": "9019",
+     "num": 19,
+     "name": "Bandito Fiddlesticks (Ruby)",
+     "chromas": false,
+     "parentSkin": 3
+    },
+    {
+     "id": "9020",
+     "num": 20,
+     "name": "Bandito Fiddlesticks (Obsidian)",
+     "chromas": false,
+     "parentSkin": 3
+    },
+    {
+     "id": "9021",
+     "num": 21,
+     "name": "Bandito Fiddlesticks (Pearl)",
+     "chromas": false,
+     "parentSkin": 3
+    },
+    {
+     "id": "9022",
+     "num": 22,
+     "name": "Bandito Fiddlesticks (Sapphire)",
+     "chromas": false,
+     "parentSkin": 3
+    },
+    {
+     "id": "9023",
+     "num": 23,
+     "name": "Bandito Fiddlesticks (Citrine)",
+     "chromas": false,
+     "parentSkin": 3
+    },
+    {
+     "id": "9024",
+     "num": 24,
+     "name": "Bandito Fiddlesticks (Peridot)",
+     "chromas": false,
+     "parentSkin": 3
+    },
+    {
+     "id": "9025",
+     "num": 25,
+     "name": "Bandito Fiddlesticks (Turquoise)",
+     "chromas": false,
+     "parentSkin": 3
+    },
+    {
+     "id": "9026",
+     "num": 26,
+     "name": "Bandito Fiddlesticks (Amethyst)",
+     "chromas": false,
+     "parentSkin": 3
+    },
+    {
+     "id": "9027",
+     "num": 27,
+     "name": "Star Nemesis Fiddlesticks",
+     "chromas": true
+    },
+    {
+     "id": "9028",
+     "num": 28,
+     "name": "Star Nemesis Fiddlesticks (Ruby)",
+     "chromas": false,
+     "parentSkin": 27
+    },
+    {
+     "id": "9029",
+     "num": 29,
+     "name": "Star Nemesis Fiddlesticks (Citrine)",
+     "chromas": false,
+     "parentSkin": 27
+    },
+    {
+     "id": "9030",
+     "num": 30,
+     "name": "Star Nemesis Fiddlesticks (Peridot)",
+     "chromas": false,
+     "parentSkin": 27
+    },
+    {
+     "id": "9031",
+     "num": 31,
+     "name": "Star Nemesis Fiddlesticks (Sapphire)",
+     "chromas": false,
+     "parentSkin": 27
+    },
+    {
+     "id": "9032",
+     "num": 32,
+     "name": "Star Nemesis Fiddlesticks (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 27
+    },
+    {
+     "id": "9033",
+     "num": 33,
+     "name": "Star Nemesis Fiddlesticks (Turquoise)",
+     "chromas": false,
+     "parentSkin": 27
+    },
+    {
+     "id": "9034",
+     "num": 34,
+     "name": "Star Nemesis Fiddlesticks (Obsidian)",
+     "chromas": false,
+     "parentSkin": 27
+    },
+    {
+     "id": "9035",
+     "num": 35,
+     "name": "Star Nemesis Fiddlesticks (Sandstone)",
+     "chromas": false,
+     "parentSkin": 27
+    },
+    {
+     "id": "9036",
+     "num": 36,
+     "name": "Star Nemesis Fiddlesticks (Wicked)",
+     "chromas": false,
+     "parentSkin": 27
+    },
+    {
+     "id": "9037",
+     "num": 37,
+     "name": "Blood Moon Fiddlesticks",
+     "chromas": true
+    },
+    {
+     "id": "9038",
+     "num": 38,
+     "name": "Blood Moon Fiddlesticks (Ruby)",
+     "chromas": false,
+     "parentSkin": 37
+    },
+    {
+     "id": "9039",
+     "num": 39,
+     "name": "Blood Moon Fiddlesticks (Citrine)",
+     "chromas": false,
+     "parentSkin": 37
+    },
+    {
+     "id": "9040",
+     "num": 40,
+     "name": "Blood Moon Fiddlesticks (Emerald)",
+     "chromas": false,
+     "parentSkin": 37
+    },
+    {
+     "id": "9041",
+     "num": 41,
+     "name": "Blood Moon Fiddlesticks (Amethyst)",
+     "chromas": false,
+     "parentSkin": 37
+    },
+    {
+     "id": "9042",
+     "num": 42,
+     "name": "Blood Moon Fiddlesticks (Sapphire)",
+     "chromas": false,
+     "parentSkin": 37
+    },
+    {
+     "id": "9043",
+     "num": 43,
+     "name": "Blood Moon Fiddlesticks (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 37
+    },
+    {
+     "id": "9044",
+     "num": 44,
+     "name": "Blood Moon Fiddlesticks (Pearl)",
+     "chromas": false,
+     "parentSkin": 37
+    },
+    {
+     "id": "9045",
+     "num": 45,
+     "name": "Blood Moon Fiddlesticks (Obsidian)",
+     "chromas": false,
+     "parentSkin": 37
+    },
+    {
+     "id": "9046",
+     "num": 46,
+     "name": "Flora Fatalis Fiddlesticks",
+     "chromas": true
+    },
+    {
+     "id": "9047",
+     "num": 47,
+     "name": "Flora Fatalis Fiddlesticks (Ruby)",
+     "chromas": false,
+     "parentSkin": 46
+    },
+    {
+     "id": "9048",
+     "num": 48,
+     "name": "Flora Fatalis Fiddlesticks (Sapphire)",
+     "chromas": false,
+     "parentSkin": 46
+    },
+    {
+     "id": "9049",
+     "num": 49,
+     "name": "Flora Fatalis Fiddlesticks (Emerald)",
+     "chromas": false,
+     "parentSkin": 46
+    },
+    {
+     "id": "9050",
+     "num": 50,
+     "name": "Flora Fatalis Fiddlesticks (Turquoise)",
+     "chromas": false,
+     "parentSkin": 46
+    },
+    {
+     "id": "9051",
+     "num": 51,
+     "name": "Flora Fatalis Fiddlesticks (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 46
+    },
+    {
+     "id": "9052",
+     "num": 52,
+     "name": "Flora Fatalis Fiddlesticks (Catseye)",
+     "chromas": false,
+     "parentSkin": 46
+    },
+    {
+     "id": "9053",
+     "num": 53,
+     "name": "Flora Fatalis Fiddlesticks (Obsidian)",
+     "chromas": false,
+     "parentSkin": 46
+    },
+    {
+     "id": "9054",
+     "num": 54,
+     "name": "Flora Fatalis Fiddlesticks (Pearl)",
+     "chromas": false,
+     "parentSkin": 46
+    }
+   ]
+  },
+  "Swain": {
+   "id": "Swain",
+   "key": "50",
+   "name": "Swain",
+   "skins": [
+    {
+     "id": "50000",
+     "num": 0,
+     "name": "default",
+     "chromas": false
+    },
+    {
+     "id": "50001",
+     "num": 1,
+     "name": "Northern Front Swain",
+     "chromas": false
+    },
+    {
+     "id": "50002",
+     "num": 2,
+     "name": "Bilgewater Swain",
+     "chromas": false
+    },
+    {
+     "id": "50003",
+     "num": 3,
+     "name": "Tyrant Swain",
+     "chromas": false
+    },
+    {
+     "id": "50004",
+     "num": 4,
+     "name": "Dragon Master Swain",
+     "chromas": true
+    },
+    {
+     "id": "50005",
+     "num": 5,
+     "name": "Dragon Master Swain (Pearl)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "50006",
+     "num": 6,
+     "name": "Dragon Master Swain (Tanzanite)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "50007",
+     "num": 7,
+     "name": "Dragon Master Swain (Ruby)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "50008",
+     "num": 8,
+     "name": "Dragon Master Swain (Emerald)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "50009",
+     "num": 9,
+     "name": "Dragon Master Swain (Sapphire)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "50010",
+     "num": 10,
+     "name": "Dragon Master Swain (Obsidian)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "50011",
+     "num": 11,
+     "name": "Hextech Swain",
+     "chromas": false
+    },
+    {
+     "id": "50012",
+     "num": 12,
+     "name": "Crystal Rose Swain",
+     "chromas": true
+    },
+    {
+     "id": "50013",
+     "num": 13,
+     "name": "Crystal Rose Swain (Ruby)",
+     "chromas": false,
+     "parentSkin": 12
+    },
+    {
+     "id": "50014",
+     "num": 14,
+     "name": "Crystal Rose Swain (Sapphire)",
+     "chromas": false,
+     "parentSkin": 12
+    },
+    {
+     "id": "50015",
+     "num": 15,
+     "name": "Crystal Rose Swain (Peridot)",
+     "chromas": false,
+     "parentSkin": 12
+    },
+    {
+     "id": "50016",
+     "num": 16,
+     "name": "Crystal Rose Swain (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 12
+    },
+    {
+     "id": "50017",
+     "num": 17,
+     "name": "Crystal Rose Swain (Catseye)",
+     "chromas": false,
+     "parentSkin": 12
+    },
+    {
+     "id": "50018",
+     "num": 18,
+     "name": "Crystal Rose Swain (Amethyst)",
+     "chromas": false,
+     "parentSkin": 12
+    },
+    {
+     "id": "50019",
+     "num": 19,
+     "name": "Crystal Rose Swain (Obsidian)",
+     "chromas": false,
+     "parentSkin": 12
+    },
+    {
+     "id": "50020",
+     "num": 20,
+     "name": "Crystal Rose Swain (Pearl)",
+     "chromas": false,
+     "parentSkin": 12
+    },
+    {
+     "id": "50021",
+     "num": 21,
+     "name": "Winterblessed Swain",
+     "chromas": true
+    },
+    {
+     "id": "50022",
+     "num": 22,
+     "name": "Crystal Rose Swain (Tiffany & Co.)",
+     "chromas": false,
+     "parentSkin": 12
+    },
+    {
+     "id": "50023",
+     "num": 23,
+     "name": "Winterblessed Swain (Ruby)",
+     "chromas": false,
+     "parentSkin": 21
+    },
+    {
+     "id": "50024",
+     "num": 24,
+     "name": "Winterblessed Swain (Catseye)",
+     "chromas": false,
+     "parentSkin": 21
+    },
+    {
+     "id": "50025",
+     "num": 25,
+     "name": "Winterblessed Swain (Sapphire)",
+     "chromas": false,
+     "parentSkin": 21
+    },
+    {
+     "id": "50026",
+     "num": 26,
+     "name": "Winterblessed Swain (Emerald)",
+     "chromas": false,
+     "parentSkin": 21
+    },
+    {
+     "id": "50027",
+     "num": 27,
+     "name": "Winterblessed Swain (Pearl)",
+     "chromas": false,
+     "parentSkin": 21
+    },
+    {
+     "id": "50028",
+     "num": 28,
+     "name": "Winterblessed Swain (Obsidian)",
+     "chromas": false,
+     "parentSkin": 21
+    },
+    {
+     "id": "50029",
+     "num": 29,
+     "name": "Winterblessed Swain (Turquoise)",
+     "chromas": false,
+     "parentSkin": 21
+    },
+    {
+     "id": "50030",
+     "num": 30,
+     "name": "Winterblessed Swain (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 21
+    },
+    {
+     "id": "50031",
+     "num": 31,
+     "name": "Winterblessed Swain (Wreathguard)",
+     "chromas": false,
+     "parentSkin": 21
+    },
+    {
+     "id": "50032",
+     "num": 32,
+     "name": "Chosen of the Wolf Swain",
+     "chromas": true
+    },
+    {
+     "id": "50033",
+     "num": 33,
+     "name": "Prestige Chosen of the Wolf Swain",
+     "chromas": false
+    },
+    {
+     "id": "50034",
+     "num": 34,
+     "name": "Chosen of the Wolf Swain (Ruby)",
+     "chromas": false,
+     "parentSkin": 32
+    },
+    {
+     "id": "50035",
+     "num": 35,
+     "name": "Chosen of the Wolf Swain (Catseye)",
+     "chromas": false,
+     "parentSkin": 32
+    },
+    {
+     "id": "50036",
+     "num": 36,
+     "name": "Chosen of the Wolf Swain (Sapphire)",
+     "chromas": false,
+     "parentSkin": 32
+    },
+    {
+     "id": "50037",
+     "num": 37,
+     "name": "Chosen of the Wolf Swain (Emerald)",
+     "chromas": false,
+     "parentSkin": 32
+    },
+    {
+     "id": "50038",
+     "num": 38,
+     "name": "Chosen of the Wolf Swain (Turquoise)",
+     "chromas": false,
+     "parentSkin": 32
+    },
+    {
+     "id": "50039",
+     "num": 39,
+     "name": "Chosen of the Wolf Swain (Amethyst)",
+     "chromas": false,
+     "parentSkin": 32
+    },
+    {
+     "id": "50040",
+     "num": 40,
+     "name": "Chosen of the Wolf Swain (Obsidian)",
+     "chromas": false,
+     "parentSkin": 32
+    },
+    {
+     "id": "50041",
+     "num": 41,
+     "name": "Chosen of the Wolf Swain (Pearl)",
+     "chromas": false,
+     "parentSkin": 32
+    },
+    {
+     "id": "50042",
+     "num": 42,
+     "name": "Fried Chicken King Swain",
+     "chromas": true
+    },
+    {
+     "id": "50043",
+     "num": 43,
+     "name": "Fried Chicken King Swain (Ruby)",
+     "chromas": false,
+     "parentSkin": 42
+    },
+    {
+     "id": "50044",
+     "num": 44,
+     "name": "Fried Chicken King Swain (Catseye)",
+     "chromas": false,
+     "parentSkin": 42
+    },
+    {
+     "id": "50045",
+     "num": 45,
+     "name": "Fried Chicken King Swain (Tanzanite)",
+     "chromas": false,
+     "parentSkin": 42
+    },
+    {
+     "id": "50046",
+     "num": 46,
+     "name": "Fried Chicken King Swain (Emerald)",
+     "chromas": false,
+     "parentSkin": 42
+    },
+    {
+     "id": "50047",
+     "num": 47,
+     "name": "Fried Chicken King Swain (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 42
+    },
+    {
+     "id": "50048",
+     "num": 48,
+     "name": "Fried Chicken King Swain (Sapphire)",
+     "chromas": false,
+     "parentSkin": 42
+    },
+    {
+     "id": "50049",
+     "num": 49,
+     "name": "Fried Chicken King Swain (Obsidian)",
+     "chromas": false,
+     "parentSkin": 42
+    },
+    {
+     "id": "50050",
+     "num": 50,
+     "name": "Fried Chicken King Swain (Turquoise)",
+     "chromas": false,
+     "parentSkin": 42
+    }
+   ]
+  },
+  "Fizz": {
+   "id": "Fizz",
+   "key": "105",
+   "name": "Fizz",
+   "skins": [
+    {
+     "id": "105000",
+     "num": 0,
+     "name": "default",
+     "chromas": true
+    },
+    {
+     "id": "105001",
+     "num": 1,
+     "name": "Atlantean Fizz",
+     "chromas": false
+    },
+    {
+     "id": "105002",
+     "num": 2,
+     "name": "Tundra Fizz",
+     "chromas": false
+    },
+    {
+     "id": "105003",
+     "num": 3,
+     "name": "Fisherman Fizz",
+     "chromas": false
+    },
+    {
+     "id": "105004",
+     "num": 4,
+     "name": "Void Fizz",
+     "chromas": false
+    },
+    {
+     "id": "105005",
+     "num": 5,
+     "name": "Fizz Scorch Orange",
+     "chromas": false,
+     "parentSkin": 0
+    },
+    {
+     "id": "105006",
+     "num": 6,
+     "name": "Fizz Scorch Black",
+     "chromas": false,
+     "parentSkin": 0
+    },
+    {
+     "id": "105007",
+     "num": 7,
+     "name": "Fizz Scorch Red",
+     "chromas": false,
+     "parentSkin": 0
+    },
+    {
+     "id": "105008",
+     "num": 8,
+     "name": "Cottontail Fizz",
+     "chromas": false
+    },
+    {
+     "id": "105009",
+     "num": 9,
+     "name": "Super Galaxy Fizz",
+     "chromas": false
+    },
+    {
+     "id": "105010",
+     "num": 10,
+     "name": "Omega Squad Fizz",
+     "chromas": true
+    },
+    {
+     "id": "105011",
+     "num": 11,
+     "name": "Omega Squad Fizz (Pearl)",
+     "chromas": false,
+     "parentSkin": 10
+    },
+    {
+     "id": "105012",
+     "num": 12,
+     "name": "Omega Squad Fizz (Obsidian)",
+     "chromas": false,
+     "parentSkin": 10
+    },
+    {
+     "id": "105013",
+     "num": 13,
+     "name": "Omega Squad Fizz (Tanzanite)",
+     "chromas": false,
+     "parentSkin": 10
+    },
+    {
+     "id": "105014",
+     "num": 14,
+     "name": "Fuzz Fizz",
+     "chromas": false
+    },
+    {
+     "id": "105015",
+     "num": 15,
+     "name": "Prestige Fuzz Fizz",
+     "chromas": false
+    },
+    {
+     "id": "105016",
+     "num": 16,
+     "name": "Little Devil Fizz",
+     "chromas": true
+    },
+    {
+     "id": "105017",
+     "num": 17,
+     "name": "Little Devil Fizz (Tanzanite)",
+     "chromas": false,
+     "parentSkin": 16
+    },
+    {
+     "id": "105018",
+     "num": 18,
+     "name": "Little Devil Fizz (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 16
+    },
+    {
+     "id": "105019",
+     "num": 19,
+     "name": "Little Devil Fizz (Pearl)",
+     "chromas": false,
+     "parentSkin": 16
+    },
+    {
+     "id": "105020",
+     "num": 20,
+     "name": "Little Devil Fizz (Obsidian)",
+     "chromas": false,
+     "parentSkin": 16
+    },
+    {
+     "id": "105021",
+     "num": 21,
+     "name": "Little Devil Fizz (Ruby)",
+     "chromas": false,
+     "parentSkin": 16
+    },
+    {
+     "id": "105022",
+     "num": 22,
+     "name": "Little Devil Fizz (Emerald)",
+     "chromas": false,
+     "parentSkin": 16
+    },
+    {
+     "id": "105023",
+     "num": 23,
+     "name": "Little Devil Fizz (Citrine)",
+     "chromas": false,
+     "parentSkin": 16
+    },
+    {
+     "id": "105024",
+     "num": 24,
+     "name": "Little Devil Fizz (Sapphire)",
+     "chromas": false,
+     "parentSkin": 16
+    },
+    {
+     "id": "105025",
+     "num": 25,
+     "name": "Prestige Fuzz Fizz (2022)",
+     "chromas": false
+    },
+    {
+     "id": "105026",
+     "num": 26,
+     "name": "Astronaut Fizz",
+     "chromas": true
+    },
+    {
+     "id": "105027",
+     "num": 27,
+     "name": "Astronaut Fizz (Ruby)",
+     "chromas": false,
+     "parentSkin": 26
+    },
+    {
+     "id": "105028",
+     "num": 28,
+     "name": "Astronaut Fizz (Catseye)",
+     "chromas": false,
+     "parentSkin": 26
+    },
+    {
+     "id": "105029",
+     "num": 29,
+     "name": "Astronaut Fizz (Aquamarine)",
+     "chromas": false,
+     "parentSkin": 26
+    },
+    {
+     "id": "105030",
+     "num": 30,
+     "name": "Astronaut Fizz (Emerald)",
+     "chromas": false,
+     "parentSkin": 26
+    },
+    {
+     "id": "105031",
+     "num": 31,
+     "name": "Astronaut Fizz (Obsidian)",
+     "chromas": false,
+     "parentSkin": 26
+    },
+    {
+     "id": "105032",
+     "num": 32,
+     "name": "Astronaut Fizz (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 26
+    },
+    {
+     "id": "105033",
+     "num": 33,
+     "name": "Astronaut Fizz (Turquoise)",
+     "chromas": false,
+     "parentSkin": 26
+    },
+    {
+     "id": "105034",
+     "num": 34,
+     "name": "Astronaut Fizz (Amethyst)",
+     "chromas": false,
+     "parentSkin": 26
+    },
+    {
+     "id": "105035",
+     "num": 35,
+     "name": "Rain Shepherd Fizz",
+     "chromas": true
+    },
+    {
+     "id": "105036",
+     "num": 36,
+     "name": "Rain Shepherd Fizz (Ruby)",
+     "chromas": false,
+     "parentSkin": 35
+    },
+    {
+     "id": "105037",
+     "num": 37,
+     "name": "Rain Shepherd Fizz (Citrine)",
+     "chromas": false,
+     "parentSkin": 35
+    },
+    {
+     "id": "105038",
+     "num": 38,
+     "name": "Rain Shepherd Fizz (Aquamarine)",
+     "chromas": false,
+     "parentSkin": 35
+    },
+    {
+     "id": "105039",
+     "num": 39,
+     "name": "Rain Shepherd Fizz (Emerald)",
+     "chromas": false,
+     "parentSkin": 35
+    },
+    {
+     "id": "105040",
+     "num": 40,
+     "name": "Rain Shepherd Fizz (Amethyst)",
+     "chromas": false,
+     "parentSkin": 35
+    },
+    {
+     "id": "105041",
+     "num": 41,
+     "name": "Rain Shepherd Fizz (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 35
+    },
+    {
+     "id": "105042",
+     "num": 42,
+     "name": "Rain Shepherd Fizz (Meteorite)",
+     "chromas": false,
+     "parentSkin": 35
+    },
+    {
+     "id": "105043",
+     "num": 43,
+     "name": "Rain Shepherd Fizz (Turquoise)",
+     "chromas": false,
+     "parentSkin": 35
+    }
+   ]
+  },
+  "Seraphine": {
+   "id": "Seraphine",
+   "key": "147",
+   "name": "Seraphine",
+   "skins": [
+    {
+     "id": "147000",
+     "num": 0,
+     "name": "default",
+     "chromas": false
+    },
+    {
+     "id": "147001",
+     "num": 1,
+     "name": "K/DA ALL OUT Seraphine Indie",
+     "chromas": false
+    },
+    {
+     "id": "147002",
+     "num": 2,
+     "name": "K/DA ALL OUT Seraphine Rising Star",
+     "chromas": false
+    },
+    {
+     "id": "147003",
+     "num": 3,
+     "name": "K/DA ALL OUT Seraphine Superstar",
+     "chromas": false
+    },
+    {
+     "id": "147004",
+     "num": 4,
+     "name": "Graceful Phoenix Seraphine",
+     "chromas": true
+    },
+    {
+     "id": "147005",
+     "num": 5,
+     "name": "Graceful Phoenix Seraphine (Ruby)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "147006",
+     "num": 6,
+     "name": "Graceful Phoenix Seraphine (Emerald)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "147007",
+     "num": 7,
+     "name": "Graceful Phoenix Seraphine (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "147008",
+     "num": 8,
+     "name": "Graceful Phoenix Seraphine (Sapphire)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "147009",
+     "num": 9,
+     "name": "Graceful Phoenix Seraphine (Obsidian)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "147010",
+     "num": 10,
+     "name": "Graceful Phoenix Seraphine (Tanzanite)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "147011",
+     "num": 11,
+     "name": "Graceful Phoenix Seraphine (Pearl)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "147012",
+     "num": 12,
+     "name": "Graceful Phoenix Seraphine (Turquoise)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "147013",
+     "num": 13,
+     "name": "Graceful Phoenix Seraphine (Golden Tiger)",
+     "chromas": false,
+     "parentSkin": 4
+    },
+    {
+     "id": "147014",
+     "num": 14,
+     "name": "Ocean Song Seraphine",
+     "chromas": true
+    },
+    {
+     "id": "147015",
+     "num": 15,
+     "name": "Prestige Ocean Song Seraphine",
+     "chromas": false
+    },
+    {
+     "id": "147016",
+     "num": 16,
+     "name": "Ocean Song Seraphine (Ruby)",
+     "chromas": false,
+     "parentSkin": 14
+    },
+    {
+     "id": "147017",
+     "num": 17,
+     "name": "Ocean Song Seraphine (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 14
+    },
+    {
+     "id": "147018",
+     "num": 18,
+     "name": "Ocean Song Seraphine (Sapphire)",
+     "chromas": false,
+     "parentSkin": 14
+    },
+    {
+     "id": "147019",
+     "num": 19,
+     "name": "Ocean Song Seraphine (Catseye)",
+     "chromas": false,
+     "parentSkin": 14
+    },
+    {
+     "id": "147020",
+     "num": 20,
+     "name": "Ocean Song Seraphine (Emerald)",
+     "chromas": false,
+     "parentSkin": 14
+    },
+    {
+     "id": "147021",
+     "num": 21,
+     "name": "Ocean Song Seraphine (Amethyst)",
+     "chromas": false,
+     "parentSkin": 14
+    },
+    {
+     "id": "147022",
+     "num": 22,
+     "name": "Ocean Song Seraphine (Obsidian)",
+     "chromas": false,
+     "parentSkin": 14
+    },
+    {
+     "id": "147023",
+     "num": 23,
+     "name": "Ocean Song Seraphine (Pearl)",
+     "chromas": false,
+     "parentSkin": 14
+    },
+    {
+     "id": "147024",
+     "num": 24,
+     "name": "Faerie Court Seraphine",
+     "chromas": true
+    },
+    {
+     "id": "147025",
+     "num": 25,
+     "name": "Faerie Court Seraphine (Ruby)",
+     "chromas": false,
+     "parentSkin": 24
+    },
+    {
+     "id": "147026",
+     "num": 26,
+     "name": "Faerie Court Seraphine (Catseye)",
+     "chromas": false,
+     "parentSkin": 24
+    },
+    {
+     "id": "147027",
+     "num": 27,
+     "name": "Faerie Court Seraphine (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 24
+    },
+    {
+     "id": "147028",
+     "num": 28,
+     "name": "Faerie Court Seraphine (Aquamarine)",
+     "chromas": false,
+     "parentSkin": 24
+    },
+    {
+     "id": "147029",
+     "num": 29,
+     "name": "Faerie Court Seraphine (Emerald)",
+     "chromas": false,
+     "parentSkin": 24
+    },
+    {
+     "id": "147030",
+     "num": 30,
+     "name": "Faerie Court Seraphine (Tanzanite)",
+     "chromas": false,
+     "parentSkin": 24
+    },
+    {
+     "id": "147031",
+     "num": 31,
+     "name": "Faerie Court Seraphine (Obsidian)",
+     "chromas": false,
+     "parentSkin": 24
+    },
+    {
+     "id": "147032",
+     "num": 32,
+     "name": "Faerie Court Seraphine (Turquoise)",
+     "chromas": false,
+     "parentSkin": 24
+    },
+    {
+     "id": "147033",
+     "num": 33,
+     "name": "Faerie Court Seraphine (Winsome)",
+     "chromas": false,
+     "parentSkin": 24
+    },
+    {
+     "id": "147034",
+     "num": 34,
+     "name": "Star Guardian Seraphine",
+     "chromas": true
+    },
+    {
+     "id": "147035",
+     "num": 35,
+     "name": "Star Guardian Seraphine (Ruby)",
+     "chromas": false,
+     "parentSkin": 34
+    },
+    {
+     "id": "147036",
+     "num": 36,
+     "name": "Star Guardian Seraphine (Sapphire)",
+     "chromas": false,
+     "parentSkin": 34
+    },
+    {
+     "id": "147037",
+     "num": 37,
+     "name": "Star Guardian Seraphine (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 34
+    },
+    {
+     "id": "147038",
+     "num": 38,
+     "name": "Star Guardian Seraphine (Turquoise)",
+     "chromas": false,
+     "parentSkin": 34
+    },
+    {
+     "id": "147039",
+     "num": 39,
+     "name": "Star Guardian Seraphine (Emerald)",
+     "chromas": false,
+     "parentSkin": 34
+    },
+    {
+     "id": "147040",
+     "num": 40,
+     "name": "Star Guardian Seraphine (Pearl)",
+     "chromas": false,
+     "parentSkin": 34
+    },
+    {
+     "id": "147041",
+     "num": 41,
+     "name": "Star Guardian Seraphine (Obsidian)",
+     "chromas": false,
+     "parentSkin": 34
+    },
+    {
+     "id": "147042",
+     "num": 42,
+     "name": "Star Guardian Seraphine (Rainbow)",
+     "chromas": false,
+     "parentSkin": 34
+    },
+    {
+     "id": "147043",
+     "num": 43,
+     "name": "Battle Dove Seraphine",
+     "chromas": true
+    },
+    {
+     "id": "147044",
+     "num": 44,
+     "name": "Battle Dove Seraphine (Ruby)",
+     "chromas": false,
+     "parentSkin": 43
+    },
+    {
+     "id": "147045",
+     "num": 45,
+     "name": "Battle Dove Seraphine (Emerald)",
+     "chromas": false,
+     "parentSkin": 43
+    },
+    {
+     "id": "147046",
+     "num": 46,
+     "name": "Battle Dove Seraphine (Amethyst)",
+     "chromas": false,
+     "parentSkin": 43
+    },
+    {
+     "id": "147047",
+     "num": 47,
+     "name": "Battle Dove Seraphine (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 43
+    },
+    {
+     "id": "147048",
+     "num": 48,
+     "name": "Battle Dove Seraphine (Turquoise)",
+     "chromas": false,
+     "parentSkin": 43
+    },
+    {
+     "id": "147049",
+     "num": 49,
+     "name": "Battle Dove Seraphine (Nightwire)",
+     "chromas": false,
+     "parentSkin": 43
+    },
+    {
+     "id": "147050",
+     "num": 50,
+     "name": "Dumpling Darlings Seraphine",
+     "chromas": true
+    },
+    {
+     "id": "147051",
+     "num": 51,
+     "name": "Dumpling Darlings Seraphine (Ruby)",
+     "chromas": false,
+     "parentSkin": 50
+    },
+    {
+     "id": "147052",
+     "num": 52,
+     "name": "Dumpling Darlings Seraphine (Catseye)",
+     "chromas": false,
+     "parentSkin": 50
+    },
+    {
+     "id": "147053",
+     "num": 53,
+     "name": "Dumpling Darlings Seraphine (Emerald)",
+     "chromas": false,
+     "parentSkin": 50
+    },
+    {
+     "id": "147054",
+     "num": 54,
+     "name": "Dumpling Darlings Seraphine (Turquoise)",
+     "chromas": false,
+     "parentSkin": 50
+    },
+    {
+     "id": "147055",
+     "num": 55,
+     "name": "Dumpling Darlings Seraphine (Sapphire)",
+     "chromas": false,
+     "parentSkin": 50
+    },
+    {
+     "id": "147056",
+     "num": 56,
+     "name": "Dumpling Darlings Seraphine (Amethyst)",
+     "chromas": false,
+     "parentSkin": 50
+    },
+    {
+     "id": "147057",
+     "num": 57,
+     "name": "Dumpling Darlings Seraphine (Obsidian)",
+     "chromas": false,
+     "parentSkin": 50
+    },
+    {
+     "id": "147058",
+     "num": 58,
+     "name": "Dumpling Darlings Seraphine (Pearl)",
+     "chromas": false,
+     "parentSkin": 50
+    },
+    {
+     "id": "147059",
+     "num": 59,
+     "name": "Firecracker Seraphine",
+     "chromas": true
+    },
+    {
+     "id": "147060",
+     "num": 60,
+     "name": "Firecracker Seraphine (Ruby)",
+     "chromas": false,
+     "parentSkin": 59
+    },
+    {
+     "id": "147061",
+     "num": 61,
+     "name": "Firecracker Seraphine (Catseye)",
+     "chromas": false,
+     "parentSkin": 59
+    },
+    {
+     "id": "147062",
+     "num": 62,
+     "name": "Firecracker Seraphine (Emerald)",
+     "chromas": false,
+     "parentSkin": 59
+    },
+    {
+     "id": "147063",
+     "num": 63,
+     "name": "Firecracker Seraphine (Sapphire)",
+     "chromas": false,
+     "parentSkin": 59
+    },
+    {
+     "id": "147064",
+     "num": 64,
+     "name": "Firecracker Seraphine (Turquoise)",
+     "chromas": false,
+     "parentSkin": 59
+    },
+    {
+     "id": "147065",
+     "num": 65,
+     "name": "Firecracker Seraphine (Obsidian)",
+     "chromas": false,
+     "parentSkin": 59
+    },
+    {
+     "id": "147066",
+     "num": 66,
+     "name": "Firecracker Seraphine (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 59
+    },
+    {
+     "id": "147067",
+     "num": 67,
+     "name": "Firecracker Seraphine (Pearl)",
+     "chromas": false,
+     "parentSkin": 59
+    },
+    {
+     "id": "147068",
+     "num": 68,
+     "name": "T1 Seraphine",
+     "chromas": true
+    },
+    {
+     "id": "147069",
+     "num": 69,
+     "name": "Heartsong Seraphine",
+     "chromas": true
+    },
+    {
+     "id": "147070",
+     "num": 70,
+     "name": "T1 Seraphine (Elite)",
+     "chromas": false,
+     "parentSkin": 68
+    },
+    {
+     "id": "147071",
+     "num": 71,
+     "name": "T1 Seraphine (Pearl)",
+     "chromas": false,
+     "parentSkin": 68
+    },
+    {
+     "id": "147072",
+     "num": 72,
+     "name": "T1 Seraphine (Ruby)",
+     "chromas": false,
+     "parentSkin": 68
+    },
+    {
+     "id": "147073",
+     "num": 73,
+     "name": "T1 Seraphine (Rose Quartz)",
+     "chromas": false,
+     "parentSkin": 68
+    },
+    {
+     "id": "147074",
+     "num": 74,
+     "name": "T1 Seraphine (Catseye)",
+     "chromas": false,
+     "parentSkin": 68
+    },
+    {
+     "id": "147075",
+     "num": 75,
+     "name": "T1 Seraphine (Sapphire)",
+     "chromas": false,
+     "parentSkin": 68
+    },
+    {
+     "id": "147076",
+     "num": 76,
+     "name": "Heartsong Seraphine (Ruby)",
+     "chromas": false,
+     "parentSkin": 69
+    },
+    {
+     "id": "147077",
+     "num": 77,
+     "name": "Heartsong Seraphine (Sapphire)",
+     "chromas": false,
+     "parentSkin": 69
+    },
+    {
+     "id": "147078",
+     "num": 78,
+     "name": "Heartsong Seraphine (Pearl)",
+     "chromas": false,
+     "parentSkin": 69
+    },
+    {
+     "id": "147079",
+     "num": 79,
+     "name": "Heartsong Seraphine (Catseye)",
+     "chromas": false,
+     "parentSkin": 69
+    },
+    {
+     "id": "147080",
+     "num": 80,
+     "name": "Heartsong Seraphine (Tanzanite)",
+     "chromas": false,
+     "parentSkin": 69
+    },
+    {
+     "id": "147081",
+     "num": 81,
+     "name": "Heartsong Seraphine (Obsidian)",
+     "chromas": false,
+     "parentSkin": 69
+    }
+   ]
+  }
+ }
+}

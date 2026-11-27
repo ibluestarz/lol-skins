@@ -4,53 +4,53 @@ Généré par `node scripts/probe-sources.ts`. Ne pas éditer à la main. Source
 
 | # | Type | Écart | Suite |
 |---|---|---|---|
-| G01 | `input-missing` | Extrait de démo et prototype absents | T05 |
-| G02 | `name-diverges` | Nom de la base : « default » contre nom du champion | T05 |
-| G03 | `num-holes` | Numéros de skin à trous | T05 |
-| G04 | `id-type` | IDs de skin en chaînes dans Data Dragon | T05 |
-| G05 | `unversioned-images` | Images Data Dragon non versionnées | T05/T12 |
-| G06 | `cd-only` | Entrées CommunityDragon seules : mode League Classic | T05 |
+| G01 | `input-missing` | Extrait de démo et prototype absents | Ouvert |
+| G02 | `name-diverges` | Nom de la base : « default » contre nom du champion | Résolu (T05) |
+| G03 | `num-holes` | Numéros de skin à trous | Résolu (T05) |
+| G04 | `id-type` | IDs de skin en chaînes dans Data Dragon | Résolu (T05) |
+| G05 | `unversioned-images` | Images Data Dragon non versionnées | T12 |
+| G06 | `cd-only` | Entrées CommunityDragon seules : mode League Classic | Résolu (T05) |
 | G07 | `kda-sublines` | K/DA ALL OUT et K/DA FIRESTARTER n’ont pas de ligne propre | T06 étape 3 |
 | G08 | `legacy-source` | Legacy : deux sources en désaccord | T06 étape 4 bis |
-| G09 | `version-mapping` | Correspondance de version Data Dragon → CommunityDragon | T05/T14 |
+| G09 | `version-mapping` | Correspondance de version Data Dragon → CommunityDragon | T14 |
 | G10 | `ddragon-lag` | Data Dragon publié avec retard sur le patch | T14 |
-| G11 | `image-case` | Nom de fichier d’image ≠ `id` du champion (casse) | T05 |
+| G11 | `image-case` | Nom de fichier d’image ≠ `id` du champion (casse) | Résolu (T05) |
 
 ## G01 — Extrait de démo et prototype absents
 
 - **Constat :** Le ticket demande de « comparer avec l’extrait de démo », mais ni le prototype ni `data/catalog-import.json` ne sont dans le dépôt.
 - **Preuve :** Comparaison faite contre la fixture T01 `reports/rules-examples.json` : Swain 11 et Fizz 14 entrées, mêmes IDs (contrôles ✔).
-- **Suite :** T05 : refaire la comparaison si l’import réapparaît.
+- **Suite :** Ouvert : l’import est toujours absent. T05 compare le catalogue à la fixture T01 (`pnpm catalog:validate` : 173 champions, 2 140 entrées, IDs Swain et Fizz) ; refaire la comparaison si l’import réapparaît.
 
 ## G02 — Nom de la base : « default » contre nom du champion
 
 - **Constat :** Data Dragon nomme chaque base `default` (173 bases), CommunityDragon lui donne le nom du champion (« Swain »). Hors bases : 0 divergence de nom sur 1967 skins.
 - **Preuve :** Swain : `50000` DD « default » / CD « Swain ». Voir `sample-swain-fizz.json` → `match.name`.
-- **Suite :** T05 : afficher « Base skin » (T01 §2) et ne jamais rapprocher les sources par le nom, toujours par l’ID.
+- **Suite :** Résolu (T05) : la base porte `isBase: true` et le nom « Base skin » (T01 §2) ; Data Dragon et CommunityDragon ne sont rapprochés que par l’ID (`scripts/catalog/build.ts`).
 
 ## G03 — Numéros de skin à trous
 
 - **Constat :** 170 champions sur 173 ont des `num` non contigus. Sur les 6243 numéros sautés, 6103 sont portés par des chromas, 4 par des paliers exclus (T01 D3) et 136 ne sont attribués à aucune entrée.
 - **Preuve :** Swain : 0, 1, 2, 3, 4, 11, 12, 21, 32, 33, 42 (manquent 5–10, 13–20, 22–31, 34–41) · Fizz : 0, 1, 2, 3, 4, 8, 9, 10, 14, 15, 16, 25, 26, 35 (manquent 5–7, 11–13, 17–24, 27–34)
-- **Suite :** T05 : construire les URL depuis `num`, jamais depuis l’index dans `skins[]`.
+- **Suite :** Résolu (T05) : `imageUrl` (`src/catalog/images.ts`) construit les URL depuis `num`, jamais depuis l’index dans `skins[]` ; test Vitest sur Swain (`Swain_42`).
 
 ## G04 — IDs de skin en chaînes dans Data Dragon
 
 - **Constat :** 9287 des 9287 entrées `skins[]` de `championFull.json` ont un `id` de type chaîne (exemple de la doc Riot : mélange nombres et chaînes). CommunityDragon utilise des entiers.
 - **Preuve :** `"id": "50000"` dans `champion/Swain.json` ; `"id": 50000` dans CommunityDragon.
-- **Suite :** T05 : `Number(id)` puis validation zod entier, avant toute jointure.
+- **Suite :** Résolu (T05) : `Number(id)` puis validation zod entier à la lecture de Data Dragon, avant toute jointure (`scripts/catalog/build.ts`).
 
 ## G05 — Images Data Dragon non versionnées
 
 - **Constat :** Les URL `cdn/img/champion/loading/` et `splash/` ne contiennent pas de version : figer Data Dragon ne fige pas les illustrations. Riot peut remplacer une image (mise à jour visuelle) sans changer l’URL.
 - **Preuve :** `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_32.jpg` (aucun segment 16.23.1).
-- **Suite :** T05/T12 : en-têtes de cache courts ou empreinte de contenu ; T15 : question Q1 (auto-hébergement), voir `docs/policy.md`.
+- **Suite :** T12 : T05 lie les images en direct et sert `/catalog/*` en revalidation (`public/_headers`) ; cache court ou empreinte de contenu des images à trancher en T12 ; T15 : question Q1 (auto-hébergement), voir `docs/policy.md`.
 
 ## G06 — Entrées CommunityDragon seules : mode League Classic
 
 - **Constat :** 41 entrées de `skins.json` n’existent pas dans le Data Dragon de base (IDs `60xxxxxx`, « Classic … »). Data Dragon les publie à part dans `data/en_US/mode/classic/` : 88 champions `Jade_*` qui reprennent les skins existants sous des IDs `60{championId}{num}`.
 - **Preuve :** `Jade_Swain` et `Jade_Fizz` existent en mode classic et ne contiennent aucun skin absent du jeu de base.
-- **Suite :** T05 : ne lire que `data/{locale}/champion*`, jamais `data/*/mode/` (décision T01 D4 confirmée). T06 : les entrées « Classic » de project_jade sont exclues.
+- **Suite :** Résolu (T05) : la synchro ne lit que `data/{locale}/championFull.json` et `champion.json`, jamais `data/*/mode/` (T01 D4, test Vitest) ; les entrées seules sont comptées (`cdOnly`) dans `reports/sync-{version}.json`. T06 : les entrées « Classic » de project_jade sont exclues.
 
 ## G07 — K/DA ALL OUT et K/DA FIRESTARTER n’ont pas de ligne propre
 
@@ -68,7 +68,7 @@ Généré par `node scripts/probe-sources.ts`. Ne pas éditer à la main. Source
 
 - **Constat :** Aucune source ne publie la correspondance. Elle est déduite par `major.minor` (16.23.1 → 16.23). `latest` de CommunityDragon bouge sans préavis.
 - **Preuve :** `https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skins.json` répond pour le patch figé.
-- **Suite :** T05/T14 : toujours un chemin de patch explicite, jamais `latest` ; échec si le patch CommunityDragon n’existe pas encore.
+- **Suite :** T14 : T05 lit CommunityDragon au chemin `major.minor` explicite, jamais `latest`, et échoue si le patch n’existe pas encore (test Vitest) ; T14 réessaie au passage suivant.
 
 ## G10 — Data Dragon publié avec retard sur le patch
 
@@ -80,7 +80,7 @@ Généré par `node scripts/probe-sources.ts`. Ne pas éditer à la main. Source
 
 - **Constat :** Audit des 4280 URL (loading + splash, 2140 entrées) : 7 ne répondent pas 200 avec `{id}_{num}.jpg`, toutes Fiddlesticks. Les chemins d’image de Data Dragon sont sensibles à la casse, et certains fichiers gardent l’ancienne casse `FiddleSticks`, qui répond 200 pour chacun.
 - **Preuve :** `9009` loading 403 → 200 · `9027` loading 403 → 200 · `9027` splash 403 → 200 · `9037` loading 403 → 200 · `9037` splash 403 → 200 · `9046` loading 403 → 200 · `9046` splash 403 → 200
-- **Suite :** T05 : HEAD de chaque URL générée ; un échec cherche un correctif sourcé dans `scripts/overrides.json` (`imageAlias`), sinon la synchro échoue. Ne jamais déduire la casse.
+- **Suite :** Résolu (T05) : `pnpm catalog:sync` fait un HEAD sur chaque URL générée ; les 7 cas sont des correctifs sourcés de `scripts/overrides.json` (`imageAlias`), tout autre échec bloque la synchro et un correctif devenu inutile est signalé. Ne jamais déduire la casse.
 
 ## Contrôles sans écart
 

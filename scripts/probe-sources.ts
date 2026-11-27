@@ -458,37 +458,37 @@ async function main(): Promise<void> {
       id: 'G01', kind: 'input-missing', title: 'Extrait de démo et prototype absents',
       finding: 'Le ticket demande de « comparer avec l’extrait de démo », mais ni le prototype ni `data/catalog-import.json` ne sont dans le dépôt.',
       evidence: 'Comparaison faite contre la fixture T01 `reports/rules-examples.json` : Swain 11 et Fizz 14 entrées, mêmes IDs (contrôles ✔).',
-      next: 'T05 : refaire la comparaison si l’import réapparaît.',
+      next: 'Ouvert : l’import est toujours absent. T05 compare le catalogue à la fixture T01 (`pnpm catalog:validate` : 173 champions, 2 140 entrées, IDs Swain et Fizz) ; refaire la comparaison si l’import réapparaît.',
     },
     {
       id: 'G02', kind: 'name-diverges', title: 'Nom de la base : « default » contre nom du champion',
       finding: `Data Dragon nomme chaque base \`default\` (${catalog.skins.filter((s) => s.isBase).length} bases), CommunityDragon lui donne le nom du champion (« Swain »). Hors bases : ${nameDiffs.length} divergence de nom sur ${nonBase.length} skins.`,
       evidence: 'Swain : `50000` DD « default » / CD « Swain ». Voir `sample-swain-fizz.json` → `match.name`.',
-      next: 'T05 : afficher « Base skin » (T01 §2) et ne jamais rapprocher les sources par le nom, toujours par l’ID.',
+      next: 'Résolu (T05) : la base porte `isBase: true` et le nom « Base skin » (T01 §2) ; Data Dragon et CommunityDragon ne sont rapprochés que par l’ID (`scripts/catalog/build.ts`).',
     },
     {
       id: 'G03', kind: 'num-holes', title: 'Numéros de skin à trous',
       finding: `${champsWithHoles.length} champions sur ${catalog.champions.length} ont des \`num\` non contigus. Sur les ${holes.chroma + holes.tier + holes.free} numéros sautés, ${holes.chroma} sont portés par des chromas, ${holes.tier} par des paliers exclus (T01 D3) et ${holes.free} ne sont attribués à aucune entrée.`,
       evidence: sample.map((c) => `${c.alias} : ${c.nums.join(', ')} (manquent ${compactRanges(c.missingNums)})`).join(' · '),
-      next: 'T05 : construire les URL depuis `num`, jamais depuis l’index dans `skins[]`.',
+      next: 'Résolu (T05) : `imageUrl` (`src/catalog/images.ts`) construit les URL depuis `num`, jamais depuis l’index dans `skins[]` ; test Vitest sur Swain (`Swain_42`).',
     },
     {
       id: 'G04', kind: 'id-type', title: 'IDs de skin en chaînes dans Data Dragon',
       finding: `${allDd.filter((s) => typeof s.id === 'string').length} des ${allDd.length} entrées \`skins[]\` de \`championFull.json\` ont un \`id\` de type chaîne (exemple de la doc Riot : mélange nombres et chaînes). CommunityDragon utilise des entiers.`,
       evidence: '`"id": "50000"` dans `champion/Swain.json` ; `"id": 50000` dans CommunityDragon.',
-      next: 'T05 : `Number(id)` puis validation zod entier, avant toute jointure.',
+      next: 'Résolu (T05) : `Number(id)` puis validation zod entier à la lecture de Data Dragon, avant toute jointure (`scripts/catalog/build.ts`).',
     },
     {
       id: 'G05', kind: 'unversioned-images', title: 'Images Data Dragon non versionnées',
       finding: 'Les URL `cdn/img/champion/loading/` et `splash/` ne contiennent pas de version : figer Data Dragon ne fige pas les illustrations. Riot peut remplacer une image (mise à jour visuelle) sans changer l’URL.',
       evidence: `\`${loadingUrl('Swain', 32)}\` (aucun segment ${DDRAGON}).`,
-      next: 'T05/T12 : en-têtes de cache courts ou empreinte de contenu ; T15 : question Q1 (auto-hébergement), voir `docs/policy.md`.',
+      next: 'T12 : T05 lie les images en direct et sert `/catalog/*` en revalidation (`public/_headers`) ; cache court ou empreinte de contenu des images à trancher en T12 ; T15 : question Q1 (auto-hébergement), voir `docs/policy.md`.',
     },
     {
       id: 'G06', kind: 'cd-only', title: 'Entrées CommunityDragon seules : mode League Classic',
       finding: `${catalog.excluded.cdOnly.length} entrées de \`skins.json\` n’existent pas dans le Data Dragon de base (IDs \`60xxxxxx\`, « Classic … »). Data Dragon les publie à part dans \`data/en_US/mode/classic/\` : ${classicChamps} champions \`Jade_*\` qui reprennent les skins existants sous des IDs \`60{championId}{num}\`.`,
       evidence: `${classicSampleOverlap.map((a) => `\`Jade_${a}\``).join(' et ')} existent en mode classic et ne contiennent aucun skin absent du jeu de base.`,
-      next: 'T05 : ne lire que `data/{locale}/champion*`, jamais `data/*/mode/` (décision T01 D4 confirmée). T06 : les entrées « Classic » de project_jade sont exclues.',
+      next: 'Résolu (T05) : la synchro ne lit que `data/{locale}/championFull.json` et `champion.json`, jamais `data/*/mode/` (T01 D4, test Vitest) ; les entrées seules sont comptées (`cdOnly`) dans `reports/sync-{version}.json`. T06 : les entrées « Classic » de project_jade sont exclues.',
     },
     {
       id: 'G07', kind: 'kda-sublines', title: 'K/DA ALL OUT et K/DA FIRESTARTER n’ont pas de ligne propre',
@@ -506,7 +506,7 @@ async function main(): Promise<void> {
       id: 'G09', kind: 'version-mapping', title: 'Correspondance de version Data Dragon → CommunityDragon',
       finding: `Aucune source ne publie la correspondance. Elle est déduite par \`major.minor\` (${DDRAGON} → ${CDRAGON}). \`latest\` de CommunityDragon bouge sans préavis.`,
       evidence: `\`${CD}/skins.json\` répond pour le patch figé.`,
-      next: 'T05/T14 : toujours un chemin de patch explicite, jamais `latest` ; échec si le patch CommunityDragon n’existe pas encore.',
+      next: 'T14 : T05 lit CommunityDragon au chemin `major.minor` explicite, jamais `latest`, et échoue si le patch n’existe pas encore (test Vitest) ; T14 réessaie au passage suivant.',
     },
     {
       id: 'G10', kind: 'ddragon-lag', title: 'Data Dragon publié avec retard sur le patch',
@@ -518,7 +518,7 @@ async function main(): Promise<void> {
       id: 'G11', kind: 'image-case', title: 'Nom de fichier d’image ≠ `id` du champion (casse)',
       finding: `Audit des ${catalog.skins.length * 2} URL (loading + splash, ${catalog.skins.length} entrées) : ${imageFailures.length} ne répondent pas 200 avec \`{id}_{num}.jpg\`, toutes ${[...new Set(imageFailures.map((f) => f.alias))].join(', ')}. Les chemins d’image de Data Dragon sont sensibles à la casse, et certains fichiers gardent l’ancienne casse ${[...new Set(imageFailures.map((f) => IMAGE_ALIAS_FALLBACK[f.alias]).filter(Boolean))].map((a) => `\`${a}\``).join(', ')}, qui répond 200 pour chacun.`,
       evidence: imageFailures.map((f) => `\`${f.skin.skinId}\` ${f.kind} ${f.status} → ${f.fixStatus}`).join(' · ') || 'aucun',
-      next: 'T05 : HEAD de chaque URL générée ; un échec cherche un correctif sourcé dans `scripts/overrides.json` (`imageAlias`), sinon la synchro échoue. Ne jamais déduire la casse.',
+      next: 'Résolu (T05) : `pnpm catalog:sync` fait un HEAD sur chaque URL générée ; les 7 cas sont des correctifs sourcés de `scripts/overrides.json` (`imageAlias`), tout autre échec bloque la synchro et un correctif devenu inutile est signalé. Ne jamais déduire la casse.',
     },
   ];
   const catalogAnomalies = catalog.gaps;

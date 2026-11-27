@@ -8,7 +8,7 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 | 2 | [T02](done/T02-sources-politique.md) | Vérifier les sources, la politique de publication et les visuels | T01 | Fait (vérifié) | `docs/policy.md` (2 mentions, non enregistré) ; `reports/gaps.md` G01–G11 ; `node scripts/probe-sources.ts` |
 | 2 | [T03](done/T03-depot-ci.md) | Initialiser le dépôt, les scripts, la CI et la prévisualisation | T01 | Fait (vérifié) | `pnpm check` ; CI `.github/workflows/ci.yml` ; `wrangler.jsonc` (staging, production) |
 | 3 | [T04](done/T04-accueil-themes.md) | Accueil à six choix et thèmes Light/Dark | T01, T02 | Fait (vérifié) | react-router, `src/ui/tokens.css`, `src/theme/` ; E2E `home.spec.ts` + `theme.spec.ts` ; maquettes canvas encore absentes |
-| 3 | [T05](T05-catalogue-ddragon.md) | Générer champions, skins, images et manifeste depuis Data Dragon | T02, T03 | À faire | Référence : `data/catalog-import.json` |
+| 3 | [T05](done/T05-catalogue-ddragon.md) | Générer champions, skins, images et manifeste depuis Data Dragon | T02, T03 | Fait (vérifié) | `docs/catalogue.md` ; `public/catalog/16.23.1/` (173 champions, 2 140 entrées) ; `pnpm catalog:sync` / `catalog:validate` |
 | 4 | [T06](T06-familles.md) | Normaliser les familles, agréger les variantes, seuil | T05 | À faire | Seuil 6 champions + K/DA ; contrôle sur 106 familles cibles |
 | 5 | [T07](T07-modele-etat.md) | Modèle d'état, cinq périmètres, invariants | T03, T05, T06 | À faire | Logique du prototype à porter |
 | 6 | [T08](T08-tableau-deplacements.md) | Tableau, édition des rangs, trois modes de déplacement | T04, T07 | À faire | |

@@ -1,0 +1,76 @@
+{
+  "generatedBy": "scripts/sync-catalog.ts",
+  "status": "published",
+  "version": "16.23.1",
+  "cdragonPatch": "16.23",
+  "locale": "en_US",
+  "startedAt": "2026-11-27T17:15:48.871Z",
+  "finishedAt": "2026-11-27T17:16:57.006Z",
+  "durationsMs": {
+    "resolve": 87,
+    "fetch": 84,
+    "build": 119,
+    "images": 74795,
+    "validate": 34,
+    "write": 6,
+    "total": 75125
+  },
+  "sources": {
+    "versions": "https://ddragon.leagueoflegends.com/api/versions.json",
+    "championFull": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/championFull.json",
+    "champion": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/champion.json",
+    "cdSkins": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skins.json"
+  },
+  "contentHash": "sha256-ec73e27e162f1445a182daa5177c9a42d898a9aef6fad2ae897f9b19f2fe7898",
+  "previous": null,
+  "totals": {
+    "ddEntries": 9287,
+    "chromas": 7142,
+    "tiers": [
+      {
+        "id": 18080,
+        "name": "Immortalized Legend Tristana",
+        "of": 18079
+      },
+      {
+        "id": 103086,
+        "name": "Immortalized Legend Ahri",
+        "of": 103085
+      },
+      {
+        "id": 145071,
+        "name": "Immortalized Legend Kai'Sa",
+        "of": 145070
+      },
+      {
+        "id": 147002,
+        "name": "K/DA ALL OUT Seraphine Rising Star",
+        "of": 147001
+      },
+      {
+        "id": 147003,
+        "name": "K/DA ALL OUT Seraphine Superstar",
+        "of": 147001
+      }
+    ],
+    "retained": 2140,
+    "bases": 173,
+    "cdOnly": 41,
+    "champions": 173,
+    "nonBase": 1967
+  },
+  "images": {
+    "checked": 4287,
+    "ok": 4280,
+    "overridden": 7,
+    "failed": 0,
+    "staleOverrides": []
+  },
+  "diff": null,
+  "written": [
+    "public/catalog/16.23.1/catalog.json",
+    "public/catalog/current.json"
+  ],
+  "warnings": [],
+  "errors": []
+}

@@ -1,0 +1,27 @@
+{
+ "type": "champion",
+ "format": "standAloneComplex",
+ "version": "16.23.1",
+ "data": {
+  "Fiddlesticks": {
+   "id": "Fiddlesticks",
+   "key": "9",
+   "name": "Fiddlesticks"
+  },
+  "Swain": {
+   "id": "Swain",
+   "key": "50",
+   "name": "Swain"
+  },
+  "Fizz": {
+   "id": "Fizz",
+   "key": "105",
+   "name": "Fizz"
+  },
+  "Seraphine": {
+   "id": "Seraphine",
+   "key": "147",
+   "name": "Seraphine"
+  }
+ }
+}

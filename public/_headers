@@ -11,3 +11,9 @@
 # Fichiers fingerprintés par Vite : immuables.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Catalogue (T05, docs/catalogue.md) : current.json désigne la version publiée, et un
+# catalogue versionné peut être enrichi sans changer de version (gammes T06, correctifs) :
+# toujours revalidé (ETag), jamais immuable. T12 pourra passer à un chemin à empreinte.
+/catalog/*
+  Cache-Control: public, max-age=0, must-revalidate

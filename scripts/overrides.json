@@ -1,0 +1,12 @@
+{
+  "$comment": "Correctifs sourcés, jamais déduits (docs/catalogue.md §6). imageAlias : casse historique du fichier d'image Data Dragon pour un skin et un type d'image précis, prouvée par reports/gaps.md G11 (l'URL standard répond 403, celle-ci 200).",
+  "imageAlias": [
+    { "skinId": 9009, "kind": "loading", "alias": "FiddleSticks", "source": "reports/gaps.md#g11" },
+    { "skinId": 9027, "kind": "loading", "alias": "FiddleSticks", "source": "reports/gaps.md#g11" },
+    { "skinId": 9027, "kind": "splash", "alias": "FiddleSticks", "source": "reports/gaps.md#g11" },
+    { "skinId": 9037, "kind": "loading", "alias": "FiddleSticks", "source": "reports/gaps.md#g11" },
+    { "skinId": 9037, "kind": "splash", "alias": "FiddleSticks", "source": "reports/gaps.md#g11" },
+    { "skinId": 9046, "kind": "loading", "alias": "FiddleSticks", "source": "reports/gaps.md#g11" },
+    { "skinId": 9046, "kind": "splash", "alias": "FiddleSticks", "source": "reports/gaps.md#g11" }
+  ]
+}

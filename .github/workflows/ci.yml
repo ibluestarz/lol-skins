@@ -46,6 +46,10 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+      # Catalogue publié (T05) : validé hors ligne, la synchro réseau reste locale ou dans T14.
+      - name: Validate catalog
+        run: pnpm catalog:validate
+
       - name: Build
         run: pnpm build
 

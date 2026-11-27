@@ -1,0 +1,188 @@
+// T05 — Sources brutes → catalogue (docs/catalogue.md, contrat T01 docs/regles.md §2–§3).
+//
+// Data Dragon est la source du catalogue (T01 D4). CommunityDragon ne sert ici qu'à
+// exclure les paliers internes (T01 D3, `questSkinInfo.tiers`). Rareté et gammes : T06.
+// Seuls `data/{locale}/championFull.json` et `champion.json` sont lus, jamais `data/*/mode/` (gaps G06).
+
+import { z } from 'zod';
+import {
+  BASE_SKIN_NAME,
+  CATALOG_SCHEMA_VERSION,
+  type Catalog,
+  type Champion,
+  type ImageKind,
+  type Overrides,
+  type Skin,
+} from '../../src/catalog/schema.ts';
+import { catalogHash } from './canonical-json.ts';
+
+// ------------------------------------------------------------ sources brutes
+/** `id` en chaîne dans Data Dragon (gaps G04) : converti en entier avant toute jointure. */
+const DdIdSchema = z.union([z.string().regex(/^\d+$/), z.int()]).transform(Number).pipe(z.int().min(0));
+
+const DdSkinRawSchema = z.looseObject({
+  id: DdIdSchema,
+  num: z.int().min(0),
+  name: z.string().min(1),
+  parentSkin: z.int().optional(),
+});
+const DdChampionRawSchema = z.looseObject({
+  id: z.string().min(1),
+  key: z.string().regex(/^\d+$/),
+  name: z.string().min(1),
+});
+export const DdFullSchema = z.looseObject({
+  version: z.string(),
+  data: z.record(z.string(), DdChampionRawSchema.extend({ skins: z.array(DdSkinRawSchema).min(1) })),
+});
+export const DdIndexSchema = z.looseObject({
+  version: z.string(),
+  data: z.record(z.string(), DdChampionRawSchema),
+});
+export const CdSkinsSchema = z.record(
+  z.string(),
+  z.looseObject({
+    id: z.int(),
+    name: z.string(),
+    questSkinInfo: z.looseObject({ tiers: z.array(z.looseObject({ id: z.int() })).optional() }).optional(),
+  }),
+);
+export const VersionsSchema = z.array(z.string()).min(1);
+
+export type DdFull = z.infer<typeof DdFullSchema>;
+export type DdIndex = z.infer<typeof DdIndexSchema>;
+export type CdSkins = z.infer<typeof CdSkinsSchema>;
+
+// ------------------------------------------------------------------- build
+export interface BuildInput {
+  version: string;
+  cdragonPatch: string;
+  locale: string;
+  full: unknown;
+  index: unknown;
+  cdSkins: unknown;
+  overrides: Overrides;
+}
+
+export interface BuildStats {
+  /** Entrées `skins[]` de championFull.json. */
+  ddEntries: number;
+  chromas: number;
+  tiers: { id: number; name: string; of: number }[];
+  /** Entrées retenues = bases + skins. */
+  retained: number;
+  bases: number;
+  /** Entrées CommunityDragon absentes de Data Dragon (T01 D4, gaps G06), exclues. */
+  cdOnly: number;
+}
+
+export interface BuildResult {
+  catalog: Catalog;
+  stats: BuildStats;
+  errors: string[];
+}
+
+const byId = <T extends { id: number }>(a: T, b: T): number => a.id - b.id;
+
+function zodErrors(label: string, error: z.ZodError): string[] {
+  return error.issues.slice(0, 20).map((i) => `${label} : ${i.path.join('.') || '(racine)'} — ${i.message}`);
+}
+
+/** Lève une erreur lisible si une source ne respecte pas sa forme attendue. */
+function parseSource<T>(label: string, schema: z.ZodType<T>, raw: unknown): T {
+  const r = schema.safeParse(raw);
+  if (!r.success) throw new Error(zodErrors(label, r.error).join('\n'));
+  return r.data;
+}
+
+export function buildCatalog(input: BuildInput): BuildResult {
+  const errors: string[] = [];
+  const full = parseSource('championFull.json', DdFullSchema, input.full);
+  const index = parseSource('champion.json', DdIndexSchema, input.index);
+  const cdSkins = parseSource('CommunityDragon skins.json', CdSkinsSchema, input.cdSkins);
+
+  // Cohérence des deux fichiers Data Dragon : même version, même liste de champions.
+  if (full.version !== input.version) errors.push(`championFull.json : version ${full.version}, attendue ${input.version}`);
+  if (index.version !== input.version) errors.push(`champion.json : version ${index.version}, attendue ${input.version}`);
+  const fullKeys = Object.values(full.data).map((c) => `${c.key}:${c.id}`).sort();
+  const indexKeys = Object.values(index.data).map((c) => `${c.key}:${c.id}`).sort();
+  if (JSON.stringify(fullKeys) !== JSON.stringify(indexKeys)) {
+    const a = new Set(fullKeys);
+    const b = new Set(indexKeys);
+    errors.push(`championFull.json et champion.json divergent : seulement dans championFull [${fullKeys.filter((k) => !b.has(k)).join(', ')}], seulement dans l'index [${indexKeys.filter((k) => !a.has(k)).join(', ')}]`);
+  }
+
+  // Paliers internes : IDs listés dans questSkinInfo.tiers d'un AUTRE skin (T01 D3).
+  const tierOf = new Map<number, number>();
+  for (const s of Object.values(cdSkins)) {
+    for (const t of s.questSkinInfo?.tiers ?? []) if (t.id !== s.id) tierOf.set(t.id, s.id);
+  }
+
+  const champions: Champion[] = [];
+  const skins: Skin[] = [];
+  const stats: BuildStats = { ddEntries: 0, chromas: 0, tiers: [], retained: 0, bases: 0, cdOnly: 0 };
+  const ddIds = new Set<number>();
+
+  for (const c of Object.values(full.data)) {
+    const championId = Number(c.key);
+    champions.push({ id: championId, alias: c.id, name: c.name });
+    for (const s of c.skins) {
+      stats.ddEntries++;
+      ddIds.add(s.id);
+      if (s.parentSkin !== undefined) {
+        stats.chromas++;
+        continue;
+      }
+      const of = tierOf.get(s.id);
+      if (of !== undefined) {
+        stats.tiers.push({ id: s.id, name: s.name, of });
+        continue;
+      }
+      const isBase = s.num === 0;
+      skins.push({ id: s.id, championId, num: s.num, name: isBase ? BASE_SKIN_NAME : s.name, isBase });
+    }
+  }
+  stats.cdOnly = Object.values(cdSkins).filter((s) => !ddIds.has(s.id)).length;
+
+  // Correctifs sourcés (scripts/overrides.json) : jamais déduits, toujours rattachés à un skin retenu.
+  const skinById = new Map(skins.map((s) => [s.id, s]));
+  const seenOverride = new Set<string>();
+  for (const o of input.overrides.imageAlias) {
+    const key = `${o.skinId}:${o.kind}`;
+    if (seenOverride.has(key)) errors.push(`overrides.json : correctif en double pour ${key}`);
+    seenOverride.add(key);
+    const skin = skinById.get(o.skinId);
+    if (!skin) {
+      errors.push(`overrides.json : imageAlias ${key} vise un skin absent du catalogue`);
+      continue;
+    }
+    const kind: ImageKind = o.kind;
+    skin.imageAlias = { ...skin.imageAlias, [kind]: o.alias };
+  }
+
+  champions.sort(byId);
+  skins.sort(byId);
+  stats.tiers.sort(byId);
+  stats.retained = skins.length;
+  stats.bases = skins.filter((s) => s.isBase).length;
+
+  const body = {
+    schemaVersion: CATALOG_SCHEMA_VERSION,
+    version: input.version,
+    cdragonPatch: input.cdragonPatch,
+    locale: input.locale,
+    champions,
+    skins,
+  } as const;
+  // Ordre des clés = ordre du fichier publié (l'empreinte, elle, est indépendante de l'ordre).
+  const catalog: Catalog = {
+    schemaVersion: body.schemaVersion,
+    version: body.version,
+    cdragonPatch: body.cdragonPatch,
+    locale: body.locale,
+    contentHash: catalogHash(body),
+    champions,
+    skins,
+  };
+  return { catalog, stats, errors };
+}
