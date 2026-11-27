@@ -329,7 +329,14 @@ async function main() {
     ['espaces de clés disjoints (championId < 1000 ≤ skinId)', catalog.champions.every((c) => c.championId > 0 && c.championId < 1000) && catalog.skins.every((s) => s.skinId >= 1000)],
     ['skinId = championId × 1000 + num', catalog.gaps.every((g) => !g.issue.startsWith('id ≠'))],
     ['skinIds uniques', new Set(catalog.skins.map((s) => s.skinId)).size === catalog.skins.length],
-    ['familles : seuil de 6 champions, ou pinned', catalog.families.every((f) => f.listed === (f.championCount >= FAMILY_THRESHOLD || f.pinned))],
+    // Borne du seuil sur les données réelles : attrape un « > » au lieu de « >= », ou un compte faux.
+    ['familles : à 5 champions masquée, à 6 proposée (borne du seuil)', (() => {
+      const free = catalog.families.filter((f) => !f.pinned);
+      const at = (n) => free.filter((f) => f.championCount === n);
+      return at(FAMILY_THRESHOLD - 1).length > 0 && at(FAMILY_THRESHOLD - 1).every((f) => !f.listed)
+        && at(FAMILY_THRESHOLD).length > 0 && at(FAMILY_THRESHOLD).every((f) => f.listed)
+        && free.every((f) => f.listed === (f.championCount >= 6));
+    })()],
     ['familles : K/DA proposé malgré 5 champions (pinned)', (() => {
       const k = catalog.families.find((f) => f.id === 'kda');
       return k !== undefined && k.pinned && k.listed && k.championCount < FAMILY_THRESHOLD;

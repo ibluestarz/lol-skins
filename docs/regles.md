@@ -214,7 +214,7 @@ Les numéros ont des trous (Swain : 0–4, 11, 12, 21, 32, 33, 42), et ce sont e
 16. espaces de clés disjoints (`championId < 1000 ≤ skinId`) ;
 17. `skinId = championId × 1000 + num` sur toutes les entrées ;
 18. `skinId` uniques ;
-19. (T06) chaque famille est proposée si et seulement si elle couvre au moins 6 champions ou qu'elle est `pinned` ;
+19. (T06) borne du seuil sur les données réelles : les familles non `pinned` à 5 champions existent et sont toutes masquées, celles à 6 existent et sont toutes proposées, et aucune famille non `pinned` n'est proposée sous 6 (le littéral 6 est volontairement écrit en dur, pour qu'un changement de `FAMILY_THRESHOLD` fasse échouer ce contrôle) ;
 20. (T06) K/DA est proposé malgré 5 champions (`pinned`) ;
 21. (T06) aucune base n'est rattachée à une famille ;
 22. périmètres invalides rejetés (périmètre en `full`, deux champions en `single`, champion inconnu, famille inconnue, rareté `base`).
