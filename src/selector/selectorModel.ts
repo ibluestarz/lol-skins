@@ -1,0 +1,176 @@
+// T09 — Modèle pur des sélecteurs (Skin Lines, Single Champion, Selected Champions, Skin Rarity) :
+// lignes proposées, recherche, sélection et validité, aperçu. TS pur (tsconfig.node.json, vitest).
+
+import { RARITIES } from '../catalog/schema.ts';
+import { decodeScope } from '../app/scopeUrl.ts';
+import {
+  type Catalog,
+  type CardView,
+  type Champion,
+  type FamilyId,
+  indexCatalog,
+  newDraft,
+  norm,
+  parseDraftKey,
+  pool,
+  queryTokens,
+  type RarityId,
+  type ScopeIssue,
+  scopeStats,
+  type Selection,
+  type Skin,
+  tryCanonicalize,
+} from '../domain/index.ts';
+
+export type SelectorMode = 'lines' | 'single' | 'multi' | 'rarity';
+export type SelectorId = string | number;
+
+export const isSelectorMode = (mode: string): mode is SelectorMode =>
+  mode === 'lines' || mode === 'single' || mode === 'multi' || mode === 'rarity';
+
+export interface SelectorRow {
+  readonly id: SelectorId;
+  readonly label: string;
+  /** « 39 skins · 27 champions », « 14 skins ». */
+  readonly meta: string;
+  /** Texte cherchable, normalisé (`norm`). */
+  readonly hay: string;
+  /** Famille sous le seuil, proposée parce qu'un brouillon l'utilise (T01 D10). */
+  readonly belowThreshold?: boolean;
+  readonly rarity?: RarityId;
+  /** Champion et sa base, pour la vignette (loading screen recadré). */
+  readonly champion?: Champion;
+  readonly base?: Skin;
+}
+
+const fmt = (n: number): string => n.toLocaleString('en');
+const plural = (n: number, one: string, many = `${one}s`): string => `${fmt(n)} ${n === 1 ? one : many}`;
+/** « N skins · M champions » (T09 étape 2). */
+export const statsLabel = (skins: number, champions: number): string => `${plural(skins, 'skin')} · ${plural(champions, 'champion')}`;
+
+const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+const rowCache = new WeakMap<Catalog, Map<string, readonly SelectorRow[]>>();
+
+/** Familles utilisées par des brouillons existants (clés `lines:…`), pour les proposer même sous le seuil. */
+export function familiesOfDrafts(keys: Iterable<string>): FamilyId[] {
+  const out = new Set<FamilyId>();
+  for (const key of keys) {
+    const parsed = parseDraftKey(key);
+    if (parsed?.mode === 'lines') for (const f of parsed.scope) out.add(String(f));
+  }
+  return [...out];
+}
+
+/**
+ * Lignes du sélecteur. Skin Lines : familles proposées (`listed`, au-dessus du seuil ou épinglées)
+ * plus `extraFamilies` (brouillons existants, périmètre de l'URL), par nom. Champions : par nom.
+ * Raretés : de Transcendent à Standard, avec leurs compteurs.
+ */
+export function selectorRows(catalog: Catalog, mode: SelectorMode, extraFamilies: Iterable<FamilyId> = []): readonly SelectorRow[] {
+  const extra = mode === 'lines' ? [...new Set(extraFamilies)].sort() : [];
+  const cacheKey = `${mode}:${extra.join('+')}`;
+  let cache = rowCache.get(catalog);
+  if (!cache) rowCache.set(catalog, (cache = new Map<string, readonly SelectorRow[]>()));
+  const hit = cache.get(cacheKey);
+  if (hit) return hit;
+
+  const index = indexCatalog(catalog);
+  let rows: SelectorRow[];
+  switch (mode) {
+    case 'lines': {
+      const wanted = new Set(extra);
+      rows = catalog.families
+        .filter((f) => f.listed || wanted.has(f.id))
+        .map((f) => ({
+          id: f.id,
+          label: f.name,
+          meta: statsLabel(f.skinCount, f.championCount),
+          hay: [norm(f.name), norm(f.id)].join(' '),
+          ...(f.listed ? {} : { belowThreshold: true }),
+        }))
+        .sort((a, b) => collator.compare(a.label, b.label) || (a.id < b.id ? -1 : 1));
+      break;
+    }
+    case 'single':
+    case 'multi':
+      rows = catalog.champions
+        .map((c) => {
+          const base = index.baseOf.get(c.id);
+          return {
+            id: c.id,
+            label: c.name,
+            meta: plural(index.skinsOf.get(c.id)?.length ?? 0, 'skin'),
+            hay: [norm(c.name), norm(c.alias)].join(' '),
+            champion: c,
+            ...(base ? { base } : {}),
+          };
+        })
+        .sort((a, b) => collator.compare(a.label, b.label) || a.id - b.id);
+      break;
+    case 'rarity':
+      rows = RARITIES.map((r) => {
+        const s = scopeStats(catalog, { mode: 'rarity', scope: [r.id] });
+        return { id: r.id, label: r.label, meta: statsLabel(s.cards, s.champions), hay: norm(r.label), rarity: r.id };
+      });
+      break;
+  }
+  const frozen = Object.freeze(rows);
+  cache.set(cacheKey, frozen);
+  return frozen;
+}
+
+/** Recherche du sélecteur : insensible aux accents, à la casse et à la ponctuation (« KDA » → K/DA), tous les mots requis. */
+export function filterRows(rows: readonly SelectorRow[], query: string): readonly SelectorRow[] {
+  const tokens = queryTokens(query);
+  if (!tokens.length) return rows;
+  return rows.filter((r) => tokens.every((t) => r.hay.includes(t)));
+}
+
+/** Coche ou décoche. Single : un seul choix (radio). */
+export function toggle(mode: SelectorMode, picked: readonly SelectorId[], id: SelectorId): SelectorId[] {
+  if (mode === 'single') return [id];
+  return picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id];
+}
+
+export type PickResult =
+  | { readonly ok: true; readonly selection: Selection }
+  | { readonly ok: false; readonly issue: ScopeIssue };
+
+/**
+ * Sélection canonique des identifiants cochés. Selected Champions à un seul champion donne `single` (D2) :
+ * le CTA ouvre alors la liste Single Champion de ce champion.
+ */
+export function resolvePick(catalog: Catalog, mode: SelectorMode, picked: readonly SelectorId[]): PickResult {
+  const result = tryCanonicalize(catalog, mode, picked);
+  return result.ok ? { ok: true, selection: result.value } : { ok: false, issue: result.issue };
+}
+
+/**
+ * Identifiants pré-cochés depuis `?scope=` (« Edit… » de l'éditeur). Les identifiants inconnus sont ignorés ;
+ * en Single, seul le premier champion est gardé.
+ */
+export function initialPick(catalog: Catalog, mode: SelectorMode, scopeParam: string | undefined): SelectorId[] {
+  if (scopeParam === undefined) return [];
+  const asMode = mode === 'single' ? 'multi' : mode;
+  const parts = scopeParam.split('+').filter(Boolean);
+  const ids: SelectorId[] = [];
+  for (const part of parts) {
+    const r = decodeScope(catalog, asMode, part);
+    const id = r.ok ? r.selection.scope[0] : undefined;
+    if (id !== undefined && !ids.includes(id)) ids.push(id);
+  }
+  return mode === 'single' ? ids.slice(0, 1) : ids;
+}
+
+/** Aperçu du sélecteur : les `n` premières cartes, des raretés les plus hautes aux bases (tri Rarity de la réserve). */
+export function previewOf(catalog: Catalog, sel: Selection, n = 16): readonly CardView[] {
+  const view = pool(newDraft(catalog, sel.mode, sel.scope), catalog, { sort: 'rarity' });
+  const out: CardView[] = [];
+  for (const g of view.groups) {
+    for (const c of g.items) {
+      if (out.length >= n) return out;
+      out.push(c);
+    }
+  }
+  return out;
+}

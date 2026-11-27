@@ -29,35 +29,3 @@
     background-position: -220% 0, 0 0;
   }
 }
-
-.editor-error {
-  display: grid;
-  justify-items: center;
-  gap: 0.875rem;
-  max-width: 36rem;
-  margin: clamp(2rem, 8vw, 5rem) auto 0;
-  padding: 2rem 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  text-align: center;
-  animation: reveal var(--dur-slow) var(--ease-out) both;
-}
-
-.editor-error__title {
-  font: 700 clamp(1.5rem, 3vw, 2rem) / 1.1 var(--font-display);
-}
-
-.editor-error__text {
-  max-width: 44ch;
-  color: var(--muted);
-  text-wrap: pretty;
-}
-
-.editor-error__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.625rem;
-  margin-top: 0.5rem;
-}

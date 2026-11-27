@@ -20,16 +20,21 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { RARITY_IDS } from '../catalog/schema.ts';
 import {
   addTier,
   type Catalog,
   type CardKey,
+  type CardView,
   deleteTier,
   type Draft,
+  eligibleFor,
+  indexCatalog,
   moveTier,
   place,
   pool,
+  type PoolRarityFilter,
   rankedKeys,
   recolorTier,
   renameTier,
@@ -42,11 +47,15 @@ import {
 import { useAnnounce, useToast } from '../feedback/context.ts';
 import { scrollBehavior, useReducedMotion, withViewTransition } from '../ui/motion.ts';
 import { CardFace } from './Card.tsx';
-import { cardText } from './cardText.ts';
+import { CardBadgeContext } from './cardBadge.ts';
+import { cardText, familyBadge } from './cardText.ts';
 import { commitDrop, containerOf, describePlace, describePosition, parseDndId, previewOver } from './dnd.ts';
 import { useDraft } from './draftStore.ts';
 import { MoveDialog, type MoveTarget } from './MoveDialog.tsx';
-import { Pool } from './Pool.tsx';
+import { Pool, POOL_RESULTS_ID } from './Pool.tsx';
+import { DEFAULT_POOL_STATE, isFiltering, type PoolState } from './poolState.ts';
+import { PoolToolbar } from './PoolToolbar.tsx';
+import { ScopeBar } from './ScopeBar.tsx';
 import { TierMenu, type TierMenuActions } from './TierMenu.tsx';
 import { TierRow } from './TierRow.tsx';
 import './Editor.css';
@@ -106,8 +115,33 @@ export function Editor({ catalog, selection }: EditorProps) {
   const menuFocus = useRef<string | null>(null);
   const [reveal, setReveal] = useState<CardKey | null>(null);
 
+  // Recherche, tri, filtre et groupement de la réserve : temporaires, jamais stockés (T09). La valeur différée
+  // garde la saisie fluide sur 2 140 cartes.
+  const [poolState, setPoolState] = useState<PoolState>(DEFAULT_POOL_STATE);
+  const options = useDeferredValue(poolState);
   const shown = drag?.preview ?? draft;
-  const view = useMemo(() => pool(shown, catalog), [shown, catalog]);
+  const view = useMemo(() => pool(shown, catalog, options), [shown, catalog, options]);
+  const viewKey = `${options.search.trim()}|${options.sort}|${options.group}|${options.rarity ?? ''}`;
+
+  /** Valeurs du filtre de rareté présentes dans le périmètre (en `best`, toutes : le skin affiché peut changer). */
+  const rarityChoices = useMemo<readonly PoolRarityFilter[]>(() => {
+    if (selection.mode === 'best') return [...RARITY_IDS, 'base'];
+    const { skins } = indexCatalog(catalog);
+    const present = new Set<PoolRarityFilter>();
+    for (const k of eligibleFor(catalog, selection)) {
+      const s = skins.get(k);
+      if (s) present.add(s.isBase ? 'base' : (s.rarityId ?? 'base'));
+    }
+    return [...RARITY_IDS, 'base' as const].filter((r) => present.has(r));
+  }, [catalog, selection]);
+
+  /** Badge de gamme : Skin Lines à plusieurs familles seulement (scénario Star Guardian + PROJECT). */
+  const badgeFamilies = useMemo(() => {
+    if (selection.mode !== 'lines' || selection.scope.length < 2) return null;
+    const { families } = indexCatalog(catalog);
+    return selection.scope.map((id) => ({ id, name: families.get(id)?.name ?? id }));
+  }, [catalog, selection]);
+  const badgeOf = useCallback((v: CardView) => (badgeFamilies ? familyBadge(v.skin.familyIds, badgeFamilies) : null), [badgeFamilies]);
   const stats = useMemo(() => scopeStats(catalog, selection), [catalog, selection]);
   const ranked = rankedKeys(draft).length;
 
@@ -388,92 +422,103 @@ export function Editor({ catalog, selection }: EditorProps) {
   const unit = selection.mode === 'best' ? 'champions' : 'skins';
 
   return (
-    <div className="editor" data-dragging={drag ? '' : undefined}>
-      <header className="editor__head reveal">
-        <div className="editor__heading">
-          <p className="editor__eyebrow">Tier list</p>
-          <h1 className="editor__title">{draft.title}</h1>
-          <p className="editor__meta">
-            <span>{selection.mode === 'best' ? `${fmt(stats.champions)} champions` : `${fmt(stats.cards)} ${unit} · ${fmt(stats.champions)} champions`}</span>
-            <span className="editor__sep" aria-hidden="true">
-              ·
-            </span>
-            <span className="editor__progress">
-              <span className="editor__bar" aria-hidden="true">
-                <span style={{ inlineSize: `${stats.cards ? (ranked / stats.cards) * 100 : 0}%` }} />
+    <CardBadgeContext.Provider value={badgeOf}>
+      <div className="editor" data-dragging={drag ? '' : undefined}>
+        <header className="editor__head reveal">
+          <div className="editor__heading">
+            <p className="editor__eyebrow">Tier list</p>
+            <h1 className="editor__title">{draft.title}</h1>
+            <p className="editor__meta">
+              <span>{selection.mode === 'best' ? `${fmt(stats.champions)} champions` : `${fmt(stats.cards)} ${unit} · ${fmt(stats.champions)} champions`}</span>
+              <span className="editor__sep" aria-hidden="true">
+                ·
               </span>
-              {fmt(ranked)} ranked
-            </span>
+              <span className="editor__progress">
+                <span className="editor__bar" aria-hidden="true">
+                  <span style={{ inlineSize: `${stats.cards ? (ranked / stats.cards) * 100 : 0}%` }} />
+                </span>
+                {fmt(ranked)} ranked
+              </span>
+            </p>
+          </div>
+          <p className="editor__hint">
+            Drag cards into tiers, or select a card to use <strong>Move to…</strong>
           </p>
-        </div>
-        <p className="editor__hint">
-          Drag cards into tiers, or select a card to use <strong>Move to…</strong>
-        </p>
-      </header>
+        </header>
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={collision}
-        measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
-        autoScroll={{ threshold: { x: 0, y: 0.15 }, acceleration: 14 }}
-        accessibility={{
-          announcements,
-          screenReaderInstructions: {
-            draggable:
-              'Press Enter to choose a tier and a position. To drag instead, press Space, use the arrow keys to move, then Space or Enter to drop, or Escape to cancel.',
-          },
-        }}
-        onDragStart={onDragStart}
-        onDragOver={onDragOver}
-        onDragEnd={onDragEnd}
-        onDragCancel={onDragCancel}
-      >
-        <section className="board" aria-label="Tiers">
-          <ol className="board__tiers">
-            {shown.tiers.map((tier) => (
-              <TierRow
-                key={tier.id}
-                tier={tier}
-                draft={shown}
-                catalog={catalog}
-                targeted={targetContainer?.kind === 'tier' && targetContainer.tierId === tier.id}
-                droppedKey={dropped}
-                onActivate={openMove}
-                onOpenMenu={openMenu}
-                suppressClick={suppressClick}
-              />
-            ))}
-          </ol>
-          <button id="add-tier" type="button" className="board__add" onClick={onAddTier}>
-            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-              <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-            </svg>
-            Add tier
-          </button>
-        </section>
+        <ScopeBar catalog={catalog} selection={selection} draft={draft} />
 
-        <Pool
-          mode={draft.mode}
-          view={view}
-          targeted={targetContainer?.kind === 'pool'}
-          returning={targetContainer?.kind === 'pool' && !fromPool}
-          droppedKey={dropped}
-          reveal={reveal}
-          onActivate={openMove}
-          suppressClick={suppressClick}
-        />
+        <DndContext
+          sensors={sensors}
+          collisionDetection={collision}
+          measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+          autoScroll={{ threshold: { x: 0, y: 0.15 }, acceleration: 14 }}
+          accessibility={{
+            announcements,
+            screenReaderInstructions: {
+              draggable:
+                'Press Enter to choose a tier and a position. To drag instead, press Space, use the arrow keys to move, then Space or Enter to drop, or Escape to cancel.',
+            },
+          }}
+          onDragStart={onDragStart}
+          onDragOver={onDragOver}
+          onDragEnd={onDragEnd}
+          onDragCancel={onDragCancel}
+        >
+          <section className="board" aria-label="Tiers">
+            <ol className="board__tiers">
+              {shown.tiers.map((tier) => (
+                <TierRow
+                  key={tier.id}
+                  tier={tier}
+                  draft={shown}
+                  catalog={catalog}
+                  targeted={targetContainer?.kind === 'tier' && targetContainer.tierId === tier.id}
+                  droppedKey={dropped}
+                  onActivate={openMove}
+                  onOpenMenu={openMenu}
+                  suppressClick={suppressClick}
+                />
+              ))}
+            </ol>
+            <button id="add-tier" type="button" className="board__add" onClick={onAddTier}>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+              </svg>
+              Add tier
+            </button>
+          </section>
 
-        <DragOverlay dropAnimation={reduced ? null : dropAnimation} zIndex={60}>
-          {drag && (
-            <div className="card card--overlay">
-              <CardFace mode={draft.mode} view={resolveCard(catalog, draft, drag.key)} />
-            </div>
-          )}
-        </DragOverlay>
-      </DndContext>
+          <Pool
+            mode={draft.mode}
+            view={view}
+            targeted={targetContainer?.kind === 'pool'}
+            returning={targetContainer?.kind === 'pool' && !fromPool}
+            droppedKey={dropped}
+            reveal={reveal}
+            onActivate={openMove}
+            suppressClick={suppressClick}
+            viewKey={viewKey}
+            filtering={isFiltering(options)}
+            onClearFilters={() => {
+              setPoolState((s) => ({ ...s, search: '', rarity: null }));
+              focusSelector('#pool-search');
+            }}
+            toolbar={<PoolToolbar mode={draft.mode} state={poolState} onChange={setPoolState} rarities={rarityChoices} controls={POOL_RESULTS_ID} />}
+          />
 
-      <MoveDialog open={moveOpen} cardKey={moveKey} draft={draft} catalog={catalog} onMove={onMove} onClose={closeMove} />
-      <TierMenu open={menuOpen} tierId={menuTier} draft={draft} actions={menuActions} onClose={closeMenu} />
-    </div>
+          <DragOverlay dropAnimation={reduced ? null : dropAnimation} zIndex={60}>
+            {drag && (
+              <div className="card card--overlay">
+                <CardFace mode={draft.mode} view={resolveCard(catalog, draft, drag.key)} />
+              </div>
+            )}
+          </DragOverlay>
+        </DndContext>
+
+        <MoveDialog open={moveOpen} cardKey={moveKey} draft={draft} catalog={catalog} onMove={onMove} onClose={closeMove} />
+        <TierMenu open={menuOpen} tierId={menuTier} draft={draft} actions={menuActions} onClose={closeMenu} />
+      </div>
+    </CardBadgeContext.Provider>
   );
 }

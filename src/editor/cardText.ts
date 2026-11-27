@@ -9,7 +9,7 @@ const RARITY_LABEL = new Map<RarityId, string>(RARITIES.map((r) => [r.id, r.labe
 export interface CardText {
   /** Nom principal, sur deux lignes au plus. */
   readonly title: string;
-  /** Ligne secondaire : « Base skin », ou en `best` le skin choisi. */
+  /** Ligne secondaire : « Base skin », en `best` le skin choisi, sinon la rareté du skin (T09 étape 6). */
   readonly subtitle: string | null;
   /** Rareté affichée (`null` pour une base ou une rareté inconnue). */
   readonly rarity: RarityId | null;
@@ -32,7 +32,19 @@ export function cardText(mode: ModeId, card: CardView): CardText {
     const short = mode === 'best' ? card.champion.name : `${card.champion.name} (base skin)`;
     return { title: card.champion.name, subtitle, rarity, rarityLabel, name: `${card.champion.name}, ${subtitle}`, short };
   }
-  return { title: card.skin.name, subtitle: null, rarity, rarityLabel, name: card.skin.name, short: card.skin.name };
+  // Rare et Standard n'ont pas de gemme : le sous-titre textuel est leur seul repère visible.
+  return { title: card.skin.name, subtitle: rarityLabel, rarity, rarityLabel, name: card.skin.name, short: card.skin.name };
+}
+
+/**
+ * Badge de gamme (mode `lines` à plusieurs familles, T09) : la première famille cochée du skin, dans
+ * l'ordre de `families`, et « +N » s'il appartient à plusieurs familles cochées. `null` sinon.
+ */
+export function familyBadge(skinFamilyIds: readonly string[], families: readonly { readonly id: string; readonly name: string }[]): string | null {
+  const hits = families.filter((f) => skinFamilyIds.includes(f.id));
+  const first = hits[0];
+  if (!first) return null;
+  return hits.length > 1 ? `${first.name} +${hits.length - 1}` : first.name;
 }
 
 /** Initiales de repli quand l'illustration manque : « Twisted Fate » → « TF ». */
@@ -41,9 +53,12 @@ export function initials(name: string): string {
   return (words.length > 1 ? (words[0]?.[0] ?? '') + (words[1]?.[0] ?? '') : name.slice(0, 2)).toUpperCase();
 }
 
-/** Nom accessible d'une carte : « nom, rareté, rang et position » ; l'action vient des instructions (aria-describedby). */
-export function cardLabel(mode: ModeId, view: CardView | UnavailableCard, place: string): string {
+/**
+ * Nom accessible d'une carte : « nom, rareté, gamme, rang et position » ; l'action vient des instructions
+ * (aria-describedby). En `best`, la rareté suit le skin choisi.
+ */
+export function cardLabel(mode: ModeId, view: CardView | UnavailableCard, place: string, badge: string | null = null): string {
   if (!view.available) return `Unavailable entry, ${place}`;
   const t = cardText(mode, view);
-  return [t.name, t.rarityLabel, place].filter(Boolean).join(', ');
+  return [t.name, t.rarityLabel, badge, place].filter(Boolean).join(', ');
 }

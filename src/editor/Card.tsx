@@ -1,8 +1,9 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { type KeyboardEvent, memo, type MouseEvent, useState } from 'react';
+import { type KeyboardEvent, memo, type MouseEvent, useContext, useState } from 'react';
 import { imageUrl } from '../catalog/images.ts';
 import type { CardKey, CardView, ModeId, UnavailableCard } from '../domain/index.ts';
+import { CardBadgeContext } from './cardBadge.ts';
 import { cardLabel, cardText, initials } from './cardText.ts';
 import { cardDndId } from './dnd.ts';
 import { RarityIcon } from './RarityIcon.tsx';
@@ -15,6 +16,7 @@ interface CardFaceProps {
 
 /** Illustration, nom et rareté. Sert aussi à la carte flottante pendant un glisser (DragOverlay). */
 export const CardFace = memo(function CardFace({ mode, view }: CardFaceProps) {
+  const badgeOf = useContext(CardBadgeContext);
   if (!view.available) {
     return (
       <span className="card__face card__face--missing">
@@ -25,17 +27,38 @@ export const CardFace = memo(function CardFace({ mode, view }: CardFaceProps) {
     );
   }
   const text = cardText(mode, view);
+  const badge = badgeOf(view);
   const src = imageUrl(view.champion, view.skin, 'loading');
+  // Noms du catalogue (Riot) : noms propres, jamais traduits automatiquement (`translate="no"`).
+  const subIsName = mode === 'best' && !view.skin.isBase;
   return (
     <span className="card__face">
       {/* `key` : un autre skin (mode best) repart d'un état « image chargée ». */}
       <CardArt key={src} src={src} fallback={initials(view.champion.name)} />
       <span className="card__caption">
         <RarityIcon rarity={text.rarity} base={view.skin.isBase} className="card__rarity" />
-        <span className="card__name">{text.title}</span>
+        <span className="card__name" translate="no">
+          {text.title}
+        </span>
         {/* Espace entre nom et sous-titre : le texte visible « Aatrox Base skin » figure dans le nom accessible (WCAG 2.5.3). */}
-        {text.subtitle && <> <span className="card__sub">{text.subtitle}</span></>}
+        {text.subtitle && (
+          <>
+            {' '}
+            <span className="card__sub" translate={subIsName ? 'no' : undefined}>
+              {text.subtitle}
+            </span>
+          </>
+        )}
       </span>
+      {/* Après la légende dans le DOM (affiché en haut par CSS) : le texte visible suit l'ordre du nom accessible (WCAG 2.5.3). */}
+      {badge && (
+        <>
+          {' '}
+          <span className="card__badge" translate="no">
+            {badge}
+          </span>
+        </>
+      )}
       <span className="card__grip" aria-hidden="true">
         <svg viewBox="0 0 16 16" width="14" height="14" focusable="false">
           <path d="M5 4.5 2 8l3 3.5M11 4.5 14 8l-3 3.5M2.5 8h11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -95,6 +118,7 @@ interface SortableCardProps {
  * Clavier : Entrée ouvre l'action, Espace soulève la carte (flèches, puis Espace ou Entrée pour déposer, Échap pour annuler).
  */
 export const SortableCard = memo(function SortableCard({ cardKey, mode, view, place, dropped, onActivate, suppressClick }: SortableCardProps) {
+  const badgeOf = useContext(CardBadgeContext);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: cardDndId(cardKey),
     attributes: { roleDescription: 'movable card' },
@@ -127,7 +151,7 @@ export const SortableCard = memo(function SortableCard({ cardKey, mode, view, pl
         data-dropped={dropped || undefined}
         {...attributes}
         {...listeners}
-        aria-label={cardLabel(mode, view, place)}
+        aria-label={cardLabel(mode, view, place, view.available ? badgeOf(view) : null)}
         onClick={onClick}
         onKeyUp={onKeyUp}
       >

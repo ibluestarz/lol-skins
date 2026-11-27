@@ -115,6 +115,29 @@ describe('pool', () => {
     });
   });
 
+  describe('rarity filter', () => {
+    const full = newDraft(catalog, 'full');
+
+    it('keeps only the chosen rarity (bases never match a rarity)', () => {
+      const v = pool(full, catalog, { rarity: 'mythic' });
+      expect(v.matched).toBe(173);
+      expect(v.groups.flatMap((g) => g.items).every((c) => c.skin.rarityId === 'mythic' && !c.skin.isBase)).toBe(true);
+      expect(v).toMatchObject({ eligible: 2140, unranked: 2140 });
+    });
+
+    it('"base" keeps only base skins; null is no filter', () => {
+      expect(pool(full, catalog, { rarity: 'base' }).matched).toBe(173);
+      expect(pool(full, catalog, { rarity: null }).matched).toBe(2140);
+    });
+
+    it('combines with search and sort, and in best mode uses the displayed skin', () => {
+      expect(pool(full, catalog, { rarity: 'standard', search: 'annie' }).groups.flatMap((g) => g.items).every((c) => c.champion.name === 'Annie')).toBe(true);
+      const d = chooseSkin(newDraft(catalog, 'best'), catalog, SWAIN, 50033);
+      expect(keys(pool(d, catalog, { rarity: 'mythic' }))).toEqual([SWAIN]);
+      expect(pool(d, catalog, { rarity: 'base' }).matched).toBe(172);
+    });
+  });
+
   describe('Group by champion', () => {
     it('groups skin-keyed modes by champion, in sort order', () => {
       const v = pool(multi(), catalog, { group: 'champion' });

@@ -140,8 +140,15 @@ test.describe('every page', () => {
     test(`${path} has no non-English text`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      // Garde-fou simple : aucun caractère accentué du français dans l'interface.
-      expect(await page.locator('body').innerText()).not.toMatch(/[àâäçéèêëîïôöûùüÿœæ]/i);
+      // Garde-fou simple : aucun caractère accentué du français dans l'interface. Les noms propres du
+      // catalogue Riot (« La Ilusión ») portent translate="no" et sont exclus : seul le texte de l'UI est contrôlé.
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+      const uiText = await page.evaluate(() => {
+        const copy = document.body.cloneNode(true) as HTMLElement;
+        for (const el of copy.querySelectorAll('[translate="no"], script, style')) el.remove();
+        return copy.textContent;
+      });
+      expect(uiText).not.toMatch(/[àâäçéèêëîïôöûùüÿœæ]/i);
     });
 
     for (const theme of ['dark', 'light'] as const) {

@@ -1,7 +1,9 @@
 // Les six modes de docs/regles.md §1, tels que présentés à l'accueil.
 // Les identifiants (`id`) sont ceux du contrat T01 : les clés de brouillon en dépendent, ne pas les renommer.
 
-export type ModeId = 'full' | 'best' | 'lines' | 'single' | 'multi' | 'rarity';
+import { type ModeId, MODE_TITLES } from '../domain/model.ts';
+
+export type { ModeId };
 
 export interface ModeInfo {
   id: ModeId;
@@ -21,7 +23,7 @@ export interface ModeInfo {
 export const MODES: readonly ModeInfo[] = [
   {
     id: 'best',
-    title: 'Best Skin per Champion',
+    title: MODE_TITLES.best,
     blurb: 'Pick each champion’s best skin, then rank them.',
     entry: 'edit',
     splash: 'Ahri_27',
@@ -29,7 +31,7 @@ export const MODES: readonly ModeInfo[] = [
   },
   {
     id: 'full',
-    title: 'Full Collection',
+    title: MODE_TITLES.full,
     blurb: 'Every skin in the game, base skins included.',
     entry: 'edit',
     splash: 'Ezreal_5',
@@ -37,7 +39,7 @@ export const MODES: readonly ModeInfo[] = [
   },
   {
     id: 'lines',
-    title: 'Skin Lines',
+    title: MODE_TITLES.lines,
     blurb: 'Star Guardian, PROJECT, or any skin line.',
     entry: 'select',
     splash: 'Jinx_4',
@@ -45,7 +47,7 @@ export const MODES: readonly ModeInfo[] = [
   },
   {
     id: 'single',
-    title: 'Single Champion',
+    title: MODE_TITLES.single,
     blurb: 'Every skin of one champion, base included.',
     entry: 'select',
     splash: 'Fizz_0',
@@ -53,7 +55,7 @@ export const MODES: readonly ModeInfo[] = [
   },
   {
     id: 'multi',
-    title: 'Selected Champions',
+    title: MODE_TITLES.multi,
     blurb: 'The skins of a few champions, side by side.',
     entry: 'select',
     splash: 'Seraphine_1',
@@ -61,7 +63,7 @@ export const MODES: readonly ModeInfo[] = [
   },
   {
     id: 'rarity',
-    title: 'Skin Rarity',
+    title: MODE_TITLES.rarity,
     blurb: 'Rank Mythic, Legendary or any other rarity.',
     entry: 'select',
     splash: 'Lux_7',

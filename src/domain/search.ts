@@ -99,7 +99,15 @@ export interface PoolOptions {
   readonly sort?: PoolSort;
   /** « Group by champion » : modes par skin seulement, ignoré avec le tri `rarity` (qui groupe par rareté). */
   readonly group?: 'none' | 'champion';
+  /**
+   * Filtre de rareté de la barre de la réserve (design.md) : une rareté, ou `base` pour les skins de base.
+   * Porte sur le skin affiché (en `best`, le skin choisi). Absent ou `null` : aucun filtre.
+   */
+  readonly rarity?: PoolRarityFilter | null;
 }
+
+/** Valeur du filtre de rareté : une rareté du §4, ou les skins de base. */
+export type PoolRarityFilter = RarityId | 'base';
 
 export interface PoolGroup {
   /** `all`, `champion-<id>`, un `RarityId`, `base` ou `unknown`. */
@@ -167,7 +175,7 @@ function groupBy(items: readonly CardView[], keyOf: (c: CardView) => string, lab
  * En `best`, rareté, nom et tri `skin` utilisent le skin choisi (T09).
  */
 export function pool(draft: Draft, catalog: Catalog, options: PoolOptions = {}): PoolView {
-  const { search = '', sort = 'az', group = 'none' } = options;
+  const { search = '', sort = 'az', group = 'none', rarity = null } = options;
   const eligible = eligibleFor(catalog, draft);
   const ranked = new Set(rankedKeys(draft));
   const tokens = queryTokens(search);
@@ -179,6 +187,7 @@ export function pool(draft: Draft, catalog: Catalog, options: PoolOptions = {}):
     unranked++;
     const card = resolveCard(catalog, draft, key);
     if (!card.available) continue;
+    if (rarity !== null && (rarity === 'base' ? !card.skin.isBase : card.skin.isBase || card.skin.rarityId !== rarity)) continue;
     // Le texte cherchable contient le nom du champion : en `best`, celui du skin affiché suffit.
     if (tokens.length) {
       const hay = haystackOf(catalog, card.skin);

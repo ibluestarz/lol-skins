@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalog, FIZZ, SWAIN } from '../domain/__fixtures__/catalog.ts';
 import { type CardKey, type Draft, indexCatalog, newDraft, place, pool, resolveCard } from '../domain/index.ts';
-import { cardLabel, cardText, initials } from './cardText.ts';
+import { cardLabel, cardText, familyBadge, initials } from './cardText.ts';
 import {
   cardDndId,
   commitDrop,
@@ -117,7 +117,9 @@ describe('cardText', () => {
     const skin = view(d, 50001);
     const t = cardText('multi', skin);
     expect(t.title).toBe(skin.skin.name);
-    expect(t.subtitle).toBeNull();
+    // T09 étape 6 : la rareté est le sous-titre d'une carte de skin (Rare et Standard compris).
+    expect(t.subtitle).toBe(t.rarityLabel);
+    expect(t.subtitle).not.toBeNull();
     expect(t.short).toBe(skin.skin.name);
     expect(t.rarity).toBe(skin.skin.rarityId);
   });
@@ -138,6 +140,17 @@ describe('cardText', () => {
     const rarity = cardText('multi', skin).rarityLabel;
     expect(cardLabel('multi', skin, 'tier S, position 1 of 2')).toBe([skin.skin.name, rarity, 'tier S, position 1 of 2'].filter(Boolean).join(', '));
     expect(cardLabel('multi', { key: 999_999, available: false }, 'Unranked')).toBe('Unavailable entry, Unranked');
+    expect(cardLabel('multi', skin, 'Unranked', 'Star Guardian')).toBe([skin.skin.name, rarity, 'Star Guardian', 'Unranked'].filter(Boolean).join(', '));
+  });
+
+  it('family badge: first checked family of the skin, then "+N"', () => {
+    const fams = [
+      { id: 'project', name: 'PROJECT' },
+      { id: 'star-guardian', name: 'Star Guardian' },
+    ];
+    expect(familyBadge(['star-guardian'], fams)).toBe('Star Guardian');
+    expect(familyBadge(['project', 'star-guardian', 'x'], fams)).toBe('PROJECT +1');
+    expect(familyBadge(['x'], fams)).toBeNull();
   });
 
   it('builds fallback initials', () => {

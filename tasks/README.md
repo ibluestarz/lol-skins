@@ -12,7 +12,7 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 | 4 | [T06](done/T06-familles.md) | Normaliser les familles, agréger les variantes, seuil | T05 | Fait (vérifié) | `docs/familles-cibles.md` ; `scripts/family-map.json` (202 familles, 107 proposées = 107 cibles) ; schéma 2 ; `pnpm catalog:check-families` |
 | 5 | [T07](done/T07-modele-etat.md) | Modèle d'état, cinq périmètres, invariants | T03, T05, T06 | Fait (vérifié) | `src/domain/` (scope, ranking, search) ; 15 exemples T01 rejoués et 390 sélections identiques à la référence ; couverture domaine ≥ 90 % imposée par `pnpm test` |
 | 6 | [T08](done/T08-tableau-deplacements.md) | Tableau, édition des rangs, trois modes de déplacement | T04, T07 | Fait (vérifié) | `src/editor/` (dnd-kit souris/tactile/clavier, MoveDialog, TierMenu, Undo) ; `/edit/full` et `/edit/best` ; E2E `editor.spec.ts` (E5) ; test sur appareils réels à faire |
-| 6 | [T09](T09-modes-selecteurs.md) | Relier les six modes, la réserve et les sélecteurs | T04, T07 | À faire | Inclut mode Skin Rarity + tri Rarity |
+| 6 | [T09](done/T09-modes-selecteurs.md) | Relier les six modes, la réserve et les sélecteurs | T04, T07 | Fait (vérifié) | `/select/:mode`, `/edit/:mode/:scope` (alias, URL canonique) ; `src/selector/`, ScopeBar, PoolToolbar ; tri et filtre Rarity ; E2E `selector.spec.ts` (E3, E4, E9) |
 | 7 | [T10](T10-selecteur-skin.md) | Sélecteur du meilleur skin, en réserve et dans un rang | T08, T09 | À faire | |
 | 8 | [T11](T11-persistance.md) | Sauvegarder, restaurer, annuler et migrer | T07–T10 | À faire | |
 | 9 | [T12](T12-performance.md) | Optimiser catalogue complet, images, tableau très rempli | T08–T11 | À faire | |

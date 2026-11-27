@@ -41,6 +41,27 @@ async function rankFromPool(page: Page, tier: string, n: number): Promise<number
   return keys;
 }
 
+/**
+ * Soulève une carte au clavier une fois la page immobile : le déplacement précédent fait défiler la page en
+ * douceur jusqu'à la carte (focusCard), et dnd-kit mesure les rangs au moment où Espace soulève la carte.
+ * Sous charge (CI), un défilement encore en cours faussait ces mesures : ArrowDown ne trouvait plus le rang suivant.
+ */
+async function liftWithKeyboard(page: Page, card: Locator) {
+  await card.focus();
+  await page.waitForFunction(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const y = window.scrollY;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve(window.scrollY === y);
+          });
+        });
+      }),
+  );
+  await page.keyboard.press('Space');
+}
+
 async function axeBlocking(page: Page) {
   // Les animations finies (toast, dialogue) d'abord : un toast à demi opaque fausserait le calcul de contraste.
   await page.waitForFunction(() =>
@@ -276,8 +297,7 @@ test.describe('keyboard', () => {
     await openEditor(page);
     const [a, b] = await rankFromPool(page, 'S', 2);
     const first = tierCards(page, 'S').first();
-    await first.focus();
-    await page.keyboard.press('Space');
+    await liftWithKeyboard(page, first);
     await expect(page.locator('.card--overlay')).toBeVisible();
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('Picked up');
     await page.keyboard.press('ArrowRight');
@@ -294,8 +314,7 @@ test.describe('keyboard', () => {
   test('arrow down moves a card to the next tier; Escape cancels a move', async ({ page }) => {
     await openEditor(page);
     const [a] = await rankFromPool(page, 'S', 1);
-    await tierCards(page, 'S').first().focus();
-    await page.keyboard.press('Space');
+    await liftWithKeyboard(page, tierCards(page, 'S').first());
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('Picked up');
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('.tier[data-targeted]')).toHaveCount(1);
@@ -304,8 +323,7 @@ test.describe('keyboard', () => {
     expect(await keysIn(tierCards(page, 'S'))).toEqual([a]);
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('Move cancelled');
 
-    await tierCards(page, 'S').first().focus();
-    await page.keyboard.press('Space');
+    await liftWithKeyboard(page, tierCards(page, 'S').first());
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('Picked up');
     await page.keyboard.press('ArrowDown');
     await expect(tierList(page, 'A').locator('.card-slot[data-ghost]')).toHaveCount(1);
