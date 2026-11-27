@@ -115,7 +115,7 @@ Expression régulière équivalente : `DRAFT_KEY_RE` dans `scripts/rules-example
 
 ### 5.2 Canonisation
 
-1. Supprimer les doublons du périmètre (`[Fizz, Swain, Fizz]` → `[Fizz, Swain]`).
+1. Supprimer les doublons du périmètre (`[Fizz, Swain, Fizz]` → `[Fizz, Swain]`). Les identifiants de champion sont d'abord convertis en nombre, puis dédoublonnés : `["105", 105]` est un seul champion et donne `single:105`, jamais `multi:105+105`.
 2. Valider : `full`/`best` sans périmètre ; `single` = 1 champion ; `multi` ≥ 1 champion ; `lines`/`rarity` ≥ 1 identifiant connu. Un périmètre invalide est rejeté et ne produit jamais de clé.
 3. Trier : les champions par **valeur numérique** (`[105, 50]` → `50+105`, pas `105+50`), les familles et raretés par point de code.
 4. Inter-modes : `multi` avec un seul champion devient `single` (§5.3).
@@ -188,7 +188,7 @@ Les numéros ont des trous (Swain : 0–4, 11, 12, 21, 32, 33, 42), et ce sont e
 
 - **T05** : appliquer exactement le §2 (`parentSkin`, `questSkinInfo.tiers`, Data Dragon comme source). Valider les invariants du §3 (unicité, une base par champion, espaces disjoints, `skinId = championId × 1000 + num` signalé et non utilisé pour déduire). Comparer ses totaux à `reports/rules-examples.json` (2 140 / 173 en 16.23).
 - **T06** (fait) : la table provisoire `FAMILIES` est remplacée par `scripts/family-map.json`, passée explicitement à `buildCatalog(dd, cdSkins, cdSkinlines, familyMap)` : l'import reste sans effet. La fixture est régénérée (identique octet pour octet à chaque passage), et les chiffres `lines` du §6 n'ont pas changé.
-- **T07** (fait) : porter `canonicalize`, `draftKey`, `eligibleKeys` et `DRAFT_KEY_RE` dans `src/domain/scope.ts` ; les tests rejouent les 15 exemples et les contrôles du §9. `carryOver` ne reporte des rangs qu'entre modes par skin (jamais entre `best` et un autre mode, car les clés diffèrent). Recalculés sur le catalogue de T05 + T06 (16.23.1), les 15 exemples donnent les mêmes chiffres, sans écart. `scope.test.ts` compare aussi `eligibleKeys` et `draftKey` à la référence sur 388 sélections. Seul écart volontaire : le périmètre est dédoublonné après conversion en nombre (`["105", 105]` donne `single:105`).
+- **T07** (fait) : porter `canonicalize`, `draftKey`, `eligibleKeys` et `DRAFT_KEY_RE` dans `src/domain/scope.ts` ; les tests rejouent les 15 exemples et les contrôles du §9. `carryOver` ne reporte des rangs qu'entre modes par skin (jamais entre `best` et un autre mode, car les clés diffèrent). Recalculés sur le catalogue de T05 + T06 (16.23.1), les 15 exemples donnent les mêmes chiffres, sans écart. `scope.test.ts` compare aussi `eligibleKeys` et `draftKey` à la référence sur 388 sélections. T07 a révélé un défaut de la référence : elle dédoublonnait avant la conversion en nombre (`["105", 105]` donnait `multi:105+105`). La référence est corrigée (§5.2, contrôle 15) et le port et la référence sont maintenant identiques, sans écart.
 - **T09** : l'URL utilise les alias, et le routage les convertit en `championId` avant `draftKey`. Le compteur « N skins · M champions » est `eligibleKeys` (exemple : Mythic = 173 skins · 99 champions).
 - **T11** : au chargement, un identifiant de périmètre ou une clé de carte inconnus ne lèvent pas d'erreur. Ils passent par la migration (« Unavailable entry »).
 
@@ -210,7 +210,7 @@ Les numéros ont des trous (Swain : 0–4, 11, 12, 21, 32, 33, 42), et ce sont e
 12. toutes les clés d'exemple respectent `DRAFT_KEY_RE` ;
 13. tri numérique des champions (`50+105`) ;
 14. clés `lines` et `rarity` indépendantes de l'ordre ;
-15. doublons du périmètre ignorés ;
+15. doublons du périmètre ignorés, y compris entre `"105"` et `105` (`["105", 105]` → `single:105`) ;
 16. espaces de clés disjoints (`championId < 1000 ≤ skinId`) ;
 17. `skinId = championId × 1000 + num` sur toutes les entrées ;
 18. `skinId` uniques ;

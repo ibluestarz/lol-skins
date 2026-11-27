@@ -176,11 +176,12 @@ export function canonicalize(catalog, mode, scope = []) {
   switch (mode) {
     case 'full':
     case 'best':
-      if (uniq.length) throw new Error(`${mode} n'accepte aucun périmètre`);
+      if (scope.length) throw new Error(`${mode} n'accepte aucun périmètre`);
       return { mode, scope: [] };
     case 'single':
     case 'multi': {
-      const ids = uniq.map(Number).sort((a, b) => a - b);
+      // Conversion AVANT dédoublonnage : ["105", 105] est un seul champion (§5.2).
+      const ids = [...new Set(scope.map(Number))].sort((a, b) => a - b);
       if (!ids.length) throw new Error(`${mode} : au moins un champion`);
       for (const id of ids) if (!champIds.has(id)) throw new Error(`champion inconnu ${id}`);
       if (mode === 'single' && ids.length !== 1) throw new Error('single : exactement un champion');
@@ -325,7 +326,9 @@ async function main() {
     ['tri numérique des champions (pas lexicographique)', mSF.key === `multi:${Math.min(SWAIN, FIZZ)}+${Math.max(SWAIN, FIZZ)}`],
     ['clé lines / rarity indépendante de l’ordre', draftKey(catalog, 'lines', ['star-guardian', 'project']) === draftKey(catalog, 'lines', ['project', 'star-guardian'])
       && draftKey(catalog, 'rarity', ['ultimate', 'mythic']) === draftKey(catalog, 'rarity', ['mythic', 'ultimate'])],
-    ['doublons du périmètre ignorés', draftKey(catalog, 'multi', [FIZZ, SWAIN, FIZZ]) === mSF.key],
+    ['doublons du périmètre ignorés, y compris "105" et 105', draftKey(catalog, 'multi', [FIZZ, SWAIN, FIZZ]) === mSF.key
+      && draftKey(catalog, 'multi', [String(FIZZ), SWAIN, FIZZ]) === mSF.key
+      && draftKey(catalog, 'multi', [String(FIZZ), FIZZ]) === `single:${FIZZ}`],
     ['espaces de clés disjoints (championId < 1000 ≤ skinId)', catalog.champions.every((c) => c.championId > 0 && c.championId < 1000) && catalog.skins.every((s) => s.skinId >= 1000)],
     ['skinId = championId × 1000 + num', catalog.gaps.every((g) => !g.issue.startsWith('id ≠'))],
     ['skinIds uniques', new Set(catalog.skins.map((s) => s.skinId)).size === catalog.skins.length],

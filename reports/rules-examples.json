@@ -333,7 +333,7 @@
       "ok": true
     },
     {
-      "name": "doublons du périmètre ignorés",
+      "name": "doublons du périmètre ignorés, y compris \"105\" et 105",
       "ok": true
     },
     {
