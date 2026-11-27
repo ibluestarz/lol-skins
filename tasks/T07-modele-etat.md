@@ -9,7 +9,7 @@
 `model.ts`, `scope.ts`, `ranking.ts`, `search.ts`. Aucune dépendance UI.
 
 ## Entrées
-`docs/regles.md` (T01), méthodes du prototype : `eligible`, `dkey`, `newDraft`, `placeCard`, `unrank`, `dedupe`, `poolVals`, `norm`.
+`docs/regles.md` (T01), implémentation de référence `scripts/rules-examples.mjs` et fixture `reports/rules-examples.json` (exemples à rejouer), méthodes du prototype : `eligible`, `dkey`, `newDraft`, `placeCard`, `unrank`, `dedupe`, `poolVals`, `norm`.
 
 ## Sorties
 Les modules listés et `domain/*.test.ts`.

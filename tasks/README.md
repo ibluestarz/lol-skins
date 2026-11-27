@@ -4,7 +4,7 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 
 | Ordre | ID | Titre | Dépend de | Statut | Note |
 |---|---|---|---|---|---|
-| 1 | [T01](T01-cadrage-modes.md) | Cadrer les six modes, le périmètre PC live et les règles d'identité | — | À faire | Matrice proposée dans le ticket, à valider |
+| 1 | [T01](done/T01-cadrage-modes.md) | Cadrer les six modes, le périmètre PC live et les règles d'identité | — | Fait (vérifié) | Contrat : `docs/regles.md` ; fixture `reports/rules-examples.json` |
 | 2 | [T02](T02-sources-politique.md) | Vérifier les sources, la politique de publication et les visuels | T01 | À faire | Réseau indisponible pendant la conception |
 | 2 | [T03](T03-depot-ci.md) | Initialiser le dépôt, les scripts, la CI et la prévisualisation | T01 | À faire | En parallèle de T02 |
 | 3 | [T04](T04-accueil-themes.md) | Accueil à cinq choix et thèmes Light/Dark | T01, T02 | À faire | Maquette et comportement dans le prototype |

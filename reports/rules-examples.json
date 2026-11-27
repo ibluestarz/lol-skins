@@ -1,0 +1,346 @@
+{
+  "generatedFrom": {
+    "champions": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/championFull.json",
+    "cdSkins": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+    "cdSkinlines": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skinlines.json"
+  },
+  "totals": {
+    "ddragonVersion": "16.23.1",
+    "cdragonPatch": "16.23",
+    "ddragonSkinEntries": 9287,
+    "champions": 173,
+    "entries": 2140,
+    "bases": 173,
+    "nonBase": 1967,
+    "excludedChromas": 7142,
+    "excludedTiers": [
+      {
+        "id": 103086,
+        "name": "Immortalized Legend Ahri",
+        "of": 103085
+      },
+      {
+        "id": 145071,
+        "name": "Immortalized Legend Kai'Sa",
+        "of": 145070
+      },
+      {
+        "id": 147002,
+        "name": "K/DA ALL OUT Seraphine Rising Star",
+        "of": 147001
+      },
+      {
+        "id": 147003,
+        "name": "K/DA ALL OUT Seraphine Superstar",
+        "of": 147001
+      },
+      {
+        "id": 18080,
+        "name": "Immortalized Legend Tristana",
+        "of": 18079
+      }
+    ],
+    "excludedCdOnly": 41,
+    "byRarity": {
+      "transcendent": 3,
+      "exalted": 5,
+      "ultimate": 7,
+      "mythic": 173,
+      "legendary": 129,
+      "epic": 1006,
+      "rare": 19,
+      "standard": 625
+    },
+    "gaps": []
+  },
+  "examples": [
+    {
+      "label": "Full Collection",
+      "mode": "full",
+      "input": [],
+      "key": "full:all",
+      "cards": 2140,
+      "champions": 173,
+      "bases": 173
+    },
+    {
+      "label": "Best Skin per Champion",
+      "mode": "best",
+      "input": [],
+      "key": "best:all",
+      "cards": 173,
+      "champions": 173,
+      "bases": 0
+    },
+    {
+      "label": "Skin Lines",
+      "mode": "lines",
+      "input": [
+        "star-guardian"
+      ],
+      "key": "lines:star-guardian",
+      "cards": 39,
+      "champions": 27,
+      "bases": 0
+    },
+    {
+      "label": "Skin Lines",
+      "mode": "lines",
+      "input": [
+        "project"
+      ],
+      "key": "lines:project",
+      "cards": 33,
+      "champions": 28,
+      "bases": 0
+    },
+    {
+      "label": "Skin Lines",
+      "mode": "lines",
+      "input": [
+        "project",
+        "star-guardian"
+      ],
+      "key": "lines:project+star-guardian",
+      "cards": 72,
+      "champions": 50,
+      "bases": 0
+    },
+    {
+      "label": "Skin Lines",
+      "mode": "lines",
+      "input": [
+        "elderwood",
+        "coven"
+      ],
+      "key": "lines:coven+elderwood",
+      "cards": 43,
+      "champions": 38,
+      "bases": 0
+    },
+    {
+      "label": "Single Champion",
+      "mode": "single",
+      "input": [
+        50
+      ],
+      "key": "single:50",
+      "cards": 11,
+      "champions": 1,
+      "bases": 1
+    },
+    {
+      "label": "Single Champion",
+      "mode": "single",
+      "input": [
+        105
+      ],
+      "key": "single:105",
+      "cards": 14,
+      "champions": 1,
+      "bases": 1
+    },
+    {
+      "label": "Single Champion",
+      "mode": "single",
+      "input": [
+        56
+      ],
+      "key": "single:56",
+      "cards": 11,
+      "champions": 1,
+      "bases": 1
+    },
+    {
+      "label": "Selected Champions",
+      "mode": "multi",
+      "input": [
+        50,
+        105
+      ],
+      "key": "multi:50+105",
+      "cards": 25,
+      "champions": 2,
+      "bases": 2
+    },
+    {
+      "label": "Selected Champions",
+      "mode": "multi",
+      "input": [
+        105,
+        50
+      ],
+      "key": "multi:50+105",
+      "cards": 25,
+      "champions": 2,
+      "bases": 2
+    },
+    {
+      "label": "Selected Champions",
+      "mode": "multi",
+      "input": [
+        105
+      ],
+      "key": "single:105",
+      "cards": 14,
+      "champions": 1,
+      "bases": 1
+    },
+    {
+      "label": "Skin Rarity",
+      "mode": "rarity",
+      "input": [
+        "mythic"
+      ],
+      "key": "rarity:mythic",
+      "cards": 173,
+      "champions": 99,
+      "bases": 0
+    },
+    {
+      "label": "Skin Rarity",
+      "mode": "rarity",
+      "input": [
+        "ultimate",
+        "mythic"
+      ],
+      "key": "rarity:mythic+ultimate",
+      "cards": 180,
+      "champions": 101,
+      "bases": 0
+    },
+    {
+      "label": "Skin Rarity",
+      "mode": "rarity",
+      "input": [
+        "transcendent",
+        "exalted"
+      ],
+      "key": "rarity:exalted+transcendent",
+      "cards": 8,
+      "champions": 8,
+      "bases": 0
+    }
+  ],
+  "details": {
+    "swain": [
+      "50000 Base skin",
+      "50001 Northern Front Swain [standard]",
+      "50002 Bilgewater Swain [standard]",
+      "50003 Tyrant Swain [epic]",
+      "50004 Dragon Master Swain [epic]",
+      "50011 Hextech Swain [mythic]",
+      "50012 Crystal Rose Swain [epic]",
+      "50021 Winterblessed Swain [epic]",
+      "50032 Chosen of the Wolf Swain [epic]",
+      "50033 Prestige Chosen of the Wolf Swain [mythic]",
+      "50042 Fried Chicken King Swain [epic]"
+    ],
+    "fizz": [
+      "105000 Base skin",
+      "105001 Atlantean Fizz [standard]",
+      "105002 Tundra Fizz [standard]",
+      "105003 Fisherman Fizz [standard]",
+      "105004 Void Fizz [epic]",
+      "105008 Cottontail Fizz [standard]",
+      "105009 Super Galaxy Fizz [epic]",
+      "105010 Omega Squad Fizz [epic]",
+      "105014 Fuzz Fizz [epic]",
+      "105015 Prestige Fuzz Fizz [mythic]",
+      "105016 Little Devil Fizz [epic]",
+      "105025 Prestige Fuzz Fizz (2022) [mythic]",
+      "105026 Astronaut Fizz [epic]",
+      "105035 Rain Shepherd Fizz [epic]"
+    ],
+    "starGuardian": {
+      "skins": 39,
+      "champions": 27
+    },
+    "project": {
+      "skins": 33,
+      "champions": 28
+    },
+    "multiLineSkins": [
+      "56007 Old God Nocturne lignes 58+92"
+    ],
+    "bestSwainFizz": "Swain et Fizz : 1 carte chacun (clé = championId)"
+  },
+  "checks": [
+    {
+      "name": "multi Swain+Fizz = |Swain| + |Fizz|",
+      "ok": true
+    },
+    {
+      "name": "multi Swain+Fizz contient 2 bases",
+      "ok": true
+    },
+    {
+      "name": "clé multi indépendante de l’ordre",
+      "ok": true
+    },
+    {
+      "name": "multi à 1 champion = single",
+      "ok": true
+    },
+    {
+      "name": "1 base par champion",
+      "ok": true
+    },
+    {
+      "name": "full = toutes les entrées",
+      "ok": true
+    },
+    {
+      "name": "best = 1 carte par champion",
+      "ok": true
+    },
+    {
+      "name": "lines : union dédupliquée ≤ somme",
+      "ok": true
+    },
+    {
+      "name": "rarity : aucune base",
+      "ok": true
+    },
+    {
+      "name": "rarity : partition des non-bases",
+      "ok": true
+    },
+    {
+      "name": "aucun palier interne inclus",
+      "ok": true
+    },
+    {
+      "name": "grammaire des clés de brouillon",
+      "ok": true
+    },
+    {
+      "name": "tri numérique des champions (pas lexicographique)",
+      "ok": true
+    },
+    {
+      "name": "clé lines / rarity indépendante de l’ordre",
+      "ok": true
+    },
+    {
+      "name": "doublons du périmètre ignorés",
+      "ok": true
+    },
+    {
+      "name": "espaces de clés disjoints (championId < 1000 ≤ skinId)",
+      "ok": true
+    },
+    {
+      "name": "skinId = championId × 1000 + num",
+      "ok": true
+    },
+    {
+      "name": "skinIds uniques",
+      "ok": true
+    },
+    {
+      "name": "périmètre invalide rejeté",
+      "ok": true
+    }
+  ]
+}
