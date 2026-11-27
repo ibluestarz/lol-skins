@@ -20,7 +20,7 @@ describe('catalogHash', () => {
   });
   it("ignore l'ordre des clés et contentHash lui-même", () => {
     const c = syntheticCatalog(3, 4);
-    const reordered = { skins: c.skins, champions: c.champions, locale: c.locale, cdragonPatch: c.cdragonPatch, version: c.version, schemaVersion: c.schemaVersion, contentHash: 'autre' };
+    const reordered = { families: c.families, skins: c.skins, champions: c.champions, locale: c.locale, cdragonPatch: c.cdragonPatch, version: c.version, schemaVersion: c.schemaVersion, contentHash: 'autre' };
     expect(catalogHash(reordered)).toBe(c.contentHash);
   });
   it('change dès que le contenu change', () => {

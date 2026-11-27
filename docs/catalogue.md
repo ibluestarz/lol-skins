@@ -10,8 +10,12 @@ Le schéma exécutable est `src/catalog/schema.ts` (zod), partagé par les scrip
 |---|---|---|
 | `public/catalog/current.json` | Manifeste : la version publiée, son empreinte, le catalogue précédent. Le seul fichier non versionné | `pnpm catalog:sync`, en dernier |
 | `public/catalog/{version}/catalog.json` | Catalogue d'une version Data Dragon | `pnpm catalog:sync` |
-| `reports/sync-{version}.json` | Journal de la dernière synchro de cette version : statut, sources, totaux, exclusions, images, durées, écarts | `pnpm catalog:sync`, à chaque passage, même en échec |
-| `scripts/overrides.json` | Correctifs sourcés (§5) | à la main, par PR |
+| `reports/sync-{version}.json` | Journal de la dernière synchro de cette version : statut, sources, totaux, exclusions, images, couverture des familles, durées, écarts | `pnpm catalog:sync`, à chaque passage, même en échec |
+| `reports/reconcile-{version}.json` | Rapprochement rareté et familles (T06, `docs/familles-cibles.md` §5) | `pnpm catalog:sync`, après la construction |
+| `scripts/overrides.json` | Correctifs sourcés (§6) | à la main, par PR |
+| `scripts/family-map.json` | Table canonique des familles (T06) | à la main, par PR |
+| `data/target-families.json` | Liste cible des familles proposées (T06) | à la main |
+| `reports/families-diff.md` | Calcul contre liste cible | `pnpm catalog:check-families` |
 
 Les catalogues sont générés **et versionnés dans git** : la CI et le build n'appellent jamais le réseau. Les anciennes versions restent archivées pour le retour arrière (T14).
 
@@ -23,7 +27,7 @@ Le serveur les sert avec `Cache-Control: public, max-age=0, must-revalidate` (`p
 
 | Champ | Type | Sens |
 |---|---|---|
-| `schemaVersion` | `1` | Version du schéma |
+| `schemaVersion` | `2` | Version du schéma (2 depuis T06 : rareté et familles) |
 | `version` | `"16.23.1"` | Version Data Dragon figée (`versions[0]` au moment de la synchro, ou `--version`) |
 | `cdragonPatch` | `"16.23"` | Patch CommunityDragon lu, déduit par `major.minor` (gaps G09) |
 | `locale` | `"en_US"` | Locale Data Dragon (l'UI est en anglais) |
@@ -31,11 +35,12 @@ Le serveur les sert avec `Cache-Control: public, max-age=0, must-revalidate` (`p
 | `contentHash` | `sha256-…` | Empreinte du catalogue désigné (§4) |
 | `path` | `/catalog/16.23.1/catalog.json` | Chemin servi |
 | `totals` | `{ champions, skins, bases }` | Contrôle rapide ; `skins` compte toutes les entrées, bases comprises |
+| `familiesCoverage` | `{ mapValidatedAt, mapPatch, namesVerified, nonBaseSkins, mappedSkins, coverage, unknownLines }` | Fraîcheur de la table des familles et part des skins hors base dont toutes les lignes sont connues (`docs/familles-cibles.md` §5). **Hors empreinte** |
 | `previous` | `{ version, contentHash }` ou `null` | Dernier catalogue publié d'une **autre** version (retour arrière T14) |
 
 ### 2.2 `catalog.json`
 
-Clés de premier niveau : `schemaVersion`, `version`, `cdragonPatch`, `locale`, `contentHash`, `champions`, `skins`. Les tableaux sont triés par `id` croissant, une entrée par ligne (diffs lisibles d'un patch à l'autre).
+Clés de premier niveau : `schemaVersion`, `version`, `cdragonPatch`, `locale`, `contentHash`, `champions`, `skins`, `families`. Les tableaux sont triés par `id` croissant (numérique, ou par point de code pour `families`), une entrée par ligne (diffs lisibles d'un patch à l'autre).
 
 `champions[]` :
 
@@ -54,9 +59,20 @@ Clés de premier niveau : `schemaVersion`, `version`, `cdragonPatch`, `locale`, 
 | `num` | entier ≥ 0 | Numéro Data Dragon, **à trous** (gaps G03). Seule source des URL d'image |
 | `name` | texte | Nom Data Dragon ; `"Base skin"` pour la base (Data Dragon dit `default`, gaps G02) |
 | `isBase` | booléen | `num === 0` |
-| `imageAlias` | `{ loading?, splash? }`, optionnel | Alias de fichier corrigé pour une image précise (§5). Absent dans presque tous les cas |
+| `rarityId` | `transcendent` … `standard`, ou `null` | Rareté CommunityDragon (§7). `null` pour une base, ou pour une valeur inconnue (rapport) |
+| `familyIds` | `string[]` | Familles du skin, triées par point de code, sans doublon. `[]` pour une base |
+| `imageAlias` | `{ loading?, splash? }`, optionnel | Alias de fichier corrigé pour une image précise (§6). Absent dans presque tous les cas |
 
-Ajouts prévus par T06 sur chaque skin : `rarityId` (§6) et `familyIds`, plus `families[]` au premier niveau. Ils entreront dans `SkinSchema` et dans l'empreinte.
+`families[]` : **toutes** les familles connues (202 en 16.23), proposées ou non (T01 D10). Règles et table : `docs/familles-cibles.md`.
+
+| Champ | Type | Sens |
+|---|---|---|
+| `id` | `[a-z0-9]+(-[a-z0-9]+)*` | Identifiant figé de `scripts/family-map.json`, segment des clés de brouillon `lines:` |
+| `name` | texte | Nom affiché |
+| `skinCount` | entier | Skins hors base, après union des lignes de la famille |
+| `championCount` | entier | Champions distincts de ces skins |
+| `pinned` | booléen | Toujours proposée (K/DA) |
+| `listed` | booléen | `championCount >= 6 \|\| pinned` (`FAMILY_THRESHOLD`) : proposée dans le sélecteur Skin Lines |
 
 ### 2.3 Images
 
@@ -90,12 +106,13 @@ Résultat en 16.23.1 : 173 champions, **2 140 entrées** (173 bases + 1 967 skin
 5. exactement une base par champion, `isBase ⇔ num === 0`, base nommée « Base skin » ;
 6. tableaux triés par `id` croissant ;
 7. `contentHash` égal à l'empreinte recalculée (§4) ;
+7 bis. (T06) familles uniques et triées ; `familyIds` connus, triés, sans doublon ; bases sans rareté ni famille ; `skinCount`, `championCount` et `listed` recalculés depuis les skins ;
 8. par rapport au catalogue publié : aucun champion disparu, baisse des entrées **≤ 1 %** (`MAX_SHRINK`) ;
-9. à version égale, mêmes totaux et mêmes IDs Swain et Fizz que la fixture T01 `reports/rules-examples.json` (point de départ du ticket, gaps G01).
+9. à version égale, mêmes totaux, mêmes IDs Swain et Fizz, mêmes comptes par rareté (`totals.byRarity`) et même nombre de familles connues et proposées (`details.families`) que la fixture T01 `reports/rules-examples.json` (point de départ du ticket, gaps G01).
 
 Signalés sans bloquer : `skinId ≠ championId × 1000 + num` (relation vérifiée, jamais utilisée pour déduire, T01 §3), entrées disparues sous le seuil, version antérieure au catalogue publié, correctif devenu inutile.
 
-La synchro vérifie en plus que ses entrées sont exactement celles de l'implémentation de référence T01 (`buildCatalog` de `scripts/rules-examples.mjs`).
+La synchro vérifie en plus que ses entrées, la rareté et les familles de chaque skin, et les compteurs de chaque famille sont exactement ceux de l'implémentation de référence T01 (`buildCatalog` de `scripts/rules-examples.mjs`, avec la même table).
 
 ## 4. Empreinte
 
@@ -111,13 +128,14 @@ pnpm catalog:sync --version 16.23.1    # version explicite
 pnpm catalog:sync --cache .cache/dd    # réutilise les JSON déjà téléchargés (jamais versions.json)
 pnpm catalog:validate                  # hors ligne
 pnpm catalog:validate --images 40      # + HEAD sur 40 entrées (Swain, Fizz, correctifs, puis réparties)
+pnpm catalog:check-families            # hors ligne : familles proposées contre data/target-families.json
 ```
 
 Étapes de `syncCatalog` (`scripts/catalog/sync.ts`) :
 
 1. **Version** : `versions.json`, puis `versions[0]` ou `--version`, qui doit y figurer. `cdragonPatch = major.minor`.
-2. **Sources** : `championFull.json` et `champion.json` (même version et même liste de champions, sinon échec) ; CommunityDragon `{patch}/…/skins.json`, au chemin explicite, jamais `latest` : un patch absent fait échouer la synchro (gaps G09). Jamais `data/*/mode/` (gaps G06). `championFull.json` tient tous les skins en une requête, au lieu de 173 fiches.
-3. **Construction** : entrées retenues (§3), `id` en entier, base « Base skin », correctifs appliqués, tri, empreinte.
+2. **Sources** : `championFull.json` et `champion.json` (même version et même liste de champions, sinon échec) ; CommunityDragon `{patch}/…/skins.json`, au chemin explicite, jamais `latest` : un patch absent fait échouer la synchro (gaps G09). CommunityDragon `{patch}/…/skinlines.json` (noms des lignes) : s'il manque, la synchro continue avec les noms de la table et `familiesCoverage.namesVerified: false` (T06 étape 5). Jamais `data/*/mode/` (gaps G06). `championFull.json` tient tous les skins en une requête, au lieu de 173 fiches.
+3. **Construction** : entrées retenues (§3), `id` en entier, base « Base skin », correctifs appliqués, rareté et familles (`scripts/catalog/families.ts`), tri, empreinte. Écrit `reports/reconcile-{version}.json`.
 4. **Images** : un HEAD sur **chaque** URL (loading et splash, plus l'URL standard de chaque correctif pour repérer ceux qui sont devenus inutiles), soit 4 287 requêtes en 16.23.1, environ 5 minutes. Seul un 200 est accepté.
 5. **Validation** (§3) contre le catalogue publié et la fixture T01.
 6. **Publication** : catalogue puis `current.json`, chacun écrit dans un fichier temporaire puis renommé.
@@ -127,7 +145,8 @@ Réseau (`scripts/catalog/net.ts`) : 6 requêtes simultanées, délai d'attente 
 Garanties :
 
 - **Échec sans effet** : la moindre erreur (source, image, validation) écrit `reports/sync-{version}.json` avec `status: "failed"` et ses `errors`, sort en code 1, et ne touche pas `public/catalog/`.
-- **Idempotence** : même version et même contenu donnent `status: "unchanged"`, sans réécriture (pas de `syncedAt` neuf, pas de diff git). Seul le journal est réécrit.
+- **Idempotence** : même version, même contenu et même `familiesCoverage` donnent `status: "unchanged"`, sans réécriture (pas de `syncedAt` neuf, pas de diff git). Seuls les journaux sont réécrits.
+- **Changement de schéma** : un catalogue publié sous un schéma antérieur (v1 avant T06) est lu sans validation stricte, pour la comparaison et la chaîne `previous`, puis remplacé. `catalog:validate` le refuse tant qu'il n'est pas resynchronisé.
 - **Retour arrière** : une nouvelle version garde l'ancienne dans `previous` et sur disque. Une resynchro de la même version garde le `previous` existant.
 
 ## 6. Correctifs sourcés (`scripts/overrides.json`)
@@ -148,7 +167,7 @@ Un écart prouvé dans `reports/gaps.md` se corrige ici, jamais dans les donnée
 
 ## 7. Raretés (T06)
 
-T06 ajoute `rarityId` depuis CommunityDragon `skins.json` → `rarity`, même adaptateur. Correspondance (ordre d'affichage, `docs/regles.md` §4) :
+`rarityId` vient de CommunityDragon `skins.json` → `rarity`, par le même adaptateur que les familles. Correspondance (`RARITIES` dans `src/catalog/schema.ts`, ordre d'affichage de `docs/regles.md` §4) :
 
 | Source | `rarityId` | Libellé UI |
 |---|---|---|
@@ -161,11 +180,11 @@ T06 ajoute `rarityId` depuis CommunityDragon `skins.json` → `rarity`, même ad
 | `kRare` | `rare` | Rare |
 | `kNoRarity` | `standard` | Standard |
 
-Une base a `rarityId: null`. Une valeur inconnue donne `null` et une entrée de rapport, jamais une supposition (T01 D6).
+Une base a `rarityId: null`. Une valeur inconnue donne `null` et une entrée de rapport, jamais une supposition (T01 D6). En 16.23.1 : aucune valeur inconnue, et les comptes de la fixture T01 sont retrouvés (mythic 173, epic 1 006…).
 
 ## 8. Ce que les tickets suivants reprennent
 
-- **T06** : étendre `SkinSchema` (`rarityId`, `familyIds`) et le catalogue (`families[]`), dans la même synchro, et régénérer. Vérifier les comptes par rareté contre `reports/rules-examples.json` (`totals.byRarity` : mythic 173, epic 1 006…).
+- **T06** (fait) : `rarityId`, `familyIds`, `families[]` et `familiesCoverage`, schéma 2, catalogue régénéré (44 Ko en gzip).
 - **T07** : `Catalog`, `Champion` et `Skin` viennent de `src/catalog/schema.ts`.
-- **T12** : une requête `current.json`, puis une requête `catalog.json` (29 Ko en gzip en 16.23.1) ; `imageUrl` pour toutes les images ; `/catalog/{version}/*` en `immutable` après T06 ou avec un chemin à empreinte (§1).
+- **T12** : une requête `current.json`, puis une requête `catalog.json` (44 Ko en gzip en 16.23.1 depuis T06) ; `imageUrl` pour toutes les images ; `/catalog/{version}/*` en `immutable` après T06 ou avec un chemin à empreinte (§1).
 - **T14** : `syncCatalog` est réutilisable tel quel. `status` vaut `unchanged` si rien n'a changé, et `previous` sert au retour arrière. Le journal se publie en artefact.

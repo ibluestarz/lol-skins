@@ -29,6 +29,8 @@ const CDRAGON = opt('cdragon', '16.23');
 const CACHE = opt('cache', null);
 const OUT = opt('out', null);
 const MD = args.includes('--md');
+/** Table canonique des familles (T06), lue par la CLI seulement : l'import reste sans effet. */
+const FAMILY_MAP = join(dirname(fileURLToPath(import.meta.url)), 'family-map.json');
 
 const SOURCES = {
   champions: `https://ddragon.leagueoflegends.com/cdn/${DDRAGON}/data/en_US/championFull.json`,
@@ -70,27 +72,39 @@ export const RARITIES = [
 const RARITY_BY_SOURCE = new Map(RARITIES.map(([src, id]) => [src, id]));
 const RARITY_IDS = new Set(RARITIES.map(([, id]) => id));
 
+/** Seuil de proposition d'une famille : 6 champions distincts, sauf famille `pinned` (T06). */
+export const FAMILY_THRESHOLD = 6;
+
 /**
- * Familles PROVISOIRES, limitées aux exemples. La table canonique est
- * scripts/family-map.json (T06) ; ici seuls les IDs de lignes CommunityDragon
- * relevés au patch figé sont utilisés, jamais les noms.
+ * Index d'une table de familles (scripts/family-map.json, T06) : rattachement par ID
+ * de ligne CommunityDragon, jamais par nom. Une famille a soit `lines`, soit `flag`
+ * (champ booléen de skins.json, ex. `isLegacy`).
  */
-const FAMILIES = {
-  'star-guardian': [19, 20, 119, 161],
-  project: [18],
-  program: [17],
-  kda: [91],
-  'blood-moon': [12],
-  elderwood: [58],
-  coven: [92],
-};
-const FAMILY_BY_LINE = new Map(
-  Object.entries(FAMILIES).flatMap(([fam, lines]) => lines.map((l) => [l, fam])),
-);
+function familyIndex(familyMap) {
+  const byLine = new Map();
+  for (const f of familyMap.families) for (const l of f.lines ?? []) byLine.set(l, f.id);
+  return {
+    ids: familyMap.families.map((f) => f.id),
+    byLine,
+    ignored: new Set(familyMap.ignoredLines.map((i) => i.id)),
+    flags: familyMap.families.filter((f) => f.flag).map((f) => [f.flag, f.id]),
+    pinned: new Set(familyMap.families.filter((f) => f.pinned).map((f) => f.id)),
+  };
+}
+const NO_FAMILIES = { families: [], ignoredLines: [] };
+const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 // ---------------------------------------------------------------- catalogue
-/** Construit le périmètre PC live selon §2 (inclusion / exclusion). */
-export function buildCatalog(ddChampions, cdSkins, cdSkinlines) {
+/**
+ * Construit le périmètre PC live selon §2 (inclusion / exclusion), avec rareté (§4)
+ * et familles. `familyMap` : contenu de scripts/family-map.json (aucune famille par défaut).
+ * @param {any} ddChampions
+ * @param {any} cdSkins
+ * @param {any[]} cdSkinlines
+ * @param {{ families: any[], ignoredLines: any[] }} [familyMap]
+ */
+export function buildCatalog(ddChampions, cdSkins, cdSkinlines, familyMap = NO_FAMILIES) {
+  const fam = familyIndex(familyMap);
   const cdById = new Map(Object.values(cdSkins).map((s) => [s.id, s]));
   // Paliers internes : IDs listés dans questSkinInfo.tiers d'un AUTRE skin.
   const tierOf = new Map();
@@ -126,7 +140,11 @@ export function buildCatalog(ddChampions, cdSkins, cdSkinlines) {
       }
       const lineIds = isBase ? [] : (cd?.skinLines ?? []).map((l) => Number(l.id));
       for (const l of lineIds) if (!knownLines.has(l)) gaps.push({ id, issue: `ligne ${l} absente de skinlines.json` });
-      const familyIds = [...new Set(lineIds.map((l) => FAMILY_BY_LINE.get(l)).filter(Boolean))].sort();
+      if (familyMap !== NO_FAMILIES) {
+        for (const l of lineIds) if (!fam.byLine.has(l) && !fam.ignored.has(l)) gaps.push({ id, issue: `ligne ${l} absente de family-map.json` });
+      }
+      const flagged = isBase || !cd ? [] : fam.flags.filter(([flag]) => cd[flag] === true).map(([, f]) => f);
+      const familyIds = [...new Set([...lineIds.map((l) => fam.byLine.get(l)).filter(Boolean), ...flagged])].sort(byCodePoint);
 
       skins.push({ skinId: id, championId, num: s.num, name: isBase ? 'Base skin' : s.name, isBase, rarityId, lineIds, familyIds });
     }
@@ -136,11 +154,17 @@ export function buildCatalog(ddChampions, cdSkins, cdSkinlines) {
 
   champions.sort((a, b) => a.championId - b.championId);
   skins.sort((a, b) => a.skinId - b.skinId);
-  return { champions, skins, excluded, gaps };
+  // Toutes les familles connues, proposées ou non (D10) : champions distincts hors bases.
+  const families = fam.ids.map((fid) => {
+    const members = skins.filter((s) => s.familyIds.includes(fid));
+    const championCount = new Set(members.map((s) => s.championId)).size;
+    const pinned = fam.pinned.has(fid);
+    return { id: fid, skinCount: members.length, championCount, pinned, listed: championCount >= FAMILY_THRESHOLD || pinned };
+  }).sort((a, b) => byCodePoint(a.id, b.id));
+  return { champions, skins, families, excluded, gaps };
 }
 
 // ------------------------------------------------------------ règles §3–§5
-const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
  * Normalise un périmètre : dédoublonne, valide, trie, et applique la
@@ -164,7 +188,9 @@ export function canonicalize(catalog, mode, scope = []) {
     }
     case 'lines': {
       if (!uniq.length) throw new Error('lines : au moins une famille');
-      for (const f of uniq) if (!(f in FAMILIES)) throw new Error(`famille inconnue ${f}`);
+      // D10 : toutes les familles connues, y compris sous le seuil.
+      const known = new Set(catalog.families.map((f) => f.id));
+      for (const f of uniq) if (!known.has(f)) throw new Error(`famille inconnue ${f}`);
       return { mode, scope: uniq.sort(byCodePoint) };
     }
     case 'rarity': {
@@ -218,7 +244,8 @@ function describe(catalog, mode, scope) {
 
 async function main() {
   const [dd, cdSkins, cdSkinlines] = await Promise.all([load('champions'), load('cdSkins'), load('cdSkinlines')]);
-  const catalog = buildCatalog(dd, cdSkins, cdSkinlines);
+  const familyMap = JSON.parse(await readFile(FAMILY_MAP, 'utf8'));
+  const catalog = buildCatalog(dd, cdSkins, cdSkinlines, familyMap);
   const champ = (alias) => {
     const c = catalog.champions.find((x) => x.alias === alias);
     if (!c) throw new Error(`alias inconnu ${alias}`);
@@ -270,6 +297,8 @@ async function main() {
     fizz: skinsOf(FIZZ).map((s) => `${s.skinId} ${s.name}${s.rarityId ? ` [${s.rarityId}]` : ''}`),
     starGuardian: { skins: famSkins('star-guardian').length, champions: new Set(famSkins('star-guardian').map((s) => s.championId)).size },
     project: { skins: famSkins('project').length, champions: new Set(famSkins('project').map((s) => s.championId)).size },
+    kda: (({ skinCount, championCount, pinned, listed }) => ({ skins: skinCount, champions: championCount, pinned, listed }))(catalog.families.find((f) => f.id === 'kda')),
+    families: { known: catalog.families.length, listed: catalog.families.filter((f) => f.listed).length },
     multiLineSkins: catalog.skins.filter((s) => s.lineIds.length > 1).map((s) => `${s.skinId} ${s.name} lignes ${s.lineIds.join('+')}`),
     bestSwainFizz: 'Swain et Fizz : 1 carte chacun (clé = championId)',
   };
@@ -300,6 +329,12 @@ async function main() {
     ['espaces de clés disjoints (championId < 1000 ≤ skinId)', catalog.champions.every((c) => c.championId > 0 && c.championId < 1000) && catalog.skins.every((s) => s.skinId >= 1000)],
     ['skinId = championId × 1000 + num', catalog.gaps.every((g) => !g.issue.startsWith('id ≠'))],
     ['skinIds uniques', new Set(catalog.skins.map((s) => s.skinId)).size === catalog.skins.length],
+    ['familles : seuil de 6 champions, ou pinned', catalog.families.every((f) => f.listed === (f.championCount >= FAMILY_THRESHOLD || f.pinned))],
+    ['familles : K/DA proposé malgré 5 champions (pinned)', (() => {
+      const k = catalog.families.find((f) => f.id === 'kda');
+      return k !== undefined && k.pinned && k.listed && k.championCount < FAMILY_THRESHOLD;
+    })()],
+    ['familles : aucune base rattachée', catalog.skins.every((s) => !s.isBase || s.familyIds.length === 0)],
     ['périmètre invalide rejeté', ['full:x', 'single:2', 'single:0', 'lines:inconnue', 'rarity:base'].every((c) => {
       const [m, s] = c.split(':');
       const scope = m === 'full' ? ['x'] : m === 'single' ? (s === '2' ? [SWAIN, FIZZ] : [Number(s)]) : [s];

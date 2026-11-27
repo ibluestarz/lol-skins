@@ -31,6 +31,43 @@ describe('validateCatalog : invariants', () => {
     expect(validateCatalog(edit(fn)).errors.join('\n')).toMatch(re);
   });
 
+  describe('T06 : rareté et familles', () => {
+    /** Famille `six` : skins num 1 des champions 1 à 6 ; `five` : champions 1 à 5. */
+    const withFamilies = (fn: (c: Catalog) => void = () => undefined): Catalog => edit((c) => {
+      for (const s of c.skins) {
+        if (s.num !== 1) continue;
+        s.familyIds = [...(s.championId <= 5 ? ['five'] : []), ...(s.championId <= 6 ? ['six'] : [])];
+      }
+      c.families = [
+        { id: 'five', name: 'Five', skinCount: 5, championCount: 5, pinned: false, listed: false },
+        { id: 'six', name: 'Six', skinCount: 6, championCount: 6, pinned: false, listed: true },
+      ];
+      fn(c);
+    });
+    const fam = (c: Catalog, id: string) => c.families.find((f) => f.id === id) as Catalog['families'][number];
+
+    it('accepte des familles cohérentes', () => {
+      expect(validateCatalog(withFamilies()).errors).toEqual([]);
+    });
+
+    it.each<[string, (c: Catalog) => void, RegExp]>([
+      ['compteur faux', (c) => { fam(c, 'six').skinCount = 7; }, /famille six : 7 skins \/ 6 champions annoncés, 6 \/ 6 recalculés/],
+      ['5 champions proposée sans pinned', (c) => { fam(c, 'five').listed = true; }, /famille five : listed=true contraire à la règle/],
+      ['6 champions masquée', (c) => { fam(c, 'six').listed = false; }, /famille six : listed=false/],
+      ['famille inconnue', (c) => { (c.skins[1] as { familyIds: string[] }).familyIds = ['ghost']; }, /famille inconnue : 1001/],
+      ['familyIds non triés', (c) => { (c.skins[1] as { familyIds: string[] }).familyIds = ['six', 'five']; }, /familyIds non triés ou en double : 1001/],
+      ['base avec rareté', (c) => { (c.skins[0] as { rarityId: string | null }).rarityId = 'epic'; }, /base avec rareté ou famille : 1000/],
+      ['familles en double', (c) => { c.families.push({ ...fam(c, 'six') }); }, /famille en double : six/],
+    ])('refuse : %s', (_, fn, re) => {
+      expect(validateCatalog(withFamilies(fn)).errors.join('\n')).toMatch(re);
+    });
+
+    it('K/DA : 5 champions proposé car pinned', () => {
+      const c = withFamilies((x) => { Object.assign(fam(x, 'five'), { pinned: true, listed: true }); });
+      expect(validateCatalog(c).errors).toEqual([]);
+    });
+  });
+
   it('refuse les espaces de clés qui se chevauchent (championId ≥ 1000, skinId < 1000)', () => {
     const c = edit((x) => { (x.champions[0] as { id: number }).id = 1000; (x.skins[0] as { id: number }).id = 999; });
     expect(validateCatalog(c).errors.join('\n')).toMatch(/champions\.0\.id[\s\S]*skins\.0\.id/);

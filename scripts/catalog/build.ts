@@ -1,7 +1,8 @@
 // T05 — Sources brutes → catalogue (docs/catalogue.md, contrat T01 docs/regles.md §2–§3).
 //
-// Data Dragon est la source du catalogue (T01 D4). CommunityDragon ne sert ici qu'à
-// exclure les paliers internes (T01 D3, `questSkinInfo.tiers`). Rareté et gammes : T06.
+// Data Dragon est la source du catalogue (T01 D4). CommunityDragon sert à exclure les
+// paliers internes (T01 D3, `questSkinInfo.tiers`) et, depuis T06, à la rareté et aux
+// familles (scripts/catalog/families.ts), jointes par ID de skin.
 // Seuls `data/{locale}/championFull.json` et `champion.json` sont lus, jamais `data/*/mode/` (gaps G06).
 
 import { z } from 'zod';
@@ -11,10 +12,12 @@ import {
   type Catalog,
   type Champion,
   type ImageKind,
+  type Manifest,
   type Overrides,
   type Skin,
 } from '../../src/catalog/schema.ts';
 import { catalogHash } from './canonical-json.ts';
+import { type FamilyMap, type ReconcileReport, checkFamilyMap, computeFamilies } from './families.ts';
 
 // ------------------------------------------------------------ sources brutes
 /** `id` en chaîne dans Data Dragon (gaps G04) : converti en entier avant toute jointure. */
@@ -61,6 +64,9 @@ export interface BuildInput {
   full: unknown;
   index: unknown;
   cdSkins: unknown;
+  /** CommunityDragon `skinlines.json`, ou `null` si indisponible (repli T06 étape 5). */
+  skinlines: unknown;
+  familyMap: FamilyMap;
   overrides: Overrides;
 }
 
@@ -79,6 +85,8 @@ export interface BuildStats {
 export interface BuildResult {
   catalog: Catalog;
   stats: BuildStats;
+  reconcile: ReconcileReport;
+  coverage: Manifest['familiesCoverage'];
   errors: string[];
 }
 
@@ -119,7 +127,7 @@ export function buildCatalog(input: BuildInput): BuildResult {
   }
 
   const champions: Champion[] = [];
-  const skins: Skin[] = [];
+  const skins: Omit<Skin, 'rarityId' | 'familyIds'>[] = [];
   const stats: BuildStats = { ddEntries: 0, chromas: 0, tiers: [], retained: 0, bases: 0, cdOnly: 0 };
   const ddIds = new Set<number>();
 
@@ -166,13 +174,31 @@ export function buildCatalog(input: BuildInput): BuildResult {
   stats.retained = skins.length;
   stats.bases = skins.filter((s) => s.isBase).length;
 
+  // T06 : rareté et familles, par ID de skin et ID de ligne, jamais par nom.
+  errors.push(...checkFamilyMap(input.familyMap));
+  const fam = computeFamilies({
+    version: input.version,
+    cdragonPatch: input.cdragonPatch,
+    skins,
+    cdSkins,
+    skinlines: input.skinlines,
+    map: input.familyMap,
+  });
+  const enriched: Skin[] = skins.map(({ imageAlias, ...s }) => ({
+    ...s,
+    rarityId: fam.rarityOf.get(s.id) ?? null,
+    familyIds: fam.familyIdsOf.get(s.id) ?? [],
+    ...(imageAlias ? { imageAlias } : {}),
+  }));
+
   const body = {
     schemaVersion: CATALOG_SCHEMA_VERSION,
     version: input.version,
     cdragonPatch: input.cdragonPatch,
     locale: input.locale,
     champions,
-    skins,
+    skins: enriched,
+    families: fam.families,
   } as const;
   // Ordre des clés = ordre du fichier publié (l'empreinte, elle, est indépendante de l'ordre).
   const catalog: Catalog = {
@@ -182,7 +208,8 @@ export function buildCatalog(input: BuildInput): BuildResult {
     locale: body.locale,
     contentHash: catalogHash(body),
     champions,
-    skins,
+    skins: enriched,
+    families: fam.families,
   };
-  return { catalog, stats, errors };
+  return { catalog, stats, reconcile: fam.reconcile, coverage: fam.coverage, errors };
 }

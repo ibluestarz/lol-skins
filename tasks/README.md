@@ -9,7 +9,7 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 | 2 | [T03](done/T03-depot-ci.md) | Initialiser le dépôt, les scripts, la CI et la prévisualisation | T01 | Fait (vérifié) | `pnpm check` ; CI `.github/workflows/ci.yml` ; `wrangler.jsonc` (staging, production) |
 | 3 | [T04](done/T04-accueil-themes.md) | Accueil à six choix et thèmes Light/Dark | T01, T02 | Fait (vérifié) | react-router, `src/ui/tokens.css`, `src/theme/` ; E2E `home.spec.ts` + `theme.spec.ts` ; maquettes canvas encore absentes |
 | 3 | [T05](done/T05-catalogue-ddragon.md) | Générer champions, skins, images et manifeste depuis Data Dragon | T02, T03 | Fait (vérifié) | `docs/catalogue.md` ; `public/catalog/16.23.1/` (173 champions, 2 140 entrées) ; `pnpm catalog:sync` / `catalog:validate` |
-| 4 | [T06](T06-familles.md) | Normaliser les familles, agréger les variantes, seuil | T05 | À faire | Seuil 6 champions + K/DA ; contrôle sur 106 familles cibles |
+| 4 | [T06](done/T06-familles.md) | Normaliser les familles, agréger les variantes, seuil | T05 | Fait (vérifié) | `docs/familles-cibles.md` ; `scripts/family-map.json` (202 familles, 107 proposées = 107 cibles) ; schéma 2 ; `pnpm catalog:check-families` |
 | 5 | [T07](T07-modele-etat.md) | Modèle d'état, cinq périmètres, invariants | T03, T05, T06 | À faire | Logique du prototype à porter |
 | 6 | [T08](T08-tableau-deplacements.md) | Tableau, édition des rangs, trois modes de déplacement | T04, T07 | À faire | |
 | 6 | [T09](T09-modes-selecteurs.md) | Relier les six modes, la réserve et les sélecteurs | T04, T07 | À faire | Inclut mode Skin Rarity + tri Rarity |

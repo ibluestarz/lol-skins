@@ -1,27 +1,28 @@
 {
   "generatedBy": "scripts/sync-catalog.ts",
-  "status": "published",
+  "status": "unchanged",
   "version": "16.23.1",
   "cdragonPatch": "16.23",
   "locale": "en_US",
-  "startedAt": "2026-11-27T17:15:48.871Z",
-  "finishedAt": "2026-11-27T17:16:57.006Z",
+  "startedAt": "2026-11-27T18:07:07.575Z",
+  "finishedAt": "2026-11-27T18:08:08.887Z",
   "durationsMs": {
-    "resolve": 87,
-    "fetch": 84,
-    "build": 119,
-    "images": 74795,
-    "validate": 34,
-    "write": 6,
-    "total": 75125
+    "resolve": 93,
+    "fetch": 100,
+    "build": 169,
+    "images": 67398,
+    "validate": 58,
+    "write": 2,
+    "total": 67820
   },
   "sources": {
     "versions": "https://ddragon.leagueoflegends.com/api/versions.json",
     "championFull": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/championFull.json",
     "champion": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/champion.json",
-    "cdSkins": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skins.json"
+    "cdSkins": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+    "cdSkinlines": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skinlines.json"
   },
-  "contentHash": "sha256-ec73e27e162f1445a182daa5177c9a42d898a9aef6fad2ae897f9b19f2fe7898",
+  "contentHash": "sha256-0cf65bb38567506587e76fd51140e134a7fd0dd422be9aabde98768bd7c9e755",
   "previous": null,
   "totals": {
     "ddEntries": 9287,
@@ -66,10 +67,24 @@
     "failed": 0,
     "staleOverrides": []
   },
-  "diff": null,
+  "familiesCoverage": {
+    "mapValidatedAt": "2026-11-27",
+    "mapPatch": "16.23",
+    "namesVerified": true,
+    "nonBaseSkins": 1967,
+    "mappedSkins": 1967,
+    "coverage": 1,
+    "unknownLines": []
+  },
+  "diff": {
+    "championsAdded": [],
+    "championsRemoved": [],
+    "skinsAdded": [],
+    "skinsRemoved": [],
+    "skinDelta": 0
+  },
   "written": [
-    "public/catalog/16.23.1/catalog.json",
-    "public/catalog/current.json"
+    "reports/reconcile-16.23.1.json"
   ],
   "warnings": [],
   "errors": []

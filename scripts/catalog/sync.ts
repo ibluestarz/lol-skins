@@ -1,5 +1,6 @@
-// T05 — Synchronisation : Data Dragon (version figée) → public/catalog/{version}/catalog.json,
-// public/catalog/current.json et reports/sync-{version}.json.
+// T05/T06 — Synchronisation : Data Dragon (version figée) + CommunityDragon (rareté, familles)
+// → public/catalog/{version}/catalog.json, public/catalog/current.json, reports/sync-{version}.json
+// et reports/reconcile-{version}.json.
 //
 // Publication atomique : rien n'est écrit dans public/catalog/ tant que la construction,
 // les images (HEAD de chaque URL) et la validation ne sont pas vertes. Le manifeste est
@@ -17,12 +18,23 @@ import {
   catalogPath,
 } from '../../src/catalog/schema.ts';
 import { buildCatalog, VersionsSchema } from './build.ts';
+import { FamilyMapSchema, reconcileWarnings } from './families.ts';
 import type { BuildStats } from './build.ts';
 import { formatRecords } from './canonical-json.ts';
 import { type FetchLike, type NetOptions, getJson, headStatus, pool } from './net.ts';
-import { CURRENT_PATH, OVERRIDES_PATH, catalogFile, readFixture, readPublished, readTextOrNull, reportPath } from './published.ts';
+import {
+  CURRENT_PATH,
+  FAMILY_MAP_PATH,
+  OVERRIDES_PATH,
+  catalogFile,
+  readFixture,
+  readPublished,
+  readTextOrNull,
+  reconcilePath,
+  reportPath,
+} from './published.ts';
 // Contrat T01 : la synchro doit retenir exactement les mêmes entrées que l'implémentation de référence.
-import { buildReferenceIds } from './reference.ts';
+import { buildReference, buildReferenceIds } from './reference.ts';
 import { type CatalogDiff, validateCatalog } from './validate.ts';
 
 export const DDRAGON = 'https://ddragon.leagueoflegends.com';
@@ -61,6 +73,8 @@ export interface SyncReport {
   previous: { version: string; contentHash: string } | null;
   totals: (BuildStats & { champions: number; nonBase: number }) | null;
   images: { checked: number; ok: number; overridden: number; failed: number; staleOverrides: string[] } | null;
+  /** Fraîcheur et couverture des familles (T06), recopiées dans le manifeste. */
+  familiesCoverage: Manifest['familiesCoverage'] | null;
   diff: CatalogDiff | null;
   written: string[];
   warnings: string[];
@@ -76,10 +90,11 @@ export interface SyncResult {
 /** Correspondance Data Dragon → CommunityDragon par major.minor, toujours explicite (gaps G09). */
 export const cdragonPatchOf = (version: string): string => version.split('.').slice(0, 2).join('.');
 
-export const sourceUrls = (version: string, locale: string): Record<'championFull' | 'champion' | 'cdSkins', string> => ({
+export const sourceUrls = (version: string, locale: string): Record<'championFull' | 'champion' | 'cdSkins' | 'cdSkinlines', string> => ({
   championFull: `${DDRAGON}/cdn/${version}/data/${locale}/championFull.json`,
   champion: `${DDRAGON}/cdn/${version}/data/${locale}/champion.json`,
   cdSkins: `${CDRAGON}/${cdragonPatchOf(version)}/plugins/rcp-be-lol-game-data/global/default/v1/skins.json`,
+  cdSkinlines: `${CDRAGON}/${cdragonPatchOf(version)}/plugins/rcp-be-lol-game-data/global/default/v1/skinlines.json`,
 });
 
 async function writeAtomic(path: string, text: string): Promise<void> {
@@ -121,6 +136,7 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
     previous: null,
     totals: null,
     images: null,
+    familiesCoverage: null,
     diff: null,
     written: [],
     warnings: [],
@@ -165,27 +181,52 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
     phase('resolve');
 
     // 2. Sources ---------------------------------------------------------------
-    const [full, index, cdSkins] = await Promise.all([
+    const [full, index, cdSkins, skinlines] = await Promise.all([
       loadJson('championFull', urls.championFull, version),
       loadJson('champion', urls.champion, version),
       loadJson('cdSkins', urls.cdSkins, cdragonPatch).catch((err: unknown) => {
         throw new Error(`CommunityDragon ${cdragonPatch} indisponible (gaps G09 : jamais « latest ») — ${message(err)}`);
       }),
+      // Repli T06 étape 5 : sans skinlines.json, les familles viennent quand même de skins.json
+      // (skinLines) et de la dernière table validée ; seuls les noms ne sont pas revérifiés.
+      loadJson('cdSkinlines', urls.cdSkinlines, cdragonPatch).catch((err: unknown) => {
+        log(`skinlines.json indisponible, repli sur ${FAMILY_MAP_PATH} — ${message(err)}`);
+        return null;
+      }),
     ]);
     const overrides = OverridesSchema.parse(JSON.parse(await readFile(join(opts.root, OVERRIDES_PATH), 'utf8')));
+    const familyMap = FamilyMapSchema.parse(JSON.parse(await readFile(join(opts.root, FAMILY_MAP_PATH), 'utf8')));
     phase('fetch');
 
     // 3–4. Construction ---------------------------------------------------------
-    const built = buildCatalog({ version, cdragonPatch, locale, full, index, cdSkins, overrides });
+    const built = buildCatalog({ version, cdragonPatch, locale, full, index, cdSkins, skinlines, familyMap, overrides });
     const { catalog, stats } = built;
     report.errors.push(...built.errors);
     report.contentHash = catalog.contentHash;
     report.totals = { ...stats, champions: catalog.champions.length, nonBase: catalog.skins.length - stats.bases };
+    report.familiesCoverage = built.coverage;
+    report.warnings.push(...reconcileWarnings(built.reconcile));
+    await writeAtomic(join(opts.root, reconcilePath(version)), `${JSON.stringify(built.reconcile, null, 2)}\n`);
+    report.written.push(reconcilePath(version));
 
     if (buildReferenceIds(full, cdSkins).join(',') !== catalog.skins.map((s) => s.id).join(',')) {
       report.errors.push('périmètre différent de l’implémentation de référence T01 (scripts/rules-examples.mjs buildCatalog)');
     }
+    // Contrat T01 : même rareté, mêmes familles et mêmes compteurs que la référence, avec la même table.
+    const ref = buildReference(full, cdSkins, familyMap);
+    const refSkin = new Map(ref.skins.map((s) => [s.skinId, s]));
+    const skinDiff = catalog.skins.filter((s) => {
+      const r = refSkin.get(s.id);
+      return r?.rarityId !== s.rarityId || r.familyIds.join('+') !== s.familyIds.join('+');
+    });
+    if (skinDiff.length) report.errors.push(`rareté ou familles différentes de la référence T01 : ${skinDiff.slice(0, 20).map((s) => s.id).join(', ')}`);
+    const famKey = (f: { id: string; skinCount: number; championCount: number; pinned: boolean; listed: boolean }): string =>
+      `${f.id}:${f.skinCount}:${f.championCount}:${f.pinned}:${f.listed}`;
+    if (ref.families.map(famKey).join(',') !== catalog.families.map(famKey).join(',')) {
+      report.errors.push('compteurs de familles différents de la référence T01 (scripts/rules-examples.mjs)');
+    }
     log(`${catalog.champions.length} champions, ${catalog.skins.length} entrées (${stats.chromas} chromas et ${stats.tiers.length} paliers exclus)`);
+    log(`${catalog.families.length} familles, ${catalog.families.filter((f) => f.listed).length} proposées, couverture ${(built.coverage.coverage * 100).toFixed(2)} %`);
     phase('build');
 
     // 4 bis. Images : HEAD de chaque URL générée (gaps G11) --------------------
@@ -223,7 +264,11 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
     const published = await readPublished(opts.root);
     if (published.state === 'invalid') report.errors.push(...published.errors.map((e) => `catalogue publié illisible : ${e}`));
     const prev = published.state === 'ok' ? published : null;
-    const validation = validateCatalog(catalog, { previous: prev?.catalog ?? null, fixture: await readFixture(opts.root) });
+    // Catalogue publié sous un schéma antérieur (ex. v1 avant T06) : comparé par ses IDs, puis remplacé.
+    const older = published.state === 'outdated' ? published : null;
+    if (older) report.warnings.push(`catalogue publié au schéma ${older.schemaVersion} : remplacé par le schéma ${catalog.schemaVersion}`);
+    const prevManifest = prev?.manifest ?? older?.manifest ?? null;
+    const validation = validateCatalog(catalog, { previous: prev?.catalog ?? older?.catalog ?? null, fixture: await readFixture(opts.root) });
     report.errors.push(...validation.errors);
     report.warnings.push(...validation.warnings);
     report.diff = validation.diff;
@@ -232,13 +277,18 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
 
     // 6. Publication (manifeste en dernier) ------------------------------------
     const catalogText = formatRecords(catalog);
-    const previous: Manifest['previous'] = !prev
+    const previous: Manifest['previous'] = !prevManifest
       ? null
-      : prev.manifest.version === version
-        ? prev.manifest.previous
-        : { version: prev.manifest.version, contentHash: prev.manifest.contentHash };
+      : prevManifest.version === version
+        ? prevManifest.previous && { version: prevManifest.previous.version, contentHash: prevManifest.previous.contentHash }
+        : { version: prevManifest.version, contentHash: prevManifest.contentHash };
     report.previous = previous;
-    if (prev?.manifest.version === version && prev.manifest.contentHash === catalog.contentHash && prev.catalogText === catalogText) {
+    if (
+      prev?.manifest.version === version
+      && prev.manifest.contentHash === catalog.contentHash
+      && prev.catalogText === catalogText
+      && JSON.stringify(prev.manifest.familiesCoverage) === JSON.stringify(built.coverage)
+    ) {
       log(`inchangé : ${version} ${catalog.contentHash}`);
       phase('write');
       return await finish('unchanged');
@@ -252,6 +302,7 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
       contentHash: catalog.contentHash,
       path: catalogPath(version),
       totals: { champions: catalog.champions.length, skins: catalog.skins.length, bases: stats.bases },
+      familiesCoverage: built.coverage,
       previous,
     };
     await writeAtomic(join(opts.root, catalogFile(version)), catalogText);

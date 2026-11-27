@@ -3,235 +3,453 @@
   "id": 9000,
   "name": "Fiddlesticks",
   "isBase": true,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": null
  },
  "9001": {
   "id": 9001,
   "name": "Spectral Fiddlesticks",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 80
+   }
+  ]
  },
  "9002": {
   "id": 9002,
   "name": "Union Jack Fiddlesticks",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": true,
+  "skinLines": [
+   {
+    "id": 28
+   }
+  ]
  },
  "9003": {
   "id": 9003,
   "name": "Bandito Fiddlesticks",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 39
+   }
+  ]
  },
  "9004": {
   "id": 9004,
   "name": "Pumpkinhead Fiddlesticks",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": true,
+  "skinLines": [
+   {
+    "id": 88
+   }
+  ]
  },
  "9005": {
   "id": 9005,
   "name": "Fiddle Me Timbers",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": true,
+  "skinLines": [
+   {
+    "id": 49
+   }
+  ]
  },
  "9006": {
   "id": 9006,
   "name": "Surprise Party Fiddlesticks",
   "isBase": false,
-  "rarity": "kLegendary"
+  "rarity": "kLegendary",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 169
+   }
+  ]
  },
  "9007": {
   "id": 9007,
   "name": "Dark Candy Fiddlesticks",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": true,
+  "skinLines": [
+   {
+    "id": 57
+   }
+  ]
  },
  "9008": {
   "id": 9008,
   "name": "Risen Fiddlesticks",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 66
+   }
+  ]
  },
  "9009": {
   "id": 9009,
   "name": "Praetorian Fiddlesticks",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 90
+   }
+  ]
  },
  "9027": {
   "id": 9027,
   "name": "Star Nemesis Fiddlesticks",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 161
+   }
+  ]
  },
  "9037": {
   "id": 9037,
   "name": "Blood Moon Fiddlesticks",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 12
+   }
+  ]
  },
  "9046": {
   "id": 9046,
   "name": "Flora Fatalis Fiddlesticks",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 221
+   }
+  ]
  },
  "50000": {
   "id": 50000,
   "name": "Swain",
   "isBase": true,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": null
  },
  "50001": {
   "id": 50001,
   "name": "Northern Front Swain",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 63
+   }
+  ]
  },
  "50002": {
   "id": 50002,
   "name": "Bilgewater Swain",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 49
+   }
+  ]
  },
  "50003": {
   "id": 50003,
   "name": "Tyrant Swain",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 180
+   }
+  ]
  },
  "50004": {
   "id": 50004,
   "name": "Dragon Master Swain",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 13
+   }
+  ]
  },
  "50011": {
   "id": 50011,
   "name": "Hextech Swain",
   "isBase": false,
-  "rarity": "kMythic"
+  "rarity": "kMythic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 40
+   }
+  ]
  },
  "50012": {
   "id": 50012,
   "name": "Crystal Rose Swain",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 140
+   }
+  ]
  },
  "50021": {
   "id": 50021,
   "name": "Winterblessed Swain",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 187
+   }
+  ]
  },
  "50032": {
   "id": 50032,
   "name": "Chosen of the Wolf Swain",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 209
+   }
+  ]
  },
  "50033": {
   "id": 50033,
   "name": "Prestige Chosen of the Wolf Swain",
   "isBase": false,
-  "rarity": "kMythic"
+  "rarity": "kMythic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 209
+   }
+  ]
  },
  "50042": {
   "id": 50042,
   "name": "Fried Chicken King Swain",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 100
+   }
+  ]
  },
  "105000": {
   "id": 105000,
   "name": "Fizz",
   "isBase": true,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": null
  },
  "105001": {
   "id": 105001,
   "name": "Atlantean Fizz",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 108
+   }
+  ]
  },
  "105002": {
   "id": 105002,
   "name": "Tundra Fizz",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 167
+   }
+  ]
  },
  "105003": {
   "id": 105003,
   "name": "Fisherman Fizz",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 100
+   }
+  ]
  },
  "105004": {
   "id": 105004,
   "name": "Void Fizz",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 179
+   }
+  ]
  },
  "105008": {
   "id": 105008,
   "name": "Cottontail Fizz",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 56
+   }
+  ]
  },
  "105009": {
   "id": 105009,
   "name": "Super Galaxy Fizz",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 21
+   }
+  ]
  },
  "105010": {
   "id": 105010,
   "name": "Omega Squad Fizz",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 14
+   }
+  ]
  },
  "105014": {
   "id": 105014,
   "name": "Fuzz Fizz",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 98
+   }
+  ]
  },
  "105015": {
   "id": 105015,
   "name": "Prestige Fuzz Fizz",
   "isBase": false,
-  "rarity": "kMythic"
+  "rarity": "kMythic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 98
+   }
+  ]
  },
  "105016": {
   "id": 105016,
   "name": "Little Devil Fizz",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": true,
+  "skinLines": [
+   {
+    "id": 116
+   }
+  ]
  },
  "105025": {
   "id": 105025,
   "name": "Prestige Fuzz Fizz (2022)",
   "isBase": false,
-  "rarity": "kMythic"
+  "rarity": "kMythic",
+  "isLegacy": true,
+  "skinLines": [
+   {
+    "id": 98
+   }
+  ]
  },
  "105026": {
   "id": 105026,
   "name": "Astronaut Fizz",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 94
+   }
+  ]
  },
  "105035": {
   "id": 105035,
   "name": "Rain Shepherd Fizz",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 205
+   }
+  ]
  },
  "147000": {
   "id": 147000,
   "name": "Seraphine",
   "isBase": true,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": null
  },
  "147001": {
   "id": 147001,
@@ -250,72 +468,140 @@
      "id": 147003
     }
    ]
-  }
+  },
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 91
+   }
+  ]
  },
  "147004": {
   "id": 147004,
   "name": "Graceful Phoenix Seraphine",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 150
+   }
+  ]
  },
  "147014": {
   "id": 147014,
   "name": "Ocean Song Seraphine",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 159
+   }
+  ]
  },
  "147015": {
   "id": 147015,
   "name": "Prestige Ocean Song Seraphine",
   "isBase": false,
-  "rarity": "kMythic"
+  "rarity": "kMythic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 159
+   }
+  ]
  },
  "147024": {
   "id": 147024,
   "name": "Faerie Court Seraphine",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 191
+   }
+  ]
  },
  "147034": {
   "id": 147034,
   "name": "Star Guardian Seraphine",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 161
+   }
+  ]
  },
  "147043": {
   "id": 147043,
   "name": "Battle Dove Seraphine",
   "isBase": false,
-  "rarity": "kLegendary"
+  "rarity": "kLegendary",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 156
+   }
+  ]
  },
  "147050": {
   "id": 147050,
   "name": "Dumpling Darlings Seraphine",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 213
+   }
+  ]
  },
  "147059": {
   "id": 147059,
   "name": "Firecracker Seraphine",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 54
+   }
+  ]
  },
  "147068": {
   "id": 147068,
   "name": "T1 Seraphine",
   "isBase": false,
-  "rarity": "kEpic"
+  "rarity": "kEpic",
+  "isLegacy": true,
+  "skinLines": [
+   {
+    "id": 232
+   }
+  ]
  },
  "147069": {
   "id": 147069,
   "name": "Heartsong Seraphine",
   "isBase": false,
-  "rarity": "kLegendary"
+  "rarity": "kLegendary",
+  "isLegacy": false,
+  "skinLines": [
+   {
+    "id": 233
+   }
+  ]
  },
  "60001301": {
   "id": 60001301,
   "name": "Classic Annie",
   "isBase": false,
-  "rarity": "kNoRarity"
+  "rarity": "kNoRarity",
+  "isLegacy": false,
+  "skinLines": null
  }
 }

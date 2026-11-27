@@ -1,24 +1,35 @@
 // T05 — Catalogue publié sur disque : lecture de `public/catalog/`, cohérence
 // manifeste ↔ catalogue, et échantillon d'images (HEAD).
+// T06 : un catalogue publié sous un schéma antérieur reste lisible pour la comparaison
+// (IDs, version, empreinte), sans être validé contre le schéma courant.
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { z } from 'zod';
 import { imageUrl } from '../../src/catalog/images.ts';
 import {
   type Catalog,
+  CATALOG_SCHEMA_VERSION,
   CatalogSchema,
+  ContentHashSchema,
+  DdragonVersionSchema,
   IMAGE_KINDS,
   type ImageKind,
   type Manifest,
   ManifestSchema,
   catalogPath,
 } from '../../src/catalog/schema.ts';
+import { type FamiliesCheck, TargetFamiliesSchema, checkFamilies, renderFamiliesDiff } from './families-check.ts';
 import { type NetOptions, headStatus, pool } from './net.ts';
-import { type RulesFixture, RulesFixtureSchema, type ValidationResult, validateCatalog } from './validate.ts';
+import { type PreviousCatalog, type RulesFixture, RulesFixtureSchema, type ValidationResult, validateCatalog } from './validate.ts';
 
 export const PUBLIC_DIR = 'public';
 export const CURRENT_PATH = 'public/catalog/current.json';
 export const OVERRIDES_PATH = 'scripts/overrides.json';
+export const FAMILY_MAP_PATH = 'scripts/family-map.json';
+export const TARGET_FAMILIES_PATH = 'data/target-families.json';
+export const FAMILIES_DIFF_PATH = 'reports/families-diff.md';
+export const reconcilePath = (version: string): string => `reports/reconcile-${version}.json`;
 export const FIXTURE_PATH = 'reports/rules-examples.json';
 export const reportPath = (version: string): string => `reports/sync-${version}.json`;
 /** Chemin disque d'un catalogue versionné, relatif à la racine du dépôt. */
@@ -41,16 +52,46 @@ export async function readFixture(root: string): Promise<RulesFixture | null> {
   return text === null ? null : RulesFixtureSchema.parse(JSON.parse(text));
 }
 
+/** Ce qu'on lit d'un catalogue publié sous un schéma antérieur : de quoi comparer et chaîner `previous`. */
+const OutdatedManifestSchema = z.looseObject({
+  schemaVersion: z.int().min(1).max(CATALOG_SCHEMA_VERSION - 1),
+  version: DdragonVersionSchema,
+  contentHash: ContentHashSchema,
+  path: z.string(),
+  previous: z.looseObject({ version: DdragonVersionSchema, contentHash: ContentHashSchema }).nullable(),
+});
+const OutdatedCatalogSchema = z.looseObject({
+  version: DdragonVersionSchema,
+  champions: z.array(z.looseObject({ id: z.int() })),
+  skins: z.array(z.looseObject({ id: z.int() })),
+});
+export type OutdatedManifest = z.infer<typeof OutdatedManifestSchema>;
+
 export type PublishedState =
   | { state: 'none' }
   | { state: 'invalid'; errors: string[] }
+  | { state: 'outdated'; schemaVersion: number; manifest: OutdatedManifest; catalog: PreviousCatalog }
   | { state: 'ok'; manifest: Manifest; catalog: Catalog; catalogText: string };
+
+/** Catalogue d'un schéma antérieur, lu sans validation stricte (`null` s'il est illisible). */
+async function readOutdated(root: string, raw: unknown): Promise<PublishedState | null> {
+  const m = OutdatedManifestSchema.safeParse(raw);
+  if (!m.success) return null;
+  const text = await readTextOrNull(join(root, PUBLIC_DIR, m.data.path));
+  if (text === null) return null;
+  const c = OutdatedCatalogSchema.safeParse(JSON.parse(text));
+  if (!c.success || c.data.version !== m.data.version) return null;
+  return { state: 'outdated', schemaVersion: m.data.schemaVersion, manifest: m.data, catalog: c.data };
+}
 
 /** État publié : `current.json` et le catalogue qu'il désigne, contrôlés l'un contre l'autre. */
 export async function readPublished(root: string): Promise<PublishedState> {
   const manifestText = await readTextOrNull(join(root, CURRENT_PATH));
   if (manifestText === null) return { state: 'none' };
-  const m = ManifestSchema.safeParse(JSON.parse(manifestText));
+  const rawManifest: unknown = JSON.parse(manifestText);
+  const outdated = await readOutdated(root, rawManifest);
+  if (outdated) return outdated;
+  const m = ManifestSchema.safeParse(rawManifest);
   if (!m.success) return { state: 'invalid', errors: m.error.issues.map((i) => `${CURRENT_PATH} : ${i.path.join('.')} — ${i.message}`) };
   const manifest = m.data;
   const catalogText = await readTextOrNull(join(root, PUBLIC_DIR, manifest.path));
@@ -99,18 +140,23 @@ export async function validatePublished(
   const published = await readPublished(root);
   if (published.state === 'none') return { catalog: null, manifest: null, errors: [`${CURRENT_PATH} absent : lancer pnpm catalog:sync`], warnings: [], diff: null, images: null };
   if (published.state === 'invalid') return { catalog: null, manifest: null, errors: published.errors, warnings: [], diff: null, images: null };
+  if (published.state === 'outdated') {
+    return { catalog: null, manifest: null, errors: [`${CURRENT_PATH} : schéma ${published.schemaVersion} antérieur au schéma ${CATALOG_SCHEMA_VERSION} : lancer pnpm catalog:sync`], warnings: [], diff: null, images: null };
+  }
   const { manifest, catalog } = published;
 
   const warnings: string[] = [];
-  let previous: Catalog | null = null;
+  let previous: PreviousCatalog | null = null;
   if (manifest.previous) {
     const text = await readTextOrNull(join(root, catalogFile(manifest.previous.version)));
     if (text === null) {
       warnings.push(`catalogue précédent ${manifest.previous.version} non archivé : comparaison impossible`);
     } else {
-      previous = CatalogSchema.parse(JSON.parse(text));
-      if (previous.contentHash !== manifest.previous.contentHash) {
-        warnings.push(`catalogue précédent ${manifest.previous.version} : empreinte ${previous.contentHash} ≠ manifeste ${manifest.previous.contentHash}`);
+      // Un catalogue archivé peut dater d'un schéma antérieur : seuls ses IDs servent à la comparaison.
+      const archived = OutdatedCatalogSchema.extend({ contentHash: ContentHashSchema }).parse(JSON.parse(text));
+      previous = archived;
+      if (archived.contentHash !== manifest.previous.contentHash) {
+        warnings.push(`catalogue précédent ${manifest.previous.version} : empreinte ${archived.contentHash} ≠ manifeste ${manifest.previous.contentHash}`);
       }
     }
   }
@@ -128,4 +174,22 @@ export async function validatePublished(
     images = { checked: jobs.length, failed };
   }
   return { ...result, manifest, images };
+}
+
+/**
+ * `pnpm catalog:check-families` : familles du catalogue publié contre data/target-families.json.
+ * Hors ligne. Renvoie le rapport Markdown à écrire dans reports/families-diff.md.
+ */
+export async function checkPublishedFamilies(root: string): Promise<{ check: FamiliesCheck | null; markdown: string | null; errors: string[] }> {
+  const published = await readPublished(root);
+  if (published.state !== 'ok') {
+    const why = published.state === 'none' ? `${CURRENT_PATH} absent` : published.state === 'outdated' ? `schéma ${published.schemaVersion} antérieur` : published.errors.join(' ; ');
+    return { check: null, markdown: null, errors: [`catalogue publié inutilisable (${why}) : lancer pnpm catalog:sync`] };
+  }
+  const text = await readTextOrNull(join(root, TARGET_FAMILIES_PATH));
+  if (text === null) return { check: null, markdown: null, errors: [`${TARGET_FAMILIES_PATH} absent`] };
+  const target = TargetFamiliesSchema.parse(JSON.parse(text));
+  const check = checkFamilies(published.catalog, target);
+  const errors = check.gaps.filter((g) => !g.documented).map((g) => `famille « ${g.name} » : écart ${g.kind} non documenté`);
+  return { check, markdown: renderFamiliesDiff(check, target), errors };
 }

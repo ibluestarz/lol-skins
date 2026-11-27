@@ -488,19 +488,19 @@ async function main(): Promise<void> {
       id: 'G06', kind: 'cd-only', title: 'Entrées CommunityDragon seules : mode League Classic',
       finding: `${catalog.excluded.cdOnly.length} entrées de \`skins.json\` n’existent pas dans le Data Dragon de base (IDs \`60xxxxxx\`, « Classic … »). Data Dragon les publie à part dans \`data/en_US/mode/classic/\` : ${classicChamps} champions \`Jade_*\` qui reprennent les skins existants sous des IDs \`60{championId}{num}\`.`,
       evidence: `${classicSampleOverlap.map((a) => `\`Jade_${a}\``).join(' et ')} existent en mode classic et ne contiennent aucun skin absent du jeu de base.`,
-      next: 'Résolu (T05) : la synchro ne lit que `data/{locale}/championFull.json` et `champion.json`, jamais `data/*/mode/` (T01 D4, test Vitest) ; les entrées seules sont comptées (`cdOnly`) dans `reports/sync-{version}.json`. T06 : les entrées « Classic » de project_jade sont exclues.',
+      next: 'Résolu (T05) : la synchro ne lit que `data/{locale}/championFull.json` et `champion.json`, jamais `data/*/mode/` (T01 D4, test Vitest) ; les entrées seules sont comptées (`cdOnly`) dans `reports/sync-{version}.json`. Les entrées « Classic » de project_jade (`60xxxxxx`) n’entrent donc jamais dans les familles (T06) ; la ligne 234 « Classic » (96065 Prestige Classic Baron Kog’Maw) est une gamme ordinaire.',
     },
     {
       id: 'G07', kind: 'kda-sublines', title: 'K/DA ALL OUT et K/DA FIRESTARTER n’ont pas de ligne propre',
       finding: `Aucune ligne « ${KDA_SUBLINES.join(' » ni « ')} » dans \`skinlines.json\` : leurs ${kdaSub.reduce((n, k) => n + k.skins.length, 0)} skins sont déjà dans la ligne 91 « K/DA ». K/DA couvre ${fam('kda').champions} champions.`,
       evidence: 'Voir `skinline-proof.md`, section K/DA.',
-      next: 'T06 étape 3 : `kda` = ligne 91 seule, `pinned: true`. Aucun regroupement par nom.',
+      next: 'Résolu (T06) : `kda` = ligne 91 seule, `pinned: true` (`scripts/family-map.json`, docs/familles-cibles.md). Aucun regroupement par nom ; le dédoublonnage d’un skin présent dans deux lignes d’une même famille est testé (Vitest).',
     },
     {
       id: 'G08', kind: 'legacy-source', title: 'Legacy : deux sources en désaccord',
       finding: `\`skins.json\` → \`isLegacy\` marque ${legacyFlag.length} skins ; la ligne ${legacyLine} « ${LEGACY_LINE_NAME} » en contient ${legacyInLine.length}, dont ${legacyBoth.length} marqués \`isLegacy\`.`,
       evidence: 'Ex. `28031` Prestige K/DA Evelynn (2022) : `isLegacy: true`, ligne 91 seule.',
-      next: `T06 étape 4 bis : Legacy = champ \`isLegacy\` (indépendant des gammes). La ligne ${legacyLine} n’est pas une famille tant que T06 ne l’a pas tranché.`,
+      next: `Résolu (T06) : la famille \`legacy\` vient du champ \`isLegacy\` (indépendant des gammes) ; la ligne ${legacyLine} est dans \`ignoredLines\` de \`scripts/family-map.json\`, avec sa raison, et comptée dans \`reports/reconcile-{version}.json\`.`,
     },
     {
       id: 'G09', kind: 'version-mapping', title: 'Correspondance de version Data Dragon → CommunityDragon',

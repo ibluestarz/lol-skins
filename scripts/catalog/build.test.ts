@@ -1,13 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { imageUrl } from '../../src/catalog/images.ts';
 import { BASE_SKIN_NAME, type Catalog } from '../../src/catalog/schema.ts';
-import { buildReferenceIds } from './reference.ts';
+import { buildReference, buildReferenceIds } from './reference.ts';
 import { buildCatalog } from './build.ts';
-import { FIZZ_IDS, SWAIN_IDS, fixture, realOverrides } from './test-helpers.ts';
+import { FIZZ_IDS, SWAIN_IDS, fixture, realFamilyMap, realOverrides } from './test-helpers.ts';
 import { validateCatalog } from './validate.ts';
 
 const build = (data = fixture(), overrides = realOverrides()) =>
-  buildCatalog({ version: '16.23.1', cdragonPatch: '16.23', locale: 'en_US', full: data.full, index: data.index, cdSkins: data.cdSkins, overrides });
+  buildCatalog({
+    version: '16.23.1',
+    cdragonPatch: '16.23',
+    locale: 'en_US',
+    full: data.full,
+    index: data.index,
+    cdSkins: data.cdSkins,
+    skinlines: data.cdSkinlines,
+    familyMap: realFamilyMap(),
+    overrides,
+  });
 
 const skinsOf = (c: Catalog, alias: string) => {
   const champ = c.champions.find((x) => x.alias === alias);
@@ -22,7 +32,7 @@ describe('buildCatalog (fixture réelle 16.23.1)', () => {
     for (const [alias, ids] of [['Swain', SWAIN_IDS], ['Fizz', FIZZ_IDS]] as const) {
       const skins = skinsOf(catalog, alias);
       expect(skins.map((s) => s.id)).toEqual(ids);
-      expect(skins.filter((s) => s.isBase)).toEqual([{ id: ids[0], championId: champ(catalog, alias).id, num: 0, name: BASE_SKIN_NAME, isBase: true }]);
+      expect(skins.filter((s) => s.isBase)).toEqual([{ id: ids[0], championId: champ(catalog, alias).id, num: 0, name: BASE_SKIN_NAME, isBase: true, rarityId: null, familyIds: [] }]);
     }
   });
 
@@ -89,6 +99,28 @@ describe('buildCatalog (fixture réelle 16.23.1)', () => {
     delete data.index.data.Fizz;
     const { errors } = build(data);
     expect(errors).toEqual(expect.arrayContaining([expect.stringContaining('champion.json : version 16.22.1'), expect.stringContaining('105:Fizz')]));
+  });
+
+  it('T06 : rareté et familles depuis CommunityDragon, par ID (Swain, Fizz, K/DA, Star Guardian)', () => {
+    const { catalog, reconcile } = build();
+    const s = (id: number) => catalog.skins.find((x) => x.id === id) as Catalog['skins'][number];
+    // docs/regles.md §6 : 50011 et 50033 Mythic, 105015 et 105025 Mythic, 50001 Standard.
+    expect([50011, 50033, 105015, 105025].map((id) => s(id).rarityId)).toEqual(['mythic', 'mythic', 'mythic', 'mythic']);
+    expect(s(50001).rarityId).toBe('standard');
+    expect(s(50032).familyIds).toEqual(['chosen-of-the-wolf']);
+    expect(s(147001).familyIds).toEqual(['kda']);
+    expect(catalog.families.find((f) => f.id === 'kda')).toEqual({ id: 'kda', name: 'K/DA', skinCount: 1, championCount: 1, pinned: true, listed: true });
+    expect(catalog.skins.filter((x) => x.isBase).every((x) => x.rarityId === null && x.familyIds.length === 0)).toBe(true);
+    expect(catalog.families).toHaveLength(realFamilyMap().families.length);
+    expect(reconcile).toMatchObject({ namesVerified: true, unknownLines: [], unknownRarities: [], missingFromCd: [], staleMapLines: [], nameDiffs: [], unmappedKnownLines: [] });
+  });
+
+  it('T06 : rareté et familles identiques à la référence T01', () => {
+    const data = fixture();
+    const ref = buildReference(data.full, data.cdSkins, realFamilyMap());
+    const { catalog } = build(data);
+    expect(catalog.skins.map((s) => [s.id, s.rarityId, s.familyIds])).toEqual(ref.skins.map((s) => [s.skinId, s.rarityId, s.familyIds]));
+    expect(catalog.families.map((f) => ({ id: f.id, skinCount: f.skinCount, championCount: f.championCount, pinned: f.pinned, listed: f.listed }))).toEqual(ref.families);
   });
 
   it('refuse une source mal formée', () => {

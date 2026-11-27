@@ -13,3 +13,5 @@ playwright-report/
 test-results/
 blob-report/
 /playwright/.cache/
+# Caches locaux des sources figées (pnpm catalog:sync --cache, rules-examples --cache)
+.cache/

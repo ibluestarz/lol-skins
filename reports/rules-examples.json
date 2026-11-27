@@ -260,6 +260,16 @@
       "skins": 33,
       "champions": 28
     },
+    "kda": {
+      "skins": 23,
+      "champions": 5,
+      "pinned": true,
+      "listed": true
+    },
+    "families": {
+      "known": 202,
+      "listed": 107
+    },
     "multiLineSkins": [
       "56007 Old God Nocturne lignes 58+92"
     ],
@@ -336,6 +346,18 @@
     },
     {
       "name": "skinIds uniques",
+      "ok": true
+    },
+    {
+      "name": "familles : seuil de 6 champions, ou pinned",
+      "ok": true
+    },
+    {
+      "name": "familles : K/DA proposé malgré 5 champions (pinned)",
+      "ok": true
+    },
+    {
+      "name": "familles : aucune base rattachée",
       "ok": true
     },
     {

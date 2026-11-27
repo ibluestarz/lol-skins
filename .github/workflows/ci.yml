@@ -50,6 +50,12 @@ jobs:
       - name: Validate catalog
         run: pnpm catalog:validate
 
+      # Familles (T06) : calcul contre data/target-families.json, et rapport versionné à jour.
+      - name: Check families
+        run: |
+          pnpm catalog:check-families
+          git diff --exit-code -- reports/families-diff.md
+
       - name: Build
         run: pnpm build
 

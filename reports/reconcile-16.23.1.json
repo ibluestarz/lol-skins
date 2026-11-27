@@ -1,0 +1,3196 @@
+{
+  "generatedBy": "scripts/sync-catalog.ts",
+  "version": "16.23.1",
+  "cdragonPatch": "16.23",
+  "map": {
+    "validatedAt": "2026-11-27",
+    "cdragonPatch": "16.23"
+  },
+  "namesVerified": true,
+  "totals": {
+    "nonBaseSkins": 1967,
+    "withoutLines": 5,
+    "mappedSkins": 1967,
+    "families": 202,
+    "listed": 107,
+    "pinned": 1,
+    "byRarity": {
+      "transcendent": 3,
+      "exalted": 5,
+      "ultimate": 7,
+      "mythic": 173,
+      "legendary": 129,
+      "epic": 1006,
+      "rare": 19,
+      "standard": 625
+    },
+    "rarityNull": 0
+  },
+  "unknownLines": [],
+  "missingFromCd": [],
+  "unknownRarities": [],
+  "staleMapLines": [],
+  "nameDiffs": [],
+  "unmappedKnownLines": [],
+  "ignoredLines": [
+    {
+      "lineId": 0,
+      "reason": "Entrée vide de skinlines.json (nom et description vides).",
+      "skins": 0
+    },
+    {
+      "lineId": 167,
+      "reason": "Ligne « Legacy » : ne mesure pas le statut Legacy (gaps G08). La famille legacy vient du champ isLegacy de skins.json.",
+      "skins": 82
+    }
+  ],
+  "multiFamilySkins": [
+    {
+      "skinId": 1002,
+      "name": "Red Riding Annie",
+      "familyIds": [
+        "legacy",
+        "storybook"
+      ]
+    },
+    {
+      "skinId": 1003,
+      "name": "Annie in Wonderland",
+      "familyIds": [
+        "legacy",
+        "storybook"
+      ]
+    },
+    {
+      "skinId": 1004,
+      "name": "Prom Queen Annie",
+      "familyIds": [
+        "day-job",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 1007,
+      "name": "FrankenTibbers Annie",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 1009,
+      "name": "Sweetheart Annie",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 1013,
+      "name": "Lunar Beast Annie",
+      "familyIds": [
+        "legacy",
+        "lunar-beast"
+      ]
+    },
+    {
+      "skinId": 2002,
+      "name": "Glacial Olaf",
+      "familyIds": [
+        "glacial",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 2015,
+      "name": "SKT T1 Olaf",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 3002,
+      "name": "Hextech Galio",
+      "familyIds": [
+        "hextech",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 3028,
+      "name": "Mythmaker Galio",
+      "familyIds": [
+        "legacy",
+        "mythmaker"
+      ]
+    },
+    {
+      "skinId": 3047,
+      "name": "T1 Galio",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 4007,
+      "name": "Underworld Twisted Fate",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 4008,
+      "name": "Red Card Twisted Fate",
+      "familyIds": [
+        "legacy",
+        "soccer-cup"
+      ]
+    },
+    {
+      "skinId": 4023,
+      "name": "DWG Twisted Fate",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 5003,
+      "name": "Viscero Xin Zhao",
+      "familyIds": [
+        "chronicle",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 5004,
+      "name": "Winged Hussar Xin Zhao",
+      "familyIds": [
+        "legacy",
+        "wonders-of-the-world"
+      ]
+    },
+    {
+      "skinId": 5036,
+      "name": "Firecracker Xin Zhao",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 5053,
+      "name": "T1 Xin Zhao",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 6002,
+      "name": "Butcher Urgot",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 7003,
+      "name": "Mistletoe LeBlanc",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 7004,
+      "name": "Ravenborn LeBlanc",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 7019,
+      "name": "iG LeBlanc",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 7029,
+      "name": "Worlds 2020 LeBlanc",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 7045,
+      "name": "Bewitching LeBlanc",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 8001,
+      "name": "Count Vladimir",
+      "familyIds": [
+        "legacy",
+        "storybook"
+      ]
+    },
+    {
+      "skinId": 8003,
+      "name": "Nosferatu Vladimir",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 8004,
+      "name": "Vandal Vladimir",
+      "familyIds": [
+        "legacy",
+        "vandal"
+      ]
+    },
+    {
+      "skinId": 9002,
+      "name": "Union Jack Fiddlesticks",
+      "familyIds": [
+        "legacy",
+        "winter-sports"
+      ]
+    },
+    {
+      "skinId": 9004,
+      "name": "Pumpkinhead Fiddlesticks",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 9005,
+      "name": "Fiddle Me Timbers",
+      "familyIds": [
+        "bilgewater",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 9007,
+      "name": "Dark Candy Fiddlesticks",
+      "familyIds": [
+        "legacy",
+        "sugar-rush"
+      ]
+    },
+    {
+      "skinId": 10003,
+      "name": "Transcended Kayle",
+      "familyIds": [
+        "legacy",
+        "otherroads"
+      ]
+    },
+    {
+      "skinId": 10007,
+      "name": "Riot Kayle",
+      "familyIds": [
+        "legacy",
+        "riot"
+      ]
+    },
+    {
+      "skinId": 11017,
+      "name": "Snow Man Yi",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 11096,
+      "name": "Heavenscale Master Yi",
+      "familyIds": [
+        "heavenscale",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 12003,
+      "name": "Matador Alistar",
+      "familyIds": [
+        "day-job",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 12004,
+      "name": "Longhorn Alistar",
+      "familyIds": [
+        "high-noon",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 12007,
+      "name": "Sweeper Alistar",
+      "familyIds": [
+        "legacy",
+        "soccer-cup"
+      ]
+    },
+    {
+      "skinId": 12009,
+      "name": "SKT T1 Alistar",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 12020,
+      "name": "Conqueror Alistar",
+      "familyIds": [
+        "conqueror",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 12029,
+      "name": "Lunar Beast Alistar",
+      "familyIds": [
+        "legacy",
+        "lunar-beast"
+      ]
+    },
+    {
+      "skinId": 13002,
+      "name": "Tribal Ryze",
+      "familyIds": [
+        "legacy",
+        "prehistoric-hunters"
+      ]
+    },
+    {
+      "skinId": 13004,
+      "name": "Triumphant Ryze",
+      "familyIds": [
+        "legacy",
+        "triumphant"
+      ]
+    },
+    {
+      "skinId": 13005,
+      "name": "Professor Ryze",
+      "familyIds": [
+        "academy",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 13006,
+      "name": "Zombie Ryze",
+      "familyIds": [
+        "legacy",
+        "zombies-vs-slayers"
+      ]
+    },
+    {
+      "skinId": 13008,
+      "name": "Pirate Ryze",
+      "familyIds": [
+        "bilgewater",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 13010,
+      "name": "SKT T1 Ryze",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 13011,
+      "name": "Worlds 2019 Ryze",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 14001,
+      "name": "Hextech Sion",
+      "familyIds": [
+        "hextech",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 15006,
+      "name": "Snowstorm Sivir",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 15050,
+      "name": "Mythmaker Sivir",
+      "familyIds": [
+        "legacy",
+        "mythmaker"
+      ]
+    },
+    {
+      "skinId": 15051,
+      "name": "Prestige Mythmaker Sivir",
+      "familyIds": [
+        "legacy",
+        "mythmaker"
+      ]
+    },
+    {
+      "skinId": 16004,
+      "name": "Reaper Soraka",
+      "familyIds": [
+        "death-sworn",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 16009,
+      "name": "Winter Wonder Soraka",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 17001,
+      "name": "Happy Elf Teemo",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 17014,
+      "name": "Little Devil Teemo",
+      "familyIds": [
+        "demonic",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 17037,
+      "name": "Firecracker Teemo",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 18002,
+      "name": "Earnest Elf Tristana",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 18003,
+      "name": "Firefighter Tristana",
+      "familyIds": [
+        "day-job",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 18004,
+      "name": "Guerilla Tristana",
+      "familyIds": [
+        "commando",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 18011,
+      "name": "Bewitching Tristana",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 18041,
+      "name": "Firecracker Tristana",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 19001,
+      "name": "Grey Warwick",
+      "familyIds": [
+        "legacy",
+        "omen-of-the-dark"
+      ]
+    },
+    {
+      "skinId": 19003,
+      "name": "Big Bad Warwick",
+      "familyIds": [
+        "legacy",
+        "storybook"
+      ]
+    },
+    {
+      "skinId": 19005,
+      "name": "Feral Warwick",
+      "familyIds": [
+        "legacy",
+        "silver-age"
+      ]
+    },
+    {
+      "skinId": 19010,
+      "name": "Lunar Guardian Warwick",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 19056,
+      "name": "Arcane Vander Warwick",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 20001,
+      "name": "Sasquatch Nunu & Willump",
+      "familyIds": [
+        "fables",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 20002,
+      "name": "Workshop Nunu & Willump",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 20006,
+      "name": "TPA Nunu & Willump",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 20007,
+      "name": "Zombie Nunu & Willump",
+      "familyIds": [
+        "legacy",
+        "zombies-vs-slayers"
+      ]
+    },
+    {
+      "skinId": 21003,
+      "name": "Secret Agent Miss Fortune",
+      "familyIds": [
+        "cops-and-robbers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 21004,
+      "name": "Candy Cane Miss Fortune",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 21005,
+      "name": "Road Warrior Miss Fortune",
+      "familyIds": [
+        "legacy",
+        "road-warrior"
+      ]
+    },
+    {
+      "skinId": 21018,
+      "name": "Bewitching Miss Fortune",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 21020,
+      "name": "Prestige Bewitching Miss Fortune",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 21033,
+      "name": "Prestige Bewitching Miss Fortune (2022)",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 21069,
+      "name": "MVP T1 Miss Fortune",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 22001,
+      "name": "Freljord Ashe",
+      "familyIds": [
+        "freljord",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 22004,
+      "name": "Queen Ashe",
+      "familyIds": [
+        "legacy",
+        "medieval"
+      ]
+    },
+    {
+      "skinId": 22006,
+      "name": "Heartseeker Ashe",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 22009,
+      "name": "Worlds 2017 Ashe",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 22063,
+      "name": "DRX Ashe",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 23003,
+      "name": "Viking Tryndamere",
+      "familyIds": [
+        "legacy",
+        "wonders-of-the-world"
+      ]
+    },
+    {
+      "skinId": 23006,
+      "name": "Warring Kingdoms Tryndamere",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 24001,
+      "name": "The Mighty Jax",
+      "familyIds": [
+        "legacy",
+        "winter-sports"
+      ]
+    },
+    {
+      "skinId": 24002,
+      "name": "Vandal Jax",
+      "familyIds": [
+        "legacy",
+        "vandal"
+      ]
+    },
+    {
+      "skinId": 24003,
+      "name": "Angler Jax",
+      "familyIds": [
+        "day-job",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 24008,
+      "name": "SKT T1 Jax",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 24020,
+      "name": "Conqueror Jax",
+      "familyIds": [
+        "conqueror",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 24021,
+      "name": "Prestige Conqueror Jax",
+      "familyIds": [
+        "conqueror",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 25001,
+      "name": "Exiled Morgana",
+      "familyIds": [
+        "legacy",
+        "woad"
+      ]
+    },
+    {
+      "skinId": 25002,
+      "name": "Sinful Succulence Morgana",
+      "familyIds": [
+        "culinary-masters",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 25010,
+      "name": "Lunar Wraith Morgana",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 25011,
+      "name": "Bewitching Morgana",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 25041,
+      "name": "Prestige Bewitching Morgana",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 26001,
+      "name": "Old Saint Zilean",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 26004,
+      "name": "Time Machine Zilean",
+      "familyIds": [
+        "legacy",
+        "mad-scientists"
+      ]
+    },
+    {
+      "skinId": 27002,
+      "name": "Hextech Singed",
+      "familyIds": [
+        "hextech",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 27004,
+      "name": "Mad Scientist Singed",
+      "familyIds": [
+        "legacy",
+        "mad-scientists"
+      ]
+    },
+    {
+      "skinId": 27006,
+      "name": "Snow Day Singed",
+      "familyIds": [
+        "legacy",
+        "snow-day"
+      ]
+    },
+    {
+      "skinId": 27007,
+      "name": "SSW Singed",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 27028,
+      "name": "Arcane Shimmer Lab Singed",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 28031,
+      "name": "Prestige K/DA Evelynn (2022)",
+      "familyIds": [
+        "kda",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 29001,
+      "name": "Kingpin Twitch",
+      "familyIds": [
+        "bilgewater",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 29002,
+      "name": "Whistler Village Twitch",
+      "familyIds": [
+        "legacy",
+        "winter-sports"
+      ]
+    },
+    {
+      "skinId": 29003,
+      "name": "Medieval Twitch",
+      "familyIds": [
+        "legacy",
+        "medieval"
+      ]
+    },
+    {
+      "skinId": 29005,
+      "name": "Vandal Twitch",
+      "familyIds": [
+        "legacy",
+        "vandal"
+      ]
+    },
+    {
+      "skinId": 29007,
+      "name": "SSW Twitch",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 29012,
+      "name": "Ice King Twitch",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 30005,
+      "name": "Fnatic Karthus",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 31003,
+      "name": "Loch Ness Cho'Gath",
+      "familyIds": [
+        "fables",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 32001,
+      "name": "Pharaoh Amumu",
+      "familyIds": [
+        "legacy",
+        "pharaoh"
+      ]
+    },
+    {
+      "skinId": 32002,
+      "name": "Vancouver Amumu",
+      "familyIds": [
+        "legacy",
+        "winter-sports"
+      ]
+    },
+    {
+      "skinId": 32004,
+      "name": "Re-Gifted Amumu",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 32005,
+      "name": "Almost-Prom King Amumu",
+      "familyIds": [
+        "day-job",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 32024,
+      "name": "Pumpkin Prince Amumu",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 33003,
+      "name": "Molten Rammus",
+      "familyIds": [
+        "infernal",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 34001,
+      "name": "Team Spirit Anivia",
+      "familyIds": [
+        "legacy",
+        "winter-sports"
+      ]
+    },
+    {
+      "skinId": 34004,
+      "name": "Hextech Anivia",
+      "familyIds": [
+        "hextech",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 34037,
+      "name": "Bewitching Batnivia",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 35003,
+      "name": "Nutcracko",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 36001,
+      "name": "Toxic Dr. Mundo",
+      "familyIds": [
+        "legacy",
+        "silver-age"
+      ]
+    },
+    {
+      "skinId": 36004,
+      "name": "Mundo Mundo",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 36005,
+      "name": "Executioner Mundo",
+      "familyIds": [
+        "legacy",
+        "omen-of-the-dark"
+      ]
+    },
+    {
+      "skinId": 36007,
+      "name": "TPA Mundo",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 36010,
+      "name": "Frozen Prince Mundo",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 37001,
+      "name": "Muse Sona",
+      "familyIds": [
+        "fables",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 37003,
+      "name": "Silent Night Sona",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 37007,
+      "name": "Sweetheart Sona",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 38001,
+      "name": "Festival Kassadin",
+      "familyIds": [
+        "legacy",
+        "winter-sports"
+      ]
+    },
+    {
+      "skinId": 38002,
+      "name": "Deep One Kassadin",
+      "familyIds": [
+        "forgotten-depths",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 38006,
+      "name": "Count Kassadin",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 39003,
+      "name": "Infiltrator Irelia",
+      "familyIds": [
+        "legacy",
+        "silver-age"
+      ]
+    },
+    {
+      "skinId": 39015,
+      "name": "iG Irelia",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 39036,
+      "name": "Prestige PROJECT: Irelia (2022)",
+      "familyIds": [
+        "legacy",
+        "project"
+      ]
+    },
+    {
+      "skinId": 40002,
+      "name": "Hextech Janna",
+      "familyIds": [
+        "hextech",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 40006,
+      "name": "Fnatic Janna",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 40013,
+      "name": "Bewitching Janna",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 40056,
+      "name": "Heavenscale Janna",
+      "familyIds": [
+        "heavenscale",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 41003,
+      "name": "Sailor Gangplank",
+      "familyIds": [
+        "day-job",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 41004,
+      "name": "Toy Soldier Gangplank",
+      "familyIds": [
+        "legacy",
+        "toy-box"
+      ]
+    },
+    {
+      "skinId": 41021,
+      "name": "FPX Gangplank",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 42002,
+      "name": "Ice Toboggan Corki",
+      "familyIds": [
+        "legacy",
+        "winter-sports"
+      ]
+    },
+    {
+      "skinId": 42004,
+      "name": "Hot Rod Corki",
+      "familyIds": [
+        "legacy",
+        "piltover-customs"
+      ]
+    },
+    {
+      "skinId": 42007,
+      "name": "Fnatic Corki",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 43001,
+      "name": "Sun Goddess Karma",
+      "familyIds": [
+        "legacy",
+        "worldbreaker"
+      ]
+    },
+    {
+      "skinId": 43003,
+      "name": "Traditional Karma",
+      "familyIds": [
+        "legacy",
+        "traditional"
+      ]
+    },
+    {
+      "skinId": 43006,
+      "name": "Winter Wonder Karma",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 43007,
+      "name": "Conqueror Karma",
+      "familyIds": [
+        "conqueror",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 44001,
+      "name": "Emerald Taric",
+      "familyIds": [
+        "elderwood",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 45002,
+      "name": "Curling Veigar",
+      "familyIds": [
+        "legacy",
+        "winter-sports"
+      ]
+    },
+    {
+      "skinId": 45005,
+      "name": "Baron Von Veigar",
+      "familyIds": [
+        "legacy",
+        "road-warrior"
+      ]
+    },
+    {
+      "skinId": 45007,
+      "name": "Bad Santa Veigar",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 48003,
+      "name": "Traditional Trundle",
+      "familyIds": [
+        "legacy",
+        "traditional"
+      ]
+    },
+    {
+      "skinId": 51002,
+      "name": "Sheriff Caitlyn",
+      "familyIds": [
+        "high-noon",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 51010,
+      "name": "Lunar Wraith Caitlyn",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 51029,
+      "name": "Prestige Arcade Caitlyn (2022)",
+      "familyIds": [
+        "arcade",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 51048,
+      "name": "DRX Caitlyn",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 51050,
+      "name": "Arcane Commander Caitlyn",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 51051,
+      "name": "Prestige Arcane Commander Caitlyn",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 53002,
+      "name": "Goalkeeper Blitzcrank",
+      "familyIds": [
+        "legacy",
+        "soccer-cup"
+      ]
+    },
+    {
+      "skinId": 53007,
+      "name": "Riot Blitzcrank",
+      "familyIds": [
+        "legacy",
+        "riot"
+      ]
+    },
+    {
+      "skinId": 53020,
+      "name": "Lancer Rogue Blitzcrank",
+      "familyIds": [
+        "lancer",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 53021,
+      "name": "Lancer Paragon Blitzcrank",
+      "familyIds": [
+        "lancer",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 53022,
+      "name": "Witch's Brew Blitzcrank",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 54001,
+      "name": "Shamrock Malphite",
+      "familyIds": [
+        "legacy",
+        "wonders-of-the-world"
+      ]
+    },
+    {
+      "skinId": 54002,
+      "name": "Coral Reef Malphite",
+      "familyIds": [
+        "forgotten-depths",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 54004,
+      "name": "Obsidian Malphite",
+      "familyIds": [
+        "infernal",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 54025,
+      "name": "FPX Malphite",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 55002,
+      "name": "Red Card Katarina",
+      "familyIds": [
+        "legacy",
+        "soccer-cup"
+      ]
+    },
+    {
+      "skinId": 55003,
+      "name": "Bilgewater Katarina",
+      "familyIds": [
+        "bilgewater",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 55004,
+      "name": "Kitty Cat Katarina",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 55007,
+      "name": "Slay Belle Katarina",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 55010,
+      "name": "Death Sworn Katarina",
+      "familyIds": [
+        "death-sworn",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 55070,
+      "name": "Petals of Spring Katarina",
+      "familyIds": [
+        "legacy",
+        "petals-of-spring"
+      ]
+    },
+    {
+      "skinId": 56002,
+      "name": "Void Nocturne",
+      "familyIds": [
+        "curse-of-the-void",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 56004,
+      "name": "Haunting Nocturne",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 56007,
+      "name": "Old God Nocturne",
+      "familyIds": [
+        "coven",
+        "elderwood"
+      ]
+    },
+    {
+      "skinId": 57003,
+      "name": "Festive Maokai",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 57004,
+      "name": "Haunted Maokai",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 57005,
+      "name": "Goalkeeper Maokai",
+      "familyIds": [
+        "legacy",
+        "soccer-cup"
+      ]
+    },
+    {
+      "skinId": 57033,
+      "name": "DRX Maokai",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 58001,
+      "name": "Galactic Renekton",
+      "familyIds": [
+        "galactic",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 58002,
+      "name": "Outback Renekton",
+      "familyIds": [
+        "legacy",
+        "wonders-of-the-world"
+      ]
+    },
+    {
+      "skinId": 58004,
+      "name": "Rune Wars Renekton",
+      "familyIds": [
+        "legacy",
+        "otherroads"
+      ]
+    },
+    {
+      "skinId": 58008,
+      "name": "SKT T1 Renekton",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 58042,
+      "name": "Worlds 2023 Renekton",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 59006,
+      "name": "Fnatic Jarvan IV",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 59008,
+      "name": "SSG Jarvan IV",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 59021,
+      "name": "Lunar Beast Jarvan IV",
+      "familyIds": [
+        "legacy",
+        "lunar-beast"
+      ]
+    },
+    {
+      "skinId": 59030,
+      "name": "Worlds 2021 Jarvan IV",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 59054,
+      "name": "Prestige Visions of the Fallen Jarvan IV",
+      "familyIds": [
+        "legacy",
+        "visions-of-the-fallen"
+      ]
+    },
+    {
+      "skinId": 60004,
+      "name": "SKT T1 Elise",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 60006,
+      "name": "Bewitching Elise",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 61004,
+      "name": "TPA Orianna",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 61005,
+      "name": "Winter Wonder Orianna",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 61006,
+      "name": "Heartseeker Orianna",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 61038,
+      "name": "T1 Orianna",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 62004,
+      "name": "Underworld Wukong",
+      "familyIds": [
+        "death-sworn",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 63002,
+      "name": "Vandal Brand",
+      "familyIds": [
+        "legacy",
+        "vandal"
+      ]
+    },
+    {
+      "skinId": 63004,
+      "name": "Zombie Brand",
+      "familyIds": [
+        "legacy",
+        "zombies-vs-slayers"
+      ]
+    },
+    {
+      "skinId": 64006,
+      "name": "SKT T1 Lee Sin",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 64029,
+      "name": "FPX Lee Sin",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 64039,
+      "name": "Prestige Nightbringer Lee Sin (2022)",
+      "familyIds": [
+        "legacy",
+        "nightbringer-and-dawnbringer"
+      ]
+    },
+    {
+      "skinId": 64068,
+      "name": "T1 Lee Sin",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 67001,
+      "name": "Vindicator Vayne",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 67004,
+      "name": "Heartseeker Vayne",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 67005,
+      "name": "SKT T1 Vayne",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 67012,
+      "name": "Firecracker Vayne",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 67015,
+      "name": "FPX Vayne",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 67033,
+      "name": "Prestige Firecracker Vayne (2022)",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 68002,
+      "name": "Bilgerat Rumble",
+      "familyIds": [
+        "bilgewater",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 69028,
+      "name": "Bewitching Cassiopeia",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 74001,
+      "name": "Alien Invader Heimerdinger",
+      "familyIds": [
+        "invaders",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 74004,
+      "name": "Snowmerdinger",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 74033,
+      "name": "Arcane Professor Heimerdinger",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 75004,
+      "name": "Riot K-9 Nasus",
+      "familyIds": [
+        "legacy",
+        "riot"
+      ]
+    },
+    {
+      "skinId": 75011,
+      "name": "Lunar Guardian Nasus",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 76001,
+      "name": "Snow Bunny Nidalee",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 76005,
+      "name": "Bewitching Nidalee",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 76008,
+      "name": "Challenger Nidalee",
+      "familyIds": [
+        "challenger",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 76027,
+      "name": "DWG Nidalee",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 77002,
+      "name": "Primal Udyr",
+      "familyIds": [
+        "legacy",
+        "prehistoric-hunters"
+      ]
+    },
+    {
+      "skinId": 78001,
+      "name": "Noxus Poppy",
+      "familyIds": [
+        "legacy",
+        "otherroads"
+      ]
+    },
+    {
+      "skinId": 78002,
+      "name": "Lollipoppy",
+      "familyIds": [
+        "legacy",
+        "sugar-rush"
+      ]
+    },
+    {
+      "skinId": 78003,
+      "name": "Blacksmith Poppy",
+      "familyIds": [
+        "legacy",
+        "medieval"
+      ]
+    },
+    {
+      "skinId": 78004,
+      "name": "Ragdoll Poppy",
+      "familyIds": [
+        "legacy",
+        "toy-box"
+      ]
+    },
+    {
+      "skinId": 78014,
+      "name": "Snow Fawn Poppy",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 78024,
+      "name": "Bewitching Poppy",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 79001,
+      "name": "Scuba Gragas",
+      "familyIds": [
+        "day-job",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 79003,
+      "name": "Santa Gragas",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 79005,
+      "name": "Vandal Gragas",
+      "familyIds": [
+        "legacy",
+        "vandal"
+      ]
+    },
+    {
+      "skinId": 79007,
+      "name": "Superfan Gragas",
+      "familyIds": [
+        "legacy",
+        "soccer-cup"
+      ]
+    },
+    {
+      "skinId": 79008,
+      "name": "Fnatic Gragas",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 80002,
+      "name": "Ruthless Pantheon",
+      "familyIds": [
+        "legacy",
+        "road-warrior"
+      ]
+    },
+    {
+      "skinId": 80003,
+      "name": "Perseus Pantheon",
+      "familyIds": [
+        "fables",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 80005,
+      "name": "Glaive Warrior Pantheon",
+      "familyIds": [
+        "legacy",
+        "wonders-of-the-world"
+      ]
+    },
+    {
+      "skinId": 80007,
+      "name": "Zombie Slayer Pantheon",
+      "familyIds": [
+        "legacy",
+        "zombies-vs-slayers"
+      ]
+    },
+    {
+      "skinId": 81001,
+      "name": "Nottingham Ezreal",
+      "familyIds": [
+        "albion",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 81002,
+      "name": "Striker Ezreal",
+      "familyIds": [
+        "legacy",
+        "soccer-cup"
+      ]
+    },
+    {
+      "skinId": 81006,
+      "name": "TPA Ezreal",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 81019,
+      "name": "SSG Ezreal",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 81044,
+      "name": "Heavenscale Ezreal",
+      "familyIds": [
+        "heavenscale",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 81054,
+      "name": "Prestige Heavenscale Ezreal",
+      "familyIds": [
+        "heavenscale",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 82001,
+      "name": "Dragon Knight Mordekaiser",
+      "familyIds": [
+        "dragon-world",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 84002,
+      "name": "Infernal Akali",
+      "familyIds": [
+        "infernal",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 84003,
+      "name": "All-star Akali",
+      "familyIds": [
+        "legacy",
+        "soccer-cup"
+      ]
+    },
+    {
+      "skinId": 84060,
+      "name": "Prestige K/DA Akali (2022)",
+      "familyIds": [
+        "kda",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 84068,
+      "name": "DRX Akali",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 85001,
+      "name": "Deadly Kennen",
+      "familyIds": [
+        "legacy",
+        "silver-age"
+      ]
+    },
+    {
+      "skinId": 85023,
+      "name": "DWG Kennen",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 86011,
+      "name": "Warring Kingdoms Garen",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 86033,
+      "name": "Mythmaker Garen",
+      "familyIds": [
+        "legacy",
+        "mythmaker"
+      ]
+    },
+    {
+      "skinId": 89022,
+      "name": "DWG Leona",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 90001,
+      "name": "Vizier Malzahar",
+      "familyIds": [
+        "legacy",
+        "wonders-of-the-world"
+      ]
+    },
+    {
+      "skinId": 90005,
+      "name": "Snow Day Malzahar",
+      "familyIds": [
+        "legacy",
+        "snow-day"
+      ]
+    },
+    {
+      "skinId": 91004,
+      "name": "SSW Talon",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 92005,
+      "name": "Dragonblade Riven",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 92007,
+      "name": "Reignited Worlds 2012 Riven",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 92045,
+      "name": "Prestige Valiant Sword Riven (2022)",
+      "familyIds": [
+        "immortal-journey",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 96001,
+      "name": "Caterpillar Kog'Maw",
+      "familyIds": [
+        "legacy",
+        "storybook"
+      ]
+    },
+    {
+      "skinId": 96002,
+      "name": "Sonoran Kog'Maw",
+      "familyIds": [
+        "high-noon",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 96004,
+      "name": "Reindeer Kog'Maw",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 96006,
+      "name": "Deep Sea Kog'Maw",
+      "familyIds": [
+        "forgotten-depths",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 98001,
+      "name": "Frozen Shen",
+      "familyIds": [
+        "glacial",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 98006,
+      "name": "TPA Shen",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 99008,
+      "name": "Lunar Empress Lux",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 99039,
+      "name": "Prestige Battle Academia Lux (2022)",
+      "familyIds": [
+        "battle-academia",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 102005,
+      "name": "Worlds 2014 Shyvana",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 103005,
+      "name": "Challenger Ahri",
+      "familyIds": [
+        "challenger",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 103065,
+      "name": "Prestige K/DA Ahri (2022)",
+      "familyIds": [
+        "kda",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 104004,
+      "name": "Riot Graves",
+      "familyIds": [
+        "legacy",
+        "riot"
+      ]
+    },
+    {
+      "skinId": 104007,
+      "name": "Snow Day Graves",
+      "familyIds": [
+        "legacy",
+        "snow-day"
+      ]
+    },
+    {
+      "skinId": 104042,
+      "name": "EDG Graves",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 105016,
+      "name": "Little Devil Fizz",
+      "familyIds": [
+        "demonic",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 105025,
+      "name": "Prestige Fuzz Fizz (2022)",
+      "familyIds": [
+        "cats-versus-dogs",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 106002,
+      "name": "Northern Storm Volibear",
+      "familyIds": [
+        "arctic-ops",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 107003,
+      "name": "SSW Rengar",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 110004,
+      "name": "Heartseeker Varus",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 110007,
+      "name": "Conqueror Varus",
+      "familyIds": [
+        "conqueror",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 110069,
+      "name": "T1 Varus",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 111006,
+      "name": "Conqueror Nautilus",
+      "familyIds": [
+        "conqueror",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 112002,
+      "name": "Prototype Viktor",
+      "familyIds": [
+        "legacy",
+        "mad-scientists"
+      ]
+    },
+    {
+      "skinId": 112004,
+      "name": "Death Sworn Viktor",
+      "familyIds": [
+        "death-sworn",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 112024,
+      "name": "Arcane Savior Viktor",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 113001,
+      "name": "Sabretusk Sejuani",
+      "familyIds": [
+        "legacy",
+        "prehistoric-hunters"
+      ]
+    },
+    {
+      "skinId": 113003,
+      "name": "Traditional Sejuani",
+      "familyIds": [
+        "legacy",
+        "traditional"
+      ]
+    },
+    {
+      "skinId": 113005,
+      "name": "Poro Rider Sejuani",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 113008,
+      "name": "Firecracker Sejuani",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 114003,
+      "name": "Headmistress Fiora",
+      "familyIds": [
+        "academy",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 114023,
+      "name": "Heartpiercer Fiora",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 114031,
+      "name": "iG Fiora",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 114050,
+      "name": "Lunar Beast Fiora",
+      "familyIds": [
+        "legacy",
+        "lunar-beast"
+      ]
+    },
+    {
+      "skinId": 114051,
+      "name": "Prestige Lunar Beast Fiora",
+      "familyIds": [
+        "legacy",
+        "lunar-beast"
+      ]
+    },
+    {
+      "skinId": 114060,
+      "name": "Bewitching Fiora",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 115004,
+      "name": "Snow Day Ziggs",
+      "familyIds": [
+        "legacy",
+        "snow-day"
+      ]
+    },
+    {
+      "skinId": 115007,
+      "name": "Odyssey Ziggs",
+      "familyIds": [
+        "legacy",
+        "odyssey"
+      ]
+    },
+    {
+      "skinId": 117001,
+      "name": "Bittersweet Lulu",
+      "familyIds": [
+        "legacy",
+        "sugar-rush"
+      ]
+    },
+    {
+      "skinId": 117004,
+      "name": "Winter Wonder Lulu",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 119012,
+      "name": "Santa Draven",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 120001,
+      "name": "Blood Knight Hecarim",
+      "familyIds": [
+        "bloodstone",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 120003,
+      "name": "Headless Hecarim",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 121011,
+      "name": "Worlds 2018 Kha'Zix",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 122024,
+      "name": "Lunar Beast Darius",
+      "familyIds": [
+        "legacy",
+        "lunar-beast"
+      ]
+    },
+    {
+      "skinId": 126034,
+      "name": "T1 Jayce",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 126035,
+      "name": "Arcane Survivor Jayce",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 126036,
+      "name": "Prestige T1 Jayce",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 126038,
+      "name": "Petals of Spring Jayce",
+      "familyIds": [
+        "legacy",
+        "petals-of-spring"
+      ]
+    },
+    {
+      "skinId": 131037,
+      "name": "Firecracker Diana",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 131054,
+      "name": "Heavenscale Diana",
+      "familyIds": [
+        "heavenscale",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 133004,
+      "name": "Heartseeker Quinn",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 134004,
+      "name": "Snow Day Syndra",
+      "familyIds": [
+        "legacy",
+        "snow-day"
+      ]
+    },
+    {
+      "skinId": 134005,
+      "name": "SKT T1 Syndra",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 134025,
+      "name": "Bewitching Syndra",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 142020,
+      "name": "EDG Zoe",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 143003,
+      "name": "SKT T1 Zyra",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 143036,
+      "name": "Mythmaker Zyra",
+      "familyIds": [
+        "legacy",
+        "mythmaker"
+      ]
+    },
+    {
+      "skinId": 145016,
+      "name": "iG Kai'Sa",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 145039,
+      "name": "Prestige K/DA Kai'Sa (2022)",
+      "familyIds": [
+        "kda",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 145059,
+      "name": "Heavenscale Kai'Sa",
+      "familyIds": [
+        "heavenscale",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 147068,
+      "name": "T1 Seraphine",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 150003,
+      "name": "Snow Day Gnar",
+      "familyIds": [
+        "legacy",
+        "snow-day"
+      ]
+    },
+    {
+      "skinId": 150014,
+      "name": "SSG Gnar",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 150041,
+      "name": "T1 Gnar",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 154006,
+      "name": "SKT T1 Zac",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 157088,
+      "name": "Petals of Spring Yasuo",
+      "familyIds": [
+        "legacy",
+        "petals-of-spring"
+      ]
+    },
+    {
+      "skinId": 163002,
+      "name": "SSG Taliyah",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 164010,
+      "name": "iG Camille",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 164044,
+      "name": "Petals of Spring Camille",
+      "familyIds": [
+        "legacy",
+        "petals-of-spring"
+      ]
+    },
+    {
+      "skinId": 201010,
+      "name": "Santa Braum",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 202003,
+      "name": "SKT T1 Jhin",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 202023,
+      "name": "DWG Jhin",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 203023,
+      "name": "DRX Kindred",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 222003,
+      "name": "Zombie Slayer Jinx",
+      "familyIds": [
+        "legacy",
+        "zombies-vs-slayers"
+      ]
+    },
+    {
+      "skinId": 222012,
+      "name": "Ambitious Elf Jinx",
+      "familyIds": [
+        "legacy",
+        "snowdown-showdown"
+      ]
+    },
+    {
+      "skinId": 222029,
+      "name": "Heartseeker Jinx",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 222060,
+      "name": "Arcane Fractured Jinx",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 222062,
+      "name": "T1 Jinx",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 223003,
+      "name": "Coin Emperor Tahm Kench",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 234001,
+      "name": "Lunar Beast Viego",
+      "familyIds": [
+        "legacy",
+        "lunar-beast"
+      ]
+    },
+    {
+      "skinId": 234019,
+      "name": "EDG Viego",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 234037,
+      "name": "Worlds 2024 Viego",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 235036,
+      "name": "Bewitching Senna",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 236002,
+      "name": "Striker Lucian",
+      "familyIds": [
+        "legacy",
+        "soccer-cup"
+      ]
+    },
+    {
+      "skinId": 236007,
+      "name": "Heartseeker Lucian",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 238002,
+      "name": "SKT T1 Zed",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 238010,
+      "name": "Worlds 2016 Zed",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 238011,
+      "name": "Death Sworn Zed",
+      "familyIds": [
+        "death-sworn",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 240002,
+      "name": "Count Kledula",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 245011,
+      "name": "SKT T1 Ekko",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 245012,
+      "name": "Trick or Treat Ekko",
+      "familyIds": [
+        "legacy",
+        "trick-or-treat"
+      ]
+    },
+    {
+      "skinId": 245057,
+      "name": "Arcane Last Stand Ekko",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 246021,
+      "name": "Prestige True Damage Qiyana (2022)",
+      "familyIds": [
+        "legacy",
+        "true-damage"
+      ]
+    },
+    {
+      "skinId": 254005,
+      "name": "Warring Kingdoms Vi",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 254012,
+      "name": "Heartbreaker Vi",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 254048,
+      "name": "Arcane Brawler Vi",
+      "familyIds": [
+        "arcane",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 254049,
+      "name": "T1 Vi",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 266020,
+      "name": "Prestige Blood Moon Aatrox (2022)",
+      "familyIds": [
+        "blood-moon",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 266030,
+      "name": "DRX Aatrox",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 266031,
+      "name": "Prestige DRX Aatrox",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 267008,
+      "name": "SKT T1 Nami",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 267032,
+      "name": "Bewitching Nami",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 268003,
+      "name": "SKT T1 Azir",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 268004,
+      "name": "Warring Kingdoms Azir",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    },
+    {
+      "skinId": 268014,
+      "name": "Worlds 2022 Azir",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 350011,
+      "name": "Heartseeker Yuumi",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 350028,
+      "name": "Bewitching Yuumi",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 350037,
+      "name": "EDG Yuumi",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 412002,
+      "name": "Worlds 2013 Thresh",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 412004,
+      "name": "SSW Thresh",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 412015,
+      "name": "FPX Thresh",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 412028,
+      "name": "Steel Dragon Thresh",
+      "familyIds": [
+        "dragonmancers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 412038,
+      "name": "Prestige Pulsefire Thresh (2022)",
+      "familyIds": [
+        "legacy",
+        "pulsefire"
+      ]
+    },
+    {
+      "skinId": 429002,
+      "name": "Worlds 2015 Kalista",
+      "familyIds": [
+        "legacy",
+        "world-championship"
+      ]
+    },
+    {
+      "skinId": 429003,
+      "name": "SKT T1 Kalista",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 432035,
+      "name": "T1 Bard",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 497002,
+      "name": "Sweetheart Rakan",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 497003,
+      "name": "SSG Rakan",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 497004,
+      "name": "iG Rakan",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 498002,
+      "name": "Sweetheart Xayah",
+      "familyIds": [
+        "heartbreakers",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 498003,
+      "name": "SSG Xayah",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 517053,
+      "name": "Prestige T1 Sylas",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 518001,
+      "name": "Winter Wonder Neeko",
+      "familyIds": [
+        "legacy",
+        "winter-wonder"
+      ]
+    },
+    {
+      "skinId": 518021,
+      "name": "Prestige Star Guardian Neeko (2022)",
+      "familyIds": [
+        "legacy",
+        "star-guardian"
+      ]
+    },
+    {
+      "skinId": 518022,
+      "name": "Bewitching Neeko",
+      "familyIds": [
+        "bewitching",
+        "legacy"
+      ]
+    },
+    {
+      "skinId": 523009,
+      "name": "Lunar Beast Aphelios",
+      "familyIds": [
+        "legacy",
+        "lunar-beast"
+      ]
+    },
+    {
+      "skinId": 523018,
+      "name": "EDG Aphelios",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 555075,
+      "name": "T1 Pyke",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 777074,
+      "name": "T1 Yone",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 799008,
+      "name": "T1 Ambessa",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 804010,
+      "name": "T1 Yunara",
+      "familyIds": [
+        "legacy",
+        "world-champions"
+      ]
+    },
+    {
+      "skinId": 875019,
+      "name": "Firecracker Sett",
+      "familyIds": [
+        "legacy",
+        "lunar-revel"
+      ]
+    }
+  ],
+  "emptyFamilies": [
+    "true-warrior"
+  ]
+}

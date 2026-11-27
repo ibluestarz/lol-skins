@@ -1,0 +1,1469 @@
+{
+  "$comment": "T06 — Table canonique des familles (docs/familles-cibles.md). Rattachement par ID de ligne CommunityDragon, jamais par nom. Les id sont figés : une nouvelle ligne s’ajoute par PR (T14). Chaque ligne connue est dans une seule famille ou dans ignoredLines.",
+  "validatedAt": "2026-11-27",
+  "cdragonPatch": "16.23",
+  "families": [
+    {
+      "id": "academy",
+      "name": "Academy",
+      "lines": [
+        22
+      ]
+    },
+    {
+      "id": "aegis-frame",
+      "name": "Aegis Frame",
+      "lines": [
+        226
+      ]
+    },
+    {
+      "id": "albion",
+      "name": "Albion",
+      "lines": [
+        97
+      ]
+    },
+    {
+      "id": "anima-squad",
+      "name": "Anima Squad",
+      "lines": [
+        156
+      ]
+    },
+    {
+      "id": "arcade",
+      "name": "Arcade",
+      "lines": [
+        10,
+        11
+      ],
+      "note": "Arcade: Heroes (10) et Arcade: Battle Bosses (11)."
+    },
+    {
+      "id": "arcana",
+      "name": "Arcana",
+      "lines": [
+        146
+      ]
+    },
+    {
+      "id": "arcane",
+      "name": "Arcane",
+      "lines": [
+        152
+      ]
+    },
+    {
+      "id": "arcanists",
+      "name": "Arcanists",
+      "lines": [
+        95
+      ]
+    },
+    {
+      "id": "arclight",
+      "name": "Arclight",
+      "lines": [
+        24
+      ]
+    },
+    {
+      "id": "arctic-ops",
+      "name": "Arctic Ops",
+      "lines": [
+        63
+      ],
+      "note": "CommunityDragon nomme la ligne « arcticops » ; nom affiché de la liste cible."
+    },
+    {
+      "id": "ashen-knights",
+      "name": "Ashen Knights",
+      "lines": [
+        157
+      ]
+    },
+    {
+      "id": "astronauts",
+      "name": "Astronauts",
+      "lines": [
+        94
+      ]
+    },
+    {
+      "id": "battle-academia",
+      "name": "Battle Academia",
+      "lines": [
+        113
+      ]
+    },
+    {
+      "id": "battle-of-the-god-kings",
+      "name": "Battle of the God-Kings",
+      "lines": [
+        78
+      ]
+    },
+    {
+      "id": "battle-queens",
+      "name": "Battle Queens",
+      "lines": [
+        137
+      ]
+    },
+    {
+      "id": "battlecast",
+      "name": "Battlecast",
+      "lines": [
+        25
+      ]
+    },
+    {
+      "id": "bees",
+      "name": "Bees!",
+      "lines": [
+        143
+      ]
+    },
+    {
+      "id": "beta",
+      "name": "Beta",
+      "lines": [
+        182
+      ]
+    },
+    {
+      "id": "bewitching",
+      "name": "Bewitching",
+      "lines": [
+        172
+      ]
+    },
+    {
+      "id": "bilgewater",
+      "name": "Bilgewater",
+      "lines": [
+        49,
+        74,
+        177
+      ],
+      "note": "Burning Tides (49), Curse of the Drowned (74), Mercs (177)."
+    },
+    {
+      "id": "black-rose-group",
+      "name": "Black Rose Group",
+      "lines": [
+        134
+      ]
+    },
+    {
+      "id": "blackfrost",
+      "name": "Blackfrost",
+      "lines": [
+        129
+      ]
+    },
+    {
+      "id": "blood-moon",
+      "name": "Blood Moon",
+      "lines": [
+        12
+      ]
+    },
+    {
+      "id": "bloodstone",
+      "name": "Bloodstone",
+      "lines": [
+        126
+      ]
+    },
+    {
+      "id": "broken-covenant",
+      "name": "Broken Covenant",
+      "lines": [
+        190
+      ]
+    },
+    {
+      "id": "cafe-cuties",
+      "name": "Cafe Cuties",
+      "lines": [
+        153
+      ]
+    },
+    {
+      "id": "cats-versus-dogs",
+      "name": "Cats Versus Dogs",
+      "lines": [
+        98
+      ]
+    },
+    {
+      "id": "challenger",
+      "name": "Challenger",
+      "lines": [
+        9
+      ]
+    },
+    {
+      "id": "chosen-of-the-wolf",
+      "name": "Chosen of the Wolf",
+      "lines": [
+        209
+      ]
+    },
+    {
+      "id": "chronicle",
+      "name": "Chronicle",
+      "lines": [
+        178
+      ]
+    },
+    {
+      "id": "classic",
+      "name": "Classic",
+      "lines": [
+        234
+      ]
+    },
+    {
+      "id": "collectors-edition",
+      "name": "Collector's Edition",
+      "lines": [
+        83
+      ]
+    },
+    {
+      "id": "commando",
+      "name": "Commando",
+      "lines": [
+        104
+      ]
+    },
+    {
+      "id": "conqueror",
+      "name": "Conqueror",
+      "lines": [
+        109
+      ]
+    },
+    {
+      "id": "cops-and-robbers",
+      "name": "Cops and Robbers",
+      "lines": [
+        121
+      ]
+    },
+    {
+      "id": "cosmic",
+      "name": "Cosmic",
+      "lines": [
+        43
+      ]
+    },
+    {
+      "id": "cottontail",
+      "name": "Cottontail",
+      "lines": [
+        56
+      ]
+    },
+    {
+      "id": "coven",
+      "name": "Coven",
+      "lines": [
+        92
+      ]
+    },
+    {
+      "id": "crime-city",
+      "name": "Crime City",
+      "lines": [
+        51
+      ]
+    },
+    {
+      "id": "crime-city-nightmare",
+      "name": "Crime City Nightmare",
+      "lines": [
+        149
+      ]
+    },
+    {
+      "id": "crimson-elite",
+      "name": "Crimson Elite",
+      "lines": [
+        122
+      ]
+    },
+    {
+      "id": "crystal-rose",
+      "name": "Crystal Rose",
+      "lines": [
+        140
+      ]
+    },
+    {
+      "id": "crystalis",
+      "name": "Crystalis",
+      "lines": [
+        195,
+        202
+      ],
+      "note": "Crystalis Motus (195) et Crystalis Indomitus (202) : 3 + 3 champions."
+    },
+    {
+      "id": "culinary-masters",
+      "name": "Culinary Masters",
+      "lines": [
+        26
+      ]
+    },
+    {
+      "id": "curse-of-the-void",
+      "name": "Curse of the Void",
+      "lines": [
+        179
+      ]
+    },
+    {
+      "id": "cyber-pop",
+      "name": "Cyber Pop",
+      "lines": [
+        148
+      ]
+    },
+    {
+      "id": "dark-star",
+      "name": "Dark Star",
+      "lines": [
+        44
+      ]
+    },
+    {
+      "id": "day-job",
+      "name": "Day Job",
+      "lines": [
+        100
+      ]
+    },
+    {
+      "id": "death-blossom",
+      "name": "Death Blossom",
+      "lines": [
+        62
+      ]
+    },
+    {
+      "id": "death-sworn",
+      "name": "Death Sworn",
+      "lines": [
+        87
+      ]
+    },
+    {
+      "id": "debonair",
+      "name": "Debonair",
+      "lines": [
+        23
+      ]
+    },
+    {
+      "id": "definitely-not",
+      "name": "Definitely Not",
+      "lines": [
+        101
+      ]
+    },
+    {
+      "id": "demacia-vice",
+      "name": "Demacia Vice",
+      "lines": [
+        117
+      ]
+    },
+    {
+      "id": "demonic",
+      "name": "Demonic",
+      "lines": [
+        116
+      ]
+    },
+    {
+      "id": "dj",
+      "name": "DJ",
+      "lines": [
+        173
+      ]
+    },
+    {
+      "id": "dragon-world",
+      "name": "Dragon World",
+      "lines": [
+        13
+      ]
+    },
+    {
+      "id": "dragonmancers",
+      "name": "Dragonmancers",
+      "lines": [
+        135
+      ]
+    },
+    {
+      "id": "dreadknights",
+      "name": "Dreadknights",
+      "lines": [
+        123
+      ]
+    },
+    {
+      "id": "dreadnova",
+      "name": "Dreadnova",
+      "lines": [
+        76
+      ]
+    },
+    {
+      "id": "dumpling-darlings",
+      "name": "Dumpling Darlings",
+      "lines": [
+        213
+      ]
+    },
+    {
+      "id": "dunkmaster",
+      "name": "Dunkmaster",
+      "lines": [
+        103
+      ]
+    },
+    {
+      "id": "eclipse",
+      "name": "Eclipse",
+      "lines": [
+        93
+      ]
+    },
+    {
+      "id": "elderwood",
+      "name": "Elderwood",
+      "lines": [
+        58
+      ]
+    },
+    {
+      "id": "elementalist",
+      "name": "Elementalist",
+      "lines": [
+        166
+      ]
+    },
+    {
+      "id": "empyrean",
+      "name": "Empyrean",
+      "lines": [
+        186
+      ]
+    },
+    {
+      "id": "eternum",
+      "name": "Eternum",
+      "lines": [
+        59
+      ]
+    },
+    {
+      "id": "fables",
+      "name": "Fables",
+      "lines": [
+        72
+      ]
+    },
+    {
+      "id": "faerie-court",
+      "name": "Faerie Court",
+      "lines": [
+        191
+      ]
+    },
+    {
+      "id": "fatemakers-and-fatebreakers",
+      "name": "Fatemakers and Fatebreakers",
+      "lines": [
+        216
+      ]
+    },
+    {
+      "id": "fist-bumps-and-festivities",
+      "name": "Fist Bumps and Festivities",
+      "lines": [
+        208
+      ]
+    },
+    {
+      "id": "flora-fatalis",
+      "name": "Flora Fatalis",
+      "lines": [
+        221
+      ]
+    },
+    {
+      "id": "food-fight",
+      "name": "Food Fight",
+      "lines": [
+        203
+      ]
+    },
+    {
+      "id": "forgotten-depths",
+      "name": "Forgotten Depths",
+      "lines": [
+        108
+      ]
+    },
+    {
+      "id": "freljord",
+      "name": "Freljord",
+      "lines": [
+        128
+      ]
+    },
+    {
+      "id": "fright-night",
+      "name": "Fright Night",
+      "lines": [
+        170
+      ]
+    },
+    {
+      "id": "galactic",
+      "name": "Galactic",
+      "lines": [
+        136
+      ]
+    },
+    {
+      "id": "glacial",
+      "name": "Glacial",
+      "lines": [
+        112
+      ]
+    },
+    {
+      "id": "goth",
+      "name": "Goth",
+      "lines": [
+        110
+      ]
+    },
+    {
+      "id": "grand-reckoning",
+      "name": "Grand Reckoning",
+      "lines": [
+        215
+      ]
+    },
+    {
+      "id": "guardian-of-the-sands",
+      "name": "Guardian of the Sands",
+      "lines": [
+        66
+      ]
+    },
+    {
+      "id": "headhunter",
+      "name": "Headhunter",
+      "lines": [
+        30
+      ]
+    },
+    {
+      "id": "heartbreakers",
+      "name": "Heartbreakers",
+      "lines": [
+        64
+      ]
+    },
+    {
+      "id": "heartsong",
+      "name": "Heartsong",
+      "lines": [
+        233
+      ]
+    },
+    {
+      "id": "heartsteel",
+      "name": "HEARTSTEEL",
+      "lines": [
+        199
+      ]
+    },
+    {
+      "id": "heartthrobs-and-heartaches",
+      "name": "Heartthrobs and Heartaches",
+      "lines": [
+        189
+      ]
+    },
+    {
+      "id": "heavenscale",
+      "name": "Heavenscale",
+      "lines": [
+        201
+      ]
+    },
+    {
+      "id": "heavy-metal",
+      "name": "Heavy Metal",
+      "lines": [
+        118
+      ]
+    },
+    {
+      "id": "hextech",
+      "name": "Hextech",
+      "lines": [
+        40
+      ]
+    },
+    {
+      "id": "high-noon",
+      "name": "High Noon",
+      "lines": [
+        39
+      ]
+    },
+    {
+      "id": "high-society",
+      "name": "High Society",
+      "lines": [
+        102
+      ]
+    },
+    {
+      "id": "highstakes",
+      "name": "Highstakes",
+      "lines": [
+        41
+      ]
+    },
+    {
+      "id": "immortal-journey",
+      "name": "Immortal Journey",
+      "lines": [
+        81
+      ]
+    },
+    {
+      "id": "infernal",
+      "name": "Infernal",
+      "lines": [
+        86
+      ]
+    },
+    {
+      "id": "inkshadow",
+      "name": "Inkshadow",
+      "lines": [
+        192
+      ]
+    },
+    {
+      "id": "invaders",
+      "name": "Invaders",
+      "lines": [
+        105
+      ]
+    },
+    {
+      "id": "justicar",
+      "name": "Justicar",
+      "lines": [
+        33
+      ]
+    },
+    {
+      "id": "kaiju",
+      "name": "Kaiju",
+      "lines": [
+        79
+      ]
+    },
+    {
+      "id": "kda",
+      "name": "K/DA",
+      "lines": [
+        91
+      ],
+      "pinned": true,
+      "note": "Moins de 6 champions : toujours proposé (pinned). K/DA ALL OUT et K/DA FIRESTARTER n’ont pas de ligne propre et sont déjà dans la 91 (gaps G07)."
+    },
+    {
+      "id": "la-ilusion",
+      "name": "La Ilusión",
+      "lines": [
+        198
+      ]
+    },
+    {
+      "id": "lancer",
+      "name": "Lancer",
+      "lines": [
+        69
+      ]
+    },
+    {
+      "id": "legacy",
+      "name": "Legacy",
+      "flag": "isLegacy",
+      "note": "Champ isLegacy de skins.json, indépendant de skinlines.json (T06 étape 4 bis, gaps G08)."
+    },
+    {
+      "id": "luchador",
+      "name": "Luchador",
+      "lines": [
+        34
+      ]
+    },
+    {
+      "id": "lunar-beast",
+      "name": "Lunar Beast",
+      "lines": [
+        142
+      ]
+    },
+    {
+      "id": "lunar-revel",
+      "name": "Lunar Revel",
+      "lines": [
+        53,
+        54,
+        55
+      ],
+      "note": "Lunar Revel (55), Warring Kingdoms (53), Firecracker (54)."
+    },
+    {
+      "id": "mad-scientists",
+      "name": "Mad Scientists",
+      "lines": [
+        106
+      ]
+    },
+    {
+      "id": "magma-chamber",
+      "name": "Magma Chamber",
+      "lines": [
+        231
+      ]
+    },
+    {
+      "id": "marauder",
+      "name": "Marauder",
+      "lines": [
+        45
+      ]
+    },
+    {
+      "id": "masked-justice",
+      "name": "Masked Justice",
+      "lines": [
+        214
+      ]
+    },
+    {
+      "id": "masque-of-the-black-rose",
+      "name": "Masque of the Black Rose",
+      "lines": [
+        211
+      ]
+    },
+    {
+      "id": "mecha",
+      "name": "Mecha",
+      "lines": [
+        35
+      ]
+    },
+    {
+      "id": "mecha-kingdoms",
+      "name": "Mecha Kingdoms",
+      "lines": [
+        127
+      ]
+    },
+    {
+      "id": "medieval",
+      "name": "Medieval",
+      "lines": [
+        114
+      ]
+    },
+    {
+      "id": "modern-mythos",
+      "name": "Modern Mythos",
+      "lines": [
+        212
+      ]
+    },
+    {
+      "id": "monster-tamers",
+      "name": "Monster Tamers",
+      "lines": [
+        162
+      ]
+    },
+    {
+      "id": "mythmaker",
+      "name": "Mythmaker",
+      "lines": [
+        188
+      ]
+    },
+    {
+      "id": "nightbringer-and-dawnbringer",
+      "name": "Nightbringer and Dawnbringer",
+      "lines": [
+        124,
+        125,
+        193
+      ],
+      "note": "Ligne composite 193 ; 124 Dawnbringer et 125 Nightbringer sont vides au patch figé."
+    },
+    {
+      "id": "ocean-song",
+      "name": "Ocean Song",
+      "lines": [
+        159
+      ]
+    },
+    {
+      "id": "odyssey",
+      "name": "Odyssey",
+      "lines": [
+        73
+      ]
+    },
+    {
+      "id": "omega-squad",
+      "name": "Omega Squad",
+      "lines": [
+        14
+      ]
+    },
+    {
+      "id": "omen-of-the-dark",
+      "name": "Omen of the Dark",
+      "lines": [
+        80
+      ]
+    },
+    {
+      "id": "order-of-the-lotus",
+      "name": "Order of the Lotus",
+      "lines": [
+        60
+      ]
+    },
+    {
+      "id": "otherroads",
+      "name": "Otherroads",
+      "lines": [
+        180
+      ]
+    },
+    {
+      "id": "pandemonium",
+      "name": "Pandemonium",
+      "lines": [
+        229
+      ]
+    },
+    {
+      "id": "papercraft",
+      "name": "Papercraft",
+      "lines": [
+        96
+      ]
+    },
+    {
+      "id": "pax",
+      "name": "PAX",
+      "lines": [
+        84
+      ]
+    },
+    {
+      "id": "pentakill",
+      "name": "Pentakill",
+      "lines": [
+        16,
+        151
+      ],
+      "note": "Pentakill (16) et Pentakill III: The Lost Chapter (151)."
+    },
+    {
+      "id": "petals-of-spring",
+      "name": "Petals of Spring",
+      "lines": [
+        225
+      ]
+    },
+    {
+      "id": "pharaoh",
+      "name": "Pharaoh",
+      "lines": [
+        67
+      ]
+    },
+    {
+      "id": "phoenixmancers",
+      "name": "Phoenixmancers",
+      "lines": [
+        150
+      ]
+    },
+    {
+      "id": "piltover-customs",
+      "name": "Piltover Customs",
+      "lines": [
+        42
+      ]
+    },
+    {
+      "id": "pool-party",
+      "name": "Pool Party",
+      "lines": [
+        15
+      ]
+    },
+    {
+      "id": "popstar",
+      "name": "Popstar",
+      "lines": [
+        174
+      ]
+    },
+    {
+      "id": "porcelain",
+      "name": "Porcelain",
+      "lines": [
+        154
+      ]
+    },
+    {
+      "id": "praetorian",
+      "name": "Praetorian",
+      "lines": [
+        90
+      ]
+    },
+    {
+      "id": "prehistoric-hunters",
+      "name": "Prehistoric Hunters",
+      "lines": [
+        32
+      ]
+    },
+    {
+      "id": "primal-ambush",
+      "name": "Primal Ambush",
+      "lines": [
+        200
+      ]
+    },
+    {
+      "id": "primordian",
+      "name": "Primordian",
+      "lines": [
+        206
+      ]
+    },
+    {
+      "id": "program",
+      "name": "Program",
+      "lines": [
+        17
+      ]
+    },
+    {
+      "id": "project",
+      "name": "PROJECT",
+      "lines": [
+        18
+      ]
+    },
+    {
+      "id": "psyops",
+      "name": "PsyOps",
+      "lines": [
+        133
+      ]
+    },
+    {
+      "id": "pulsefire",
+      "name": "Pulsefire",
+      "lines": [
+        36
+      ]
+    },
+    {
+      "id": "rain-shepherd",
+      "name": "Rain Shepherd",
+      "lines": [
+        205
+      ]
+    },
+    {
+      "id": "revenant-reign",
+      "name": "Revenant Reign",
+      "lines": [
+        227
+      ]
+    },
+    {
+      "id": "rift-hospital",
+      "name": "Rift Hospital",
+      "lines": [
+        115
+      ]
+    },
+    {
+      "id": "rift-quest",
+      "name": "Rift Quest",
+      "lines": [
+        38
+      ]
+    },
+    {
+      "id": "riot",
+      "name": "Riot",
+      "lines": [
+        37
+      ]
+    },
+    {
+      "id": "risen-legends",
+      "name": "Risen Legends",
+      "lines": [
+        204
+      ]
+    },
+    {
+      "id": "road-warrior",
+      "name": "Road Warrior",
+      "lines": [
+        70
+      ]
+    },
+    {
+      "id": "ruination",
+      "name": "Ruination",
+      "lines": [
+        164
+      ]
+    },
+    {
+      "id": "ruined",
+      "name": "Ruined",
+      "lines": [
+        138
+      ]
+    },
+    {
+      "id": "sentinels-of-light",
+      "name": "Sentinels of Light",
+      "lines": [
+        147
+      ]
+    },
+    {
+      "id": "shan-hai-scrolls",
+      "name": "Shan Hai Scrolls",
+      "lines": [
+        139
+      ]
+    },
+    {
+      "id": "shockblade",
+      "name": "Shockblade",
+      "lines": [
+        155
+      ]
+    },
+    {
+      "id": "silver-age",
+      "name": "Silver Age",
+      "lines": [
+        111
+      ]
+    },
+    {
+      "id": "sinful-shores",
+      "name": "Sinful Shores",
+      "lines": [
+        230
+      ]
+    },
+    {
+      "id": "snow-day",
+      "name": "Snow Day",
+      "lines": [
+        46
+      ]
+    },
+    {
+      "id": "snow-moon",
+      "name": "Snow Moon",
+      "lines": [
+        160
+      ]
+    },
+    {
+      "id": "snowdown-showdown",
+      "name": "Snowdown Showdown",
+      "lines": [
+        48
+      ]
+    },
+    {
+      "id": "soccer-cup",
+      "name": "Soccer Cup",
+      "lines": [
+        31
+      ]
+    },
+    {
+      "id": "soul-fighter",
+      "name": "Soul Fighter",
+      "lines": [
+        196
+      ]
+    },
+    {
+      "id": "soulstealer",
+      "name": "Soulstealer",
+      "lines": [
+        183
+      ]
+    },
+    {
+      "id": "space-groove",
+      "name": "Space Groove",
+      "lines": [
+        144
+      ]
+    },
+    {
+      "id": "spirit-blossom",
+      "name": "Spirit Blossom",
+      "lines": [
+        171,
+        218
+      ],
+      "note": "Spirit Blossom (171) et Spirit Blossom Springs (218)."
+    },
+    {
+      "id": "spirit-guard",
+      "name": "Spirit Guard",
+      "lines": [
+        163
+      ]
+    },
+    {
+      "id": "star-guardian",
+      "name": "Star Guardian",
+      "lines": [
+        19,
+        20,
+        119,
+        161
+      ],
+      "note": "Saisons 1 à 4 (T02 skinline-proof)."
+    },
+    {
+      "id": "stargazer",
+      "name": "Stargazer",
+      "lines": [
+        217
+      ]
+    },
+    {
+      "id": "steel-legion",
+      "name": "Steel Legion",
+      "lines": [
+        85
+      ]
+    },
+    {
+      "id": "steel-valkyries",
+      "name": "Steel Valkyries",
+      "lines": [
+        65
+      ]
+    },
+    {
+      "id": "storybook",
+      "name": "Storybook",
+      "lines": [
+        71
+      ]
+    },
+    {
+      "id": "street-demons",
+      "name": "Street Demons",
+      "lines": [
+        197
+      ]
+    },
+    {
+      "id": "sugar-rush",
+      "name": "Sugar Rush",
+      "lines": [
+        57
+      ]
+    },
+    {
+      "id": "sunken-shadows",
+      "name": "Sunken Shadows",
+      "lines": [
+        223
+      ]
+    },
+    {
+      "id": "super-galaxy",
+      "name": "Super Galaxy",
+      "lines": [
+        21
+      ]
+    },
+    {
+      "id": "superfans",
+      "name": "Superfans",
+      "lines": [
+        210
+      ]
+    },
+    {
+      "id": "surprise-party",
+      "name": "Surprise Party",
+      "lines": [
+        169
+      ]
+    },
+    {
+      "id": "the-eternal-aspects",
+      "name": "The Eternal Aspects",
+      "lines": [
+        222
+      ]
+    },
+    {
+      "id": "the-laws-of-stone",
+      "name": "The Laws of Stone",
+      "lines": [
+        224
+      ]
+    },
+    {
+      "id": "three-honors",
+      "name": "Three Honors",
+      "lines": [
+        176
+      ]
+    },
+    {
+      "id": "thunder-lord",
+      "name": "Thunder Lord",
+      "lines": [
+        52
+      ]
+    },
+    {
+      "id": "toy-box",
+      "name": "Toy Box",
+      "lines": [
+        61
+      ]
+    },
+    {
+      "id": "traditional",
+      "name": "Traditional",
+      "lines": [
+        82
+      ]
+    },
+    {
+      "id": "trick-or-treat",
+      "name": "Trick-or-Treat",
+      "lines": [
+        88
+      ]
+    },
+    {
+      "id": "triumphant",
+      "name": "Triumphant",
+      "lines": [
+        184
+      ]
+    },
+    {
+      "id": "true-damage",
+      "name": "True Damage",
+      "lines": [
+        120
+      ]
+    },
+    {
+      "id": "true-warrior",
+      "name": "True Warrior",
+      "lines": [
+        185
+      ]
+    },
+    {
+      "id": "urf-the-manatee",
+      "name": "Urf the Manatee",
+      "lines": [
+        168
+      ]
+    },
+    {
+      "id": "vandal",
+      "name": "Vandal",
+      "lines": [
+        27
+      ]
+    },
+    {
+      "id": "victorious",
+      "name": "Victorious",
+      "lines": [
+        7
+      ]
+    },
+    {
+      "id": "visions-of-the-fallen",
+      "name": "Visions of the Fallen",
+      "lines": [
+        219
+      ]
+    },
+    {
+      "id": "warden",
+      "name": "Warden",
+      "lines": [
+        50
+      ]
+    },
+    {
+      "id": "warhounds",
+      "name": "Warhounds",
+      "lines": [
+        228
+      ]
+    },
+    {
+      "id": "winter-sports",
+      "name": "Winter Sports",
+      "lines": [
+        28
+      ]
+    },
+    {
+      "id": "winter-wonder",
+      "name": "Winter Wonder",
+      "lines": [
+        47
+      ]
+    },
+    {
+      "id": "winterblessed",
+      "name": "Winterblessed",
+      "lines": [
+        187
+      ]
+    },
+    {
+      "id": "withered-rose",
+      "name": "Withered Rose",
+      "lines": [
+        141
+      ]
+    },
+    {
+      "id": "woad",
+      "name": "Woad",
+      "lines": [
+        68
+      ]
+    },
+    {
+      "id": "wonders-of-the-world",
+      "name": "Wonders of the World",
+      "lines": [
+        99
+      ]
+    },
+    {
+      "id": "world-champions",
+      "name": "World Champions",
+      "lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        75,
+        107,
+        130,
+        145,
+        158,
+        194,
+        207,
+        220,
+        232
+      ],
+      "note": "Une ligne par année (2011–2025). Distinct de World Championship (8)."
+    },
+    {
+      "id": "world-championship",
+      "name": "World Championship",
+      "lines": [
+        8
+      ]
+    },
+    {
+      "id": "worldbreaker",
+      "name": "Worldbreaker",
+      "lines": [
+        29
+      ]
+    },
+    {
+      "id": "zenith-games",
+      "name": "Zenith Games",
+      "lines": [
+        165
+      ]
+    },
+    {
+      "id": "zombies-vs-slayers",
+      "name": "Zombies VS Slayers",
+      "lines": [
+        89
+      ]
+    }
+  ],
+  "ignoredLines": [
+    {
+      "id": 0,
+      "reason": "Entrée vide de skinlines.json (nom et description vides)."
+    },
+    {
+      "id": 167,
+      "reason": "Ligne « Legacy » : ne mesure pas le statut Legacy (gaps G08). La famille legacy vient du champ isLegacy de skins.json."
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 // T05 — Validation d'un catalogue : schéma zod, invariants T01 §3, empreinte,
 // non-régression contre le catalogue précédent et contre la fixture T01.
+// T06 : rareté et familles (bases sans rareté ni famille, compteurs recalculés, seuil).
 // Pur : aucune lecture de fichier, aucun réseau.
 
 import { z } from 'zod';
-import { BASE_SKIN_NAME, type Catalog, CatalogSchema } from '../../src/catalog/schema.ts';
+import { BASE_SKIN_NAME, type Catalog, CatalogSchema, FAMILY_THRESHOLD, RARITY_IDS } from '../../src/catalog/schema.ts';
 import { catalogHash } from './canonical-json.ts';
 
 /** Baisse maximale tolérée du nombre d'entrées d'un catalogue à l'autre (1 %). */
@@ -16,10 +17,24 @@ export const RulesFixtureSchema = z.looseObject({
     champions: z.int(),
     entries: z.int(),
     bases: z.int(),
+    /** Comptes par rareté hors base (T06 : `rarityId` doit les reproduire). */
+    byRarity: z.record(z.string(), z.int()).optional(),
   }),
-  details: z.looseObject({ swain: z.array(z.string()), fizz: z.array(z.string()) }),
+  details: z.looseObject({
+    swain: z.array(z.string()),
+    fizz: z.array(z.string()),
+    /** Familles connues et proposées selon la référence T01 avec la table T06. */
+    families: z.looseObject({ known: z.int(), listed: z.int() }).optional(),
+  }),
 });
 export type RulesFixture = z.infer<typeof RulesFixtureSchema>;
+
+/** Ce qu'il faut d'un catalogue précédent pour comparer (il peut dater d'un schéma antérieur). */
+export interface PreviousCatalog {
+  version: string;
+  champions: readonly { id: number }[];
+  skins: readonly { id: number }[];
+}
 
 export interface CatalogDiff {
   championsAdded: number[];
@@ -38,7 +53,7 @@ export interface ValidationResult {
 }
 
 export interface ValidateOptions {
-  previous?: Catalog | null;
+  previous?: PreviousCatalog | null;
   fixture?: RulesFixture | null;
   maxShrink?: number;
 }
@@ -57,7 +72,7 @@ function duplicates<T>(values: readonly T[]): T[] {
 const isSortedBy = <T>(xs: readonly T[], key: (x: T) => number): boolean =>
   xs.every((x, i) => i === 0 || key(xs[i - 1] as T) < key(x));
 
-export function diffCatalogs(previous: Catalog, next: Catalog): CatalogDiff {
+export function diffCatalogs(previous: PreviousCatalog, next: PreviousCatalog): CatalogDiff {
   const prevC = new Set(previous.champions.map((c) => c.id));
   const nextC = new Set(next.champions.map((c) => c.id));
   const prevS = new Set(previous.skins.map((s) => s.id));
@@ -105,11 +120,44 @@ function checkInvariants(c: Catalog, errors: string[], warnings: string[]): void
   const relation = c.skins.filter((s) => s.id !== s.championId * 1000 + s.num).map((s) => s.id);
   if (relation.length) warnings.push(`skinId ≠ championId × 1000 + num (à consigner dans reports/gaps.md) : ${list(relation)}`);
 
+  checkFamilies(c, errors);
+
   if (catalogHash(c) !== c.contentHash) errors.push(`contentHash ${c.contentHash} ne correspond pas au contenu (${catalogHash(c)})`);
 }
 
+/** T06 : rareté et familles. Les compteurs sont recalculés, jamais crus sur parole. */
+function checkFamilies(c: Catalog, errors: string[]): void {
+  const ids = c.families.map((f) => f.id);
+  const dupFamilies = duplicates(ids);
+  if (dupFamilies.length) errors.push(`famille en double : ${list(dupFamilies)}`);
+  if (ids.some((id, i) => i > 0 && (ids[i - 1] as string) >= id)) errors.push('familles non triées par id (point de code)');
+  const known = new Set(ids);
+
+  const baseWithData = c.skins.filter((s) => s.isBase && (s.rarityId !== null || s.familyIds.length > 0)).map((s) => s.id);
+  if (baseWithData.length) errors.push(`base avec rareté ou famille : ${list(baseWithData)}`);
+  const unknown = c.skins.filter((s) => s.familyIds.some((f) => !known.has(f))).map((s) => s.id);
+  if (unknown.length) errors.push(`skins rattachés à une famille inconnue : ${list(unknown)}`);
+  const unsorted = c.skins.filter((s) => s.familyIds.some((f, i) => i > 0 && (s.familyIds[i - 1] as string) >= f)).map((s) => s.id);
+  if (unsorted.length) errors.push(`familyIds non triés ou en double : ${list(unsorted)}`);
+
+  const skinsOf = new Map<string, Set<number>>(ids.map((id) => [id, new Set()]));
+  const champsOf = new Map<string, Set<number>>(ids.map((id) => [id, new Set()]));
+  for (const s of c.skins) {
+    for (const f of s.familyIds) {
+      skinsOf.get(f)?.add(s.id);
+      champsOf.get(f)?.add(s.championId);
+    }
+  }
+  for (const f of c.families) {
+    const skins = skinsOf.get(f.id)?.size ?? 0;
+    const champs = champsOf.get(f.id)?.size ?? 0;
+    if (f.skinCount !== skins || f.championCount !== champs) errors.push(`famille ${f.id} : ${f.skinCount} skins / ${f.championCount} champions annoncés, ${skins} / ${champs} recalculés`);
+    if (f.listed !== (champs >= FAMILY_THRESHOLD || f.pinned)) errors.push(`famille ${f.id} : listed=${f.listed} contraire à la règle (${champs} champions, seuil ${FAMILY_THRESHOLD}, pinned=${f.pinned})`);
+  }
+}
+
 /** Comparaison au catalogue publié précédent : aucune disparition de champion, baisse d'entrées ≤ maxShrink. */
-function checkPrevious(c: Catalog, previous: Catalog, maxShrink: number, errors: string[], warnings: string[]): CatalogDiff {
+function checkPrevious(c: Catalog, previous: PreviousCatalog, maxShrink: number, errors: string[], warnings: string[]): CatalogDiff {
   const diff = diffCatalogs(previous, c);
   if (diff.championsRemoved.length) errors.push(`champions disparus depuis ${previous.version} : ${list(diff.championsRemoved)}`);
   if (diff.skinDelta < -maxShrink) {
@@ -134,6 +182,18 @@ function checkFixture(c: Catalog, fixture: RulesFixture, errors: string[]): void
     const want = lines.map((l) => Number(l.split(' ')[0]));
     const got = champ ? c.skins.filter((s) => s.championId === champ.id).map((s) => s.id) : [];
     if (JSON.stringify(got) !== JSON.stringify(want)) errors.push(`fixture T01 : ${alias} attendu [${want.join(', ')}], obtenu [${got.join(', ')}]`);
+  }
+  const byRarity = fixture.totals.byRarity;
+  if (byRarity) {
+    for (const r of RARITY_IDS) {
+      const got = c.skins.filter((s) => s.rarityId === r).length;
+      if (got !== (byRarity[r] ?? 0)) errors.push(`fixture T01 : ${byRarity[r] ?? 0} skins ${r} attendus, ${got} obtenus`);
+    }
+  }
+  const fam = fixture.details.families;
+  if (fam) {
+    const listed = c.families.filter((f) => f.listed).length;
+    if (c.families.length !== fam.known || listed !== fam.listed) errors.push(`fixture T01 : ${fam.known} familles dont ${fam.listed} proposées attendues, ${c.families.length} dont ${listed} obtenues`);
   }
 }
 

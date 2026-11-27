@@ -1,6 +1,6 @@
 # Fixture réduite de la synchro (T05)
 
-Extrait **réel** de Data Dragon `16.23.1` (`en_US`) et de CommunityDragon `16.23`, limité à quatre champions et aux champs lus par `scripts/catalog/build.ts` :
+Extrait **réel** de Data Dragon `16.23.1` (`en_US`) et de CommunityDragon `16.23`, limité à quatre champions et aux champs lus par `scripts/catalog/build.ts` et `families.ts` (T06 : `rarity`, `isLegacy`, `skinLines` dans `cd-skins.json`). `cd-skinlines.json` est le `skinlines.json` complet (230 lignes, `id` et `name` seulement), pour que la table réelle `scripts/family-map.json` s'y vérifie sans écart.
 
 | Champion | Ce qu'il couvre |
 |---|---|

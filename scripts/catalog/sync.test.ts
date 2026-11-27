@@ -120,6 +120,54 @@ describe('syncCatalog', () => {
     expect(r.report.errors[0]).toMatch(/CommunityDragon 16\.23 indisponible/);
   });
 
+  it('T06 étape 5 : sans skinlines.json, publie quand même, familles depuis la dernière table validée', async () => {
+    const root = await tempRoot();
+    const ok = await run(root, routes(fixture()));
+    const json = routes(fixture());
+    json[sourceUrls('16.23.1', 'en_US').cdSkinlines] = 404;
+    const down = await run(await tempRoot(), json);
+    expect(down.status).toBe('published');
+    expect(down.report.errors).toEqual([]);
+    expect(down.report.warnings.join('\n')).toMatch(/skinlines\.json indisponible.*validée le 2026-11-27 sur 16\.23/);
+    expect(down.report.familiesCoverage).toMatchObject({ namesVerified: false, coverage: 1, mapValidatedAt: '2026-11-27' });
+    // Les skins ne sont pas bloqués et les familles sont identiques : seuls les noms ne sont pas revérifiés.
+    expect(down.report.contentHash).toBe(ok.report.contentHash);
+    const manifest = ManifestSchema.parse(JSON.parse(await read(root, CURRENT_PATH)));
+    expect(manifest.familiesCoverage).toMatchObject({ namesVerified: true, nonBaseSkins: 46, mappedSkins: 46, unknownLines: [] });
+  });
+
+  it('T06 : écrit le rapport de rapprochement, et une ligne inconnue n’est rattachée à rien', async () => {
+    const data = fixture();
+    (data.cdSkins['50032'] as { skinLines: { id: number }[] }).skinLines.push({ id: 9999 });
+    const root = await tempRoot();
+    const r = await run(root, routes(data));
+    expect(r.status).toBe('published');
+    expect(r.report.warnings.join('\n')).toMatch(/ligne CommunityDragon inconnue 9999/);
+    const reconcile = JSON.parse(await read(root, 'reports/reconcile-16.23.1.json')) as { unknownLines: unknown[] };
+    expect(reconcile.unknownLines).toEqual([{ lineId: 9999, name: null, skins: [50032] }]);
+    const catalog = CatalogSchema.parse(JSON.parse(await read(root, catalogFile('16.23.1'))));
+    expect(catalog.skins.find((s) => s.id === 50032)?.familyIds).toEqual(['chosen-of-the-wolf']);
+    expect(r.report.familiesCoverage).toMatchObject({ unknownLines: [9999], mappedSkins: 45 });
+  });
+
+  it('T06 : remplace un catalogue publié au schéma 1 en gardant sa chaîne de retour arrière', async () => {
+    const root = await tempRoot();
+    await run(root, routes(fixture()));
+    const m = JSON.parse(await read(root, CURRENT_PATH)) as Record<string, unknown>;
+    const hashV1 = `sha256-${'1'.repeat(64)}`;
+    const prevV1 = { version: '16.22.1', contentHash: `sha256-${'2'.repeat(64)}` };
+    await writeFile(join(root, CURRENT_PATH), JSON.stringify({ ...m, schemaVersion: 1, familiesCoverage: undefined, contentHash: hashV1, previous: prevV1 }));
+    const c = JSON.parse(await read(root, catalogFile('16.23.1'))) as Record<string, unknown>;
+    await writeFile(join(root, catalogFile('16.23.1')), JSON.stringify({ ...c, schemaVersion: 1, families: undefined }));
+    expect((await readPublished(root)).state).toBe('outdated');
+    expect((await validatePublished(root)).errors.join()).toMatch(/schéma 1 antérieur au schéma 2/);
+    const r = await run(root, routes(fixture()));
+    expect(r.status).toBe('published');
+    expect(r.report.warnings).toContain('catalogue publié au schéma 1 : remplacé par le schéma 2');
+    expect(ManifestSchema.parse(JSON.parse(await read(root, CURRENT_PATH))).previous).toEqual(prevV1);
+    expect((await validatePublished(root)).errors).toEqual([]);
+  });
+
   it('reprend une panne transitoire de Data Dragon', async () => {
     const data = fixture();
     const json = routes(data);
@@ -148,5 +196,14 @@ describe('catalogue publié du dépôt', () => {
     const c = r.catalog;
     expect(c?.skins.filter((s) => s.championId === 50).map((s) => s.id)).toEqual(SWAIN_IDS);
     expect(c?.skins.filter((s) => s.championId === 105).map((s) => s.id)).toEqual(FIZZ_IDS);
+    // T06 : contrôles manuels du ticket, figés ici (docs/familles-cibles.md §6).
+    const f = (id: string) => c?.families.find((x) => x.id === id);
+    expect(f('star-guardian')).toMatchObject({ skinCount: 39, championCount: 27, listed: true });
+    expect(f('project')).toMatchObject({ skinCount: 33, championCount: 28, listed: true });
+    expect(f('program')).toMatchObject({ skinCount: 6, championCount: 6, listed: true });
+    expect(f('blood-moon')).toMatchObject({ skinCount: 25, championCount: 23, listed: true });
+    expect(f('kda')).toMatchObject({ skinCount: 23, championCount: 5, pinned: true, listed: true });
+    expect(c?.families.filter((x) => x.listed)).toHaveLength(107);
+    expect(r.manifest?.familiesCoverage).toMatchObject({ namesVerified: true, coverage: 1, unknownLines: [] });
   });
 });

@@ -1,15 +1,24 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "version": "16.23.1",
   "cdragonPatch": "16.23",
   "locale": "en_US",
-  "syncedAt": "2026-11-27T17:16:57.002Z",
-  "contentHash": "sha256-ec73e27e162f1445a182daa5177c9a42d898a9aef6fad2ae897f9b19f2fe7898",
+  "syncedAt": "2026-11-27T18:06:51.714Z",
+  "contentHash": "sha256-0cf65bb38567506587e76fd51140e134a7fd0dd422be9aabde98768bd7c9e755",
   "path": "/catalog/16.23.1/catalog.json",
   "totals": {
     "champions": 173,
     "skins": 2140,
     "bases": 173
+  },
+  "familiesCoverage": {
+    "mapValidatedAt": "2026-11-27",
+    "mapPatch": "16.23",
+    "namesVerified": true,
+    "nonBaseSkins": 1967,
+    "mappedSkins": 1967,
+    "coverage": 1,
+    "unknownLines": []
   },
   "previous": null
 }

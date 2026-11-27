@@ -10,8 +10,8 @@ Généré par `node scripts/probe-sources.ts`. Ne pas éditer à la main. Source
 | G04 | `id-type` | IDs de skin en chaînes dans Data Dragon | Résolu (T05) |
 | G05 | `unversioned-images` | Images Data Dragon non versionnées | T12 |
 | G06 | `cd-only` | Entrées CommunityDragon seules : mode League Classic | Résolu (T05) |
-| G07 | `kda-sublines` | K/DA ALL OUT et K/DA FIRESTARTER n’ont pas de ligne propre | T06 étape 3 |
-| G08 | `legacy-source` | Legacy : deux sources en désaccord | T06 étape 4 bis |
+| G07 | `kda-sublines` | K/DA ALL OUT et K/DA FIRESTARTER n’ont pas de ligne propre | Résolu (T06) |
+| G08 | `legacy-source` | Legacy : deux sources en désaccord | Résolu (T06) |
 | G09 | `version-mapping` | Correspondance de version Data Dragon → CommunityDragon | T14 |
 | G10 | `ddragon-lag` | Data Dragon publié avec retard sur le patch | T14 |
 | G11 | `image-case` | Nom de fichier d’image ≠ `id` du champion (casse) | Résolu (T05) |
@@ -50,19 +50,19 @@ Généré par `node scripts/probe-sources.ts`. Ne pas éditer à la main. Source
 
 - **Constat :** 41 entrées de `skins.json` n’existent pas dans le Data Dragon de base (IDs `60xxxxxx`, « Classic … »). Data Dragon les publie à part dans `data/en_US/mode/classic/` : 88 champions `Jade_*` qui reprennent les skins existants sous des IDs `60{championId}{num}`.
 - **Preuve :** `Jade_Swain` et `Jade_Fizz` existent en mode classic et ne contiennent aucun skin absent du jeu de base.
-- **Suite :** Résolu (T05) : la synchro ne lit que `data/{locale}/championFull.json` et `champion.json`, jamais `data/*/mode/` (T01 D4, test Vitest) ; les entrées seules sont comptées (`cdOnly`) dans `reports/sync-{version}.json`. T06 : les entrées « Classic » de project_jade sont exclues.
+- **Suite :** Résolu (T05) : la synchro ne lit que `data/{locale}/championFull.json` et `champion.json`, jamais `data/*/mode/` (T01 D4, test Vitest) ; les entrées seules sont comptées (`cdOnly`) dans `reports/sync-{version}.json`. Les entrées « Classic » de project_jade (`60xxxxxx`) n’entrent donc jamais dans les familles (T06) ; la ligne 234 « Classic » (96065 Prestige Classic Baron Kog’Maw) est une gamme ordinaire.
 
 ## G07 — K/DA ALL OUT et K/DA FIRESTARTER n’ont pas de ligne propre
 
 - **Constat :** Aucune ligne « K/DA ALL OUT » ni « K/DA FIRESTARTER » dans `skinlines.json` : leurs 10 skins sont déjà dans la ligne 91 « K/DA ». K/DA couvre 5 champions.
 - **Preuve :** Voir `skinline-proof.md`, section K/DA.
-- **Suite :** T06 étape 3 : `kda` = ligne 91 seule, `pinned: true`. Aucun regroupement par nom.
+- **Suite :** Résolu (T06) : `kda` = ligne 91 seule, `pinned: true` (`scripts/family-map.json`, docs/familles-cibles.md). Aucun regroupement par nom ; le dédoublonnage d’un skin présent dans deux lignes d’une même famille est testé (Vitest).
 
 ## G08 — Legacy : deux sources en désaccord
 
 - **Constat :** `skins.json` → `isLegacy` marque 422 skins ; la ligne 167 « Legacy » en contient 82, dont 29 marqués `isLegacy`.
 - **Preuve :** Ex. `28031` Prestige K/DA Evelynn (2022) : `isLegacy: true`, ligne 91 seule.
-- **Suite :** T06 étape 4 bis : Legacy = champ `isLegacy` (indépendant des gammes). La ligne 167 n’est pas une famille tant que T06 ne l’a pas tranché.
+- **Suite :** Résolu (T06) : la famille `legacy` vient du champ `isLegacy` (indépendant des gammes) ; la ligne 167 est dans `ignoredLines` de `scripts/family-map.json`, avec sa raison, et comptée dans `reports/reconcile-{version}.json`.
 
 ## G09 — Correspondance de version Data Dragon → CommunityDragon
 

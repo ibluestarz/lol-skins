@@ -165,7 +165,7 @@ Lecture par cas de référence :
 
 Les numéros ont des trous (Swain : 0–4, 11, 12, 21, 32, 33, 42), et ce sont eux qui servent aux URL d'image (T05).
 
-**Familles d'exemple (provisoires).** Les familles sont rattachées par ID de ligne CommunityDragon, jamais par nom : `star-guardian` = 19, 20, 119, 161 (saisons 1 à 4) ; `project` = 18 ; `program` = 17 (distinct de PROJECT) ; `kda` = 91 ; `blood-moon` = 12 ; `elderwood` = 58 ; `coven` = 92 (« Broken Covenant », 190, est une autre ligne). Cette table ne sert qu'aux exemples. La table canonique est celle de T06 (`family-map.json`), qui la remplace.
+**Familles.** Les familles sont rattachées par ID de ligne CommunityDragon, jamais par nom : `star-guardian` = 19, 20, 119, 161 (saisons 1 à 4) ; `project` = 18 ; `program` = 17 (distinct de PROJECT) ; `kda` = 91 ; `blood-moon` = 12 ; `elderwood` = 58 ; `coven` = 92 (« Broken Covenant », 190, est une autre ligne). Depuis T06, le script lit la table canonique `scripts/family-map.json` (202 familles, dont 107 proposées : `docs/familles-cibles.md`) au lieu de sa table provisoire. Les chiffres `lines` ci-dessus sont inchangés : ces sept familles ont gardé leurs identifiants et leurs lignes. La fixture gagne `details.kda`, `details.families` et trois contrôles (seuil, K/DA `pinned`, aucune base rattachée).
 
 ## 7. Décisions
 
@@ -187,7 +187,7 @@ Les numéros ont des trous (Swain : 0–4, 11, 12, 21, 32, 33, 42), et ce sont e
 ## 8. Ce que les tickets suivants doivent reprendre
 
 - **T05** : appliquer exactement le §2 (`parentSkin`, `questSkinInfo.tiers`, Data Dragon comme source). Valider les invariants du §3 (unicité, une base par champion, espaces disjoints, `skinId = championId × 1000 + num` signalé et non utilisé pour déduire). Comparer ses totaux à `reports/rules-examples.json` (2 140 / 173 en 16.23).
-- **T06** : remplacer la table provisoire `FAMILIES` du script par `family-map.json`, puis régénérer la fixture. Les chiffres `lines` du §6 peuvent alors changer, et ce changement doit être expliqué.
+- **T06** (fait) : la table provisoire `FAMILIES` est remplacée par `scripts/family-map.json`, passée explicitement à `buildCatalog(dd, cdSkins, cdSkinlines, familyMap)` : l'import reste sans effet. La fixture est régénérée (identique octet pour octet à chaque passage), et les chiffres `lines` du §6 n'ont pas changé.
 - **T07** : porter `canonicalize`, `draftKey`, `eligibleKeys` et `DRAFT_KEY_RE` dans `src/domain/scope.ts` ; les tests rejouent les 15 exemples et les contrôles du §9. `carryOver` ne reporte des rangs qu'entre modes par skin (jamais entre `best` et un autre mode, car les clés diffèrent).
 - **T09** : l'URL utilise les alias, et le routage les convertit en `championId` avant `draftKey`. Le compteur « N skins · M champions » est `eligibleKeys` (exemple : Mythic = 173 skins · 99 champions).
 - **T11** : au chargement, un identifiant de périmètre ou une clé de carte inconnus ne lèvent pas d'erreur. Ils passent par la migration (« Unavailable entry »).
@@ -214,4 +214,7 @@ Les numéros ont des trous (Swain : 0–4, 11, 12, 21, 32, 33, 42), et ce sont e
 16. espaces de clés disjoints (`championId < 1000 ≤ skinId`) ;
 17. `skinId = championId × 1000 + num` sur toutes les entrées ;
 18. `skinId` uniques ;
-19. périmètres invalides rejetés (périmètre en `full`, deux champions en `single`, champion inconnu, famille inconnue, rareté `base`).
+19. (T06) chaque famille est proposée si et seulement si elle couvre au moins 6 champions ou qu'elle est `pinned` ;
+20. (T06) K/DA est proposé malgré 5 champions (`pinned`) ;
+21. (T06) aucune base n'est rattachée à une famille ;
+22. périmètres invalides rejetés (périmètre en `full`, deux champions en `single`, champion inconnu, famille inconnue, rareté `base`).

@@ -5,8 +5,9 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASE_SKIN_NAME, type Catalog, type Overrides, OverridesSchema } from '../../src/catalog/schema.ts';
+import { BASE_SKIN_NAME, CATALOG_SCHEMA_VERSION, type Catalog, type Overrides, OverridesSchema } from '../../src/catalog/schema.ts';
 import { catalogHash } from './canonical-json.ts';
+import { type FamilyMap, FamilyMapSchema } from './families.ts';
 import type { FetchLike } from './net.ts';
 import { DDRAGON, sourceUrls } from './sync.ts';
 
@@ -21,14 +22,25 @@ export interface RawIndex { type: string; format: string; version: string; data:
 const read = (name: string): unknown => JSON.parse(readFileSync(join(FIXTURES, name), 'utf8'));
 
 /** Copie fraîche de la fixture : chaque test peut la modifier. */
-export function fixture(): { full: RawFull; index: RawIndex; cdSkins: Record<string, unknown>; versions: string[] } {
+export function fixture(): {
+  full: RawFull;
+  index: RawIndex;
+  cdSkins: Record<string, unknown>;
+  cdSkinlines: { id: number; name: string }[];
+  versions: string[];
+} {
   return {
     full: read('championFull.json') as RawFull,
     index: read('champion.json') as RawIndex,
     cdSkins: read('cd-skins.json') as Record<string, unknown>,
+    cdSkinlines: read('cd-skinlines.json') as { id: number; name: string }[],
     versions: read('versions.json') as string[],
   };
 }
+
+/** Table canonique réelle (scripts/family-map.json). */
+export const realFamilyMap = (): FamilyMap =>
+  FamilyMapSchema.parse(JSON.parse(readFileSync(join(REPO_ROOT, 'scripts/family-map.json'), 'utf8')));
 
 export const realOverrides = (): Overrides =>
   OverridesSchema.parse(JSON.parse(readFileSync(join(REPO_ROOT, 'scripts/overrides.json'), 'utf8')));
@@ -86,21 +98,23 @@ export function routes(data: ReturnType<typeof fixture>, version = '16.23.1'): R
     [u.championFull]: data.full,
     [u.champion]: data.index,
     [u.cdSkins]: data.cdSkins,
+    [u.cdSkinlines]: data.cdSkinlines,
   };
 }
 
-/** Racine de dépôt temporaire avec `scripts/overrides.json`. */
-export async function tempRoot(overrides: Overrides = realOverrides()): Promise<string> {
+/** Racine de dépôt temporaire avec `scripts/overrides.json` et `scripts/family-map.json`. */
+export async function tempRoot(overrides: Overrides = realOverrides(), familyMap: FamilyMap = realFamilyMap()): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'los-catalog-'));
   await mkdir(join(root, 'scripts'), { recursive: true });
   await writeFile(join(root, 'scripts/overrides.json'), JSON.stringify(overrides));
+  await writeFile(join(root, 'scripts/family-map.json'), JSON.stringify(familyMap));
   return root;
 }
 
 /** Catalogue synthétique valide : `champions` champions de `perChampion` entrées (base comprise). */
 export function syntheticCatalog(champions: number, perChampion: number, version = '16.23.1'): Catalog {
   const body = {
-    schemaVersion: 1 as const,
+    schemaVersion: CATALOG_SCHEMA_VERSION as typeof CATALOG_SCHEMA_VERSION,
     version,
     cdragonPatch: version.split('.').slice(0, 2).join('.'),
     locale: 'en_US',
@@ -112,15 +126,18 @@ export function syntheticCatalog(champions: number, perChampion: number, version
         num: n,
         name: n === 0 ? BASE_SKIN_NAME : `Skin ${n} Champ ${i + 1}`,
         isBase: n === 0,
+        rarityId: n === 0 ? null : ('epic' as const),
+        familyIds: [] as string[],
       })),
     ).flat(),
+    families: [],
   };
   return withHash(body);
 }
 
 /** Recalcule l'empreinte après modification d'un catalogue de test. */
 export function withHash(c: Omit<Catalog, 'contentHash'> & { contentHash?: string }): Catalog {
-  const { schemaVersion, version, cdragonPatch, locale, champions, skins } = c;
-  const body = { schemaVersion, version, cdragonPatch, locale, champions, skins };
-  return { schemaVersion, version, cdragonPatch, locale, contentHash: catalogHash(body), champions, skins };
+  const { schemaVersion, version, cdragonPatch, locale, champions, skins, families } = c;
+  const body = { schemaVersion, version, cdragonPatch, locale, champions, skins, families };
+  return { schemaVersion, version, cdragonPatch, locale, contentHash: catalogHash(body), champions, skins, families };
 }
