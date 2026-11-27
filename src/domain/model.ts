@@ -1,0 +1,129 @@
+// T07 — Types du domaine et index du catalogue. TS pur : ni React, ni DOM (tsconfig.node.json).
+//
+// Les types du catalogue viennent de src/catalog/schema.ts (docs/catalogue.md §8) : ils ne sont
+// jamais redéfinis ici. Contrat des modes, des clés et des invariants : docs/regles.md §1, §3, §5.
+
+import type { Catalog, Champion, Family, RarityId, Skin } from '../catalog/schema.ts';
+
+export type { Catalog, Champion, Family, RarityId, Skin };
+
+/** `key` numérique Data Dragon, 0 < id < 1000 (T01 D1, §3). */
+export type ChampionId = number;
+/** `skinId` Data Dragon entier, ≥ 1000 (T01 §3). */
+export type SkinId = number;
+/** Clé de carte : `skinId` dans les modes par skin, `championId` en mode `best` (T01 §3, D5). */
+export type CardKey = number;
+/** Identifiant figé de famille (`scripts/family-map.json`, T06). */
+export type FamilyId = string;
+export type TierId = string;
+
+/** Les six modes (docs/regles.md §1). Identifiants figés : les clés de brouillon en dépendent. */
+export const MODE_IDS = ['full', 'best', 'lines', 'single', 'multi', 'rarity'] as const;
+export type ModeId = (typeof MODE_IDS)[number];
+
+/** Nom affiché de chaque mode (colonne « Mode (UI) » du contrat). */
+export const MODE_TITLES: Readonly<Record<ModeId, string>> = {
+  full: 'Full Collection',
+  best: 'Best Skin per Champion',
+  lines: 'Skin Lines',
+  single: 'Single Champion',
+  multi: 'Selected Champions',
+  rarity: 'Skin Rarity',
+};
+
+export const isModeId = (value: unknown): value is ModeId =>
+  typeof value === 'string' && (MODE_IDS as readonly string[]).includes(value);
+
+/** Modes dont la clé de carte est le `skinId` : `carryOver` ne reporte des rangs qu'entre eux (T01 §8). */
+export const isSkinKeyed = (mode: ModeId): boolean => mode !== 'best';
+
+/**
+ * Périmètre canonique, discriminé par mode (docs/regles.md §5.2) : dédoublonné, validé, trié.
+ * Ne se construit que par `canonicalize` / `tryCanonicalize` (scope.ts).
+ */
+export type Selection =
+  | { readonly mode: 'full' | 'best'; readonly scope: readonly [] }
+  | { readonly mode: 'single'; readonly scope: readonly [ChampionId] }
+  | { readonly mode: 'multi'; readonly scope: readonly ChampionId[] }
+  | { readonly mode: 'lines'; readonly scope: readonly FamilyId[] }
+  | { readonly mode: 'rarity'; readonly scope: readonly RarityId[] };
+
+export interface Tier {
+  /** Stable pour toute la vie du rang : clé React et cible de dépôt (dnd-kit). */
+  readonly id: TierId;
+  readonly label: string;
+  /** `#RRGGBB` en majuscules. */
+  readonly color: string;
+  /** Ordre d'affichage ; une clé n'apparaît qu'une fois dans tout le brouillon. */
+  readonly items: readonly CardKey[];
+}
+
+/** Version du format de brouillon (migrations T11). */
+export const DRAFT_SCHEMA_VERSION = 1;
+
+export interface DraftData {
+  readonly schemaVersion: typeof DRAFT_SCHEMA_VERSION;
+  /** Version Data Dragon du catalogue sur lequel les clés ont été vérifiées (migration T11). Hors clé (D8). */
+  readonly catalogVersion: string;
+  readonly title: string;
+  readonly tiers: readonly Tier[];
+  /** Mode `best` seulement : skin affiché par champion. Absent = base. Toujours `{}` ailleurs. */
+  readonly choice: Readonly<Partial<Record<ChampionId, SkinId>>>;
+}
+
+/**
+ * Brouillon. Immuable : chaque opération renvoie un nouvel objet, ou le même si rien ne change.
+ * La réserve (« Unranked ») n'est jamais stockée : c'est `eligibleKeys` moins les clés classées.
+ * La clé de brouillon n'est pas stockée non plus : `draftKey(draft)` la dérive du périmètre.
+ */
+export type Draft = Selection & DraftData;
+
+/** Rangs d'un brouillon neuf. Couleurs : design/claude/design.md, « Étiquettes de rang ». */
+export const DEFAULT_TIERS: readonly Tier[] = [
+  { id: 't1', label: 'S', color: '#E9A07A', items: [] },
+  { id: 't2', label: 'A', color: '#E6C36A', items: [] },
+  { id: 't3', label: 'B', color: '#B6D58F', items: [] },
+  { id: 't4', label: 'C', color: '#86C8DA', items: [] },
+  { id: 't5', label: 'D', color: '#B4ACE3', items: [] },
+];
+
+/** Accès O(1) au catalogue, calculé une fois par objet catalogue (WeakMap). */
+export interface CatalogIndex {
+  readonly catalog: Catalog;
+  readonly champions: ReadonlyMap<ChampionId, Champion>;
+  readonly skins: ReadonlyMap<SkinId, Skin>;
+  /** Skins d'un champion, base comprise, triés par `num`. */
+  readonly skinsOf: ReadonlyMap<ChampionId, readonly Skin[]>;
+  readonly baseOf: ReadonlyMap<ChampionId, Skin>;
+  readonly families: ReadonlyMap<FamilyId, Family>;
+}
+
+const indexes = new WeakMap<Catalog, CatalogIndex>();
+
+export function indexCatalog(catalog: Catalog): CatalogIndex {
+  const cached = indexes.get(catalog);
+  if (cached) return cached;
+  const skinsOf = new Map<ChampionId, Skin[]>();
+  const baseOf = new Map<ChampionId, Skin>();
+  for (const skin of catalog.skins) {
+    const list = skinsOf.get(skin.championId);
+    if (list) list.push(skin);
+    else skinsOf.set(skin.championId, [skin]);
+    if (skin.isBase) baseOf.set(skin.championId, skin);
+  }
+  // L'ordre par `num` est explicite : la relation skinId = championId × 1000 + num n'est jamais utilisée pour déduire (T01 §3).
+  for (const list of skinsOf.values()) list.sort((a, b) => a.num - b.num);
+  const index: CatalogIndex = {
+    catalog,
+    champions: new Map(catalog.champions.map((c) => [c.id, c])),
+    skins: new Map(catalog.skins.map((s) => [s.id, s])),
+    skinsOf,
+    baseOf,
+    families: new Map(catalog.families.map((f) => [f.id, f])),
+  };
+  indexes.set(catalog, index);
+  return index;
+}
+
+/** Comparaison par point de code, indépendante de la locale (T01 D7). */
+export const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);

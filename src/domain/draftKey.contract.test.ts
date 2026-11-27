@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DRAFT_KEY_RE } from '../../scripts/rules-examples.mjs';
+import { DRAFT_KEY_RE } from './scope.ts';
 
-// Garde-fou du contrat T01 : chaque clé de brouillon de la fixture respecte la grammaire
+// Garde-fou du contrat T01 (portage T07, identique à la référence : scope.test.ts) : chaque clé de brouillon de la fixture respecte la grammaire
 // de docs/regles.md, et la grammaire rejette les formes non canoniques. Hors ligne, sans réseau.
 
 interface Fixture {

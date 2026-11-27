@@ -16,6 +16,7 @@
     "playwright.config.ts",
     "tests",
     "src/domain",
+    "src/catalog",
     "src/legal.ts",
     "src/theme/resolve.ts",
     "src/theme/resolve.test.ts",
