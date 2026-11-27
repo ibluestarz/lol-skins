@@ -1,0 +1,1003 @@
+{
+  "generatedBy": "scripts/probe-sources.ts",
+  "versions": {
+    "ddragon": "16.23.1",
+    "cdragon": "16.23",
+    "locale": "en_US"
+  },
+  "sources": {
+    "championFull": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/championFull.json",
+    "dd:Swain": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/champion/Swain.json",
+    "dd:Fizz": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/champion/Fizz.json",
+    "classic": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/mode/classic/champion.json",
+    "cdSkins": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+    "cdSkinlines": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skinlines.json",
+    "cdChampions": [
+      "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/champions/50.json",
+      "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/champions/105.json"
+    ]
+  },
+  "note": "Entrées skins[] sans chromas (parentSkin absent). id/num/ddName : Data Dragon ; cd : CommunityDragon champions/{id}.json, contrôlé égal à skins.json.",
+  "champions": [
+    {
+      "championId": 50,
+      "alias": "Swain",
+      "name": "Swain",
+      "counts": {
+        "ddEntries": 51,
+        "chromas": 40,
+        "retained": 11,
+        "cdSkins": 11
+      },
+      "nums": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        11,
+        12,
+        21,
+        32,
+        33,
+        42
+      ],
+      "missingNums": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "skins": [
+        {
+          "id": 50000,
+          "num": 0,
+          "ddName": "default",
+          "uiName": "Base skin",
+          "isBase": true,
+          "cd": {
+            "id": 50000,
+            "name": "Swain",
+            "skinLines": [],
+            "rarity": "kNoRarity",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "base: DD « default », CD = nom du champion"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_0.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_0.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50001,
+          "num": 1,
+          "ddName": "Northern Front Swain",
+          "uiName": "Northern Front Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50001,
+            "name": "Northern Front Swain",
+            "skinLines": [
+              {
+                "id": 63,
+                "name": "arcticops"
+              }
+            ],
+            "rarity": "kNoRarity",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_1.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_1.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50002,
+          "num": 2,
+          "ddName": "Bilgewater Swain",
+          "uiName": "Bilgewater Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50002,
+            "name": "Bilgewater Swain",
+            "skinLines": [
+              {
+                "id": 49,
+                "name": "Bilgewater: Burning Tides"
+              }
+            ],
+            "rarity": "kNoRarity",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_2.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_2.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50003,
+          "num": 3,
+          "ddName": "Tyrant Swain",
+          "uiName": "Tyrant Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50003,
+            "name": "Tyrant Swain",
+            "skinLines": [
+              {
+                "id": 180,
+                "name": "Otherroads"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_3.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_3.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50004,
+          "num": 4,
+          "ddName": "Dragon Master Swain",
+          "uiName": "Dragon Master Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50004,
+            "name": "Dragon Master Swain",
+            "skinLines": [
+              {
+                "id": 13,
+                "name": "Dragon World"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_4.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_4.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50011,
+          "num": 11,
+          "ddName": "Hextech Swain",
+          "uiName": "Hextech Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50011,
+            "name": "Hextech Swain",
+            "skinLines": [
+              {
+                "id": 40,
+                "name": "Hextech"
+              }
+            ],
+            "rarity": "kMythic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_11.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_11.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50012,
+          "num": 12,
+          "ddName": "Crystal Rose Swain",
+          "uiName": "Crystal Rose Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50012,
+            "name": "Crystal Rose Swain",
+            "skinLines": [
+              {
+                "id": 140,
+                "name": "Crystal Rose"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_12.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_12.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50021,
+          "num": 21,
+          "ddName": "Winterblessed Swain",
+          "uiName": "Winterblessed Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50021,
+            "name": "Winterblessed Swain",
+            "skinLines": [
+              {
+                "id": 187,
+                "name": "Winterblessed"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_21.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_21.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50032,
+          "num": 32,
+          "ddName": "Chosen of the Wolf Swain",
+          "uiName": "Chosen of the Wolf Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50032,
+            "name": "Chosen of the Wolf Swain",
+            "skinLines": [
+              {
+                "id": 209,
+                "name": "Chosen of the Wolf"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_32.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_32.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50033,
+          "num": 33,
+          "ddName": "Prestige Chosen of the Wolf Swain",
+          "uiName": "Prestige Chosen of the Wolf Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50033,
+            "name": "Prestige Chosen of the Wolf Swain",
+            "skinLines": [
+              {
+                "id": 209,
+                "name": "Chosen of the Wolf"
+              }
+            ],
+            "rarity": "kMythic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_33.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_33.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 50042,
+          "num": 42,
+          "ddName": "Fried Chicken King Swain",
+          "uiName": "Fried Chicken King Swain",
+          "isBase": false,
+          "cd": {
+            "id": 50042,
+            "name": "Fried Chicken King Swain",
+            "skinLines": [
+              {
+                "id": 100,
+                "name": "Day Job"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Swain_42.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_42.jpg",
+              "status": 200
+            }
+          }
+        }
+      ],
+      "cdOnly": []
+    },
+    {
+      "championId": 105,
+      "alias": "Fizz",
+      "name": "Fizz",
+      "counts": {
+        "ddEntries": 44,
+        "chromas": 30,
+        "retained": 14,
+        "cdSkins": 14
+      },
+      "nums": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        14,
+        15,
+        16,
+        25,
+        26,
+        35
+      ],
+      "missingNums": [
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "skins": [
+        {
+          "id": 105000,
+          "num": 0,
+          "ddName": "default",
+          "uiName": "Base skin",
+          "isBase": true,
+          "cd": {
+            "id": 105000,
+            "name": "Fizz",
+            "skinLines": [],
+            "rarity": "kNoRarity",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "base: DD « default », CD = nom du champion"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_0.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_0.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105001,
+          "num": 1,
+          "ddName": "Atlantean Fizz",
+          "uiName": "Atlantean Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105001,
+            "name": "Atlantean Fizz",
+            "skinLines": [
+              {
+                "id": 108,
+                "name": "Forgotten Depths"
+              }
+            ],
+            "rarity": "kNoRarity",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_1.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_1.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105002,
+          "num": 2,
+          "ddName": "Tundra Fizz",
+          "uiName": "Tundra Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105002,
+            "name": "Tundra Fizz",
+            "skinLines": [
+              {
+                "id": 167,
+                "name": "Legacy"
+              }
+            ],
+            "rarity": "kNoRarity",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_2.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_2.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105003,
+          "num": 3,
+          "ddName": "Fisherman Fizz",
+          "uiName": "Fisherman Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105003,
+            "name": "Fisherman Fizz",
+            "skinLines": [
+              {
+                "id": 100,
+                "name": "Day Job"
+              }
+            ],
+            "rarity": "kNoRarity",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_3.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_3.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105004,
+          "num": 4,
+          "ddName": "Void Fizz",
+          "uiName": "Void Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105004,
+            "name": "Void Fizz",
+            "skinLines": [
+              {
+                "id": 179,
+                "name": "Curse of the Void"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_4.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_4.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105008,
+          "num": 8,
+          "ddName": "Cottontail Fizz",
+          "uiName": "Cottontail Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105008,
+            "name": "Cottontail Fizz",
+            "skinLines": [
+              {
+                "id": 56,
+                "name": "Cottontail"
+              }
+            ],
+            "rarity": "kNoRarity",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_8.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_8.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105009,
+          "num": 9,
+          "ddName": "Super Galaxy Fizz",
+          "uiName": "Super Galaxy Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105009,
+            "name": "Super Galaxy Fizz",
+            "skinLines": [
+              {
+                "id": 21,
+                "name": "Super Galaxy"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_9.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_9.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105010,
+          "num": 10,
+          "ddName": "Omega Squad Fizz",
+          "uiName": "Omega Squad Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105010,
+            "name": "Omega Squad Fizz",
+            "skinLines": [
+              {
+                "id": 14,
+                "name": "Omega Squad"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_10.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_10.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105014,
+          "num": 14,
+          "ddName": "Fuzz Fizz",
+          "uiName": "Fuzz Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105014,
+            "name": "Fuzz Fizz",
+            "skinLines": [
+              {
+                "id": 98,
+                "name": "Cats Versus Dogs"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_14.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_14.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105015,
+          "num": 15,
+          "ddName": "Prestige Fuzz Fizz",
+          "uiName": "Prestige Fuzz Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105015,
+            "name": "Prestige Fuzz Fizz",
+            "skinLines": [
+              {
+                "id": 98,
+                "name": "Cats Versus Dogs"
+              }
+            ],
+            "rarity": "kMythic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_15.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_15.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105016,
+          "num": 16,
+          "ddName": "Little Devil Fizz",
+          "uiName": "Little Devil Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105016,
+            "name": "Little Devil Fizz",
+            "skinLines": [
+              {
+                "id": 116,
+                "name": "Demonic"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": true
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_16.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_16.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105025,
+          "num": 25,
+          "ddName": "Prestige Fuzz Fizz (2022)",
+          "uiName": "Prestige Fuzz Fizz (2022)",
+          "isBase": false,
+          "cd": {
+            "id": 105025,
+            "name": "Prestige Fuzz Fizz (2022)",
+            "skinLines": [
+              {
+                "id": 98,
+                "name": "Cats Versus Dogs"
+              }
+            ],
+            "rarity": "kMythic",
+            "isLegacy": true
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_25.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_25.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105026,
+          "num": 26,
+          "ddName": "Astronaut Fizz",
+          "uiName": "Astronaut Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105026,
+            "name": "Astronaut Fizz",
+            "skinLines": [
+              {
+                "id": 94,
+                "name": "Astronauts"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_26.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_26.jpg",
+              "status": 200
+            }
+          }
+        },
+        {
+          "id": 105035,
+          "num": 35,
+          "ddName": "Rain Shepherd Fizz",
+          "uiName": "Rain Shepherd Fizz",
+          "isBase": false,
+          "cd": {
+            "id": 105035,
+            "name": "Rain Shepherd Fizz",
+            "skinLines": [
+              {
+                "id": 205,
+                "name": "Rain Shepherd"
+              }
+            ],
+            "rarity": "kEpic",
+            "isLegacy": false
+          },
+          "match": {
+            "idRule": true,
+            "inCdChampion": true,
+            "cdChampionEqualsSkinsJson": true,
+            "name": "identique"
+          },
+          "images": {
+            "loading": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_35.jpg",
+              "status": 200
+            },
+            "splash": {
+              "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_35.jpg",
+              "status": 200
+            }
+          }
+        }
+      ],
+      "cdOnly": []
+    }
+  ]
+}

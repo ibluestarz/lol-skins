@@ -5,7 +5,7 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 | Ordre | ID | Titre | Dépend de | Statut | Note |
 |---|---|---|---|---|---|
 | 1 | [T01](done/T01-cadrage-modes.md) | Cadrer les six modes, le périmètre PC live et les règles d'identité | — | Fait (vérifié) | Contrat : `docs/regles.md` ; fixture `reports/rules-examples.json` |
-| 2 | [T02](T02-sources-politique.md) | Vérifier les sources, la politique de publication et les visuels | T01 | À faire | Réseau indisponible pendant la conception |
+| 2 | [T02](done/T02-sources-politique.md) | Vérifier les sources, la politique de publication et les visuels | T01 | Fait (vérifié) | `docs/policy.md` (2 mentions, non enregistré) ; `reports/gaps.md` G01–G11 ; `node scripts/probe-sources.ts` |
 | 2 | [T03](T03-depot-ci.md) | Initialiser le dépôt, les scripts, la CI et la prévisualisation | T01 | À faire | En parallèle de T02 |
 | 3 | [T04](T04-accueil-themes.md) | Accueil à cinq choix et thèmes Light/Dark | T01, T02 | À faire | Maquette et comportement dans le prototype |
 | 3 | [T05](T05-catalogue-ddragon.md) | Générer champions, skins, images et manifeste depuis Data Dragon | T02, T03 | À faire | Référence : `data/catalog-import.json` |
