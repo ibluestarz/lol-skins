@@ -10,7 +10,7 @@ export default defineConfig({
     coverage: {
       enabled: true,
       provider: 'v8',
-      include: ['src/domain/**/*.ts', 'src/editor/dnd.ts', 'src/editor/cardText.ts', 'src/app/scopeUrl.ts', 'src/selector/selectorModel.ts'],
+      include: ['src/domain/**/*.ts', 'src/editor/dnd.ts', 'src/editor/cardText.ts', 'src/editor/skinPicker.ts', 'src/app/scopeUrl.ts', 'src/selector/selectorModel.ts'],
       exclude: ['src/**/*.test.ts', 'src/domain/__fixtures__/**'],
       reporter: ['text-summary', 'text'],
       thresholds: { lines: 90, statements: 90, functions: 90, branches: 90 },

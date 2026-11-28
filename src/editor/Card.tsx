@@ -106,7 +106,7 @@ interface SortableCardProps {
   place: string;
   /** Rebond de dépôt en cours. */
   dropped: boolean;
-  /** Action principale (clic, tap, Entrée) : MoveDialog ; T10 ouvre le sélecteur de skin en mode best. */
+  /** Action principale (clic, tap, Entrée) : MoveDialog, ou en mode best le sélecteur de skin (T10). */
   onActivate: (key: CardKey) => void;
   /** Vrai juste après un glisser : le clic qui suit le dépôt n'ouvre rien. */
   suppressClick: () => boolean;

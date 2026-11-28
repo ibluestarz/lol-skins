@@ -27,6 +27,7 @@ import {
   type Catalog,
   type CardKey,
   type CardView,
+  chooseSkin,
   deleteTier,
   type Draft,
   eligibleFor,
@@ -42,6 +43,7 @@ import {
   restoreTier,
   scopeStats,
   type Selection,
+  type SkinId,
   unrank,
 } from '../domain/index.ts';
 import { useAnnounce, useToast } from '../feedback/context.ts';
@@ -56,6 +58,8 @@ import { Pool, POOL_RESULTS_ID } from './Pool.tsx';
 import { DEFAULT_POOL_STATE, isFiltering, type PoolState } from './poolState.ts';
 import { PoolToolbar } from './PoolToolbar.tsx';
 import { ScopeBar } from './ScopeBar.tsx';
+import { SkinPicker } from './SkinPicker.tsx';
+import { choiceMessage, currentSkinId } from './skinPicker.ts';
 import { TierMenu, type TierMenuActions } from './TierMenu.tsx';
 import { TierRow } from './TierRow.tsx';
 import './Editor.css';
@@ -109,6 +113,10 @@ export function Editor({ catalog, selection }: EditorProps) {
   const [dropped, setDropped] = useState<CardKey | null>(null);
   const [moveKey, setMoveKey] = useState<CardKey | null>(null);
   const [moveOpen, setMoveOpen] = useState(false);
+  const [pickKey, setPickKey] = useState<CardKey | null>(null);
+  const [pickOpen, setPickOpen] = useState(false);
+  /** Le sélecteur passe la main à MoveDialog : pas de retour du focus sur la carte à sa fermeture. */
+  const pickHandoff = useRef(false);
   const [menuTier, setMenuTier] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   /** Où poser le focus à la fermeture du TierMenu, si ce n'est pas son bouton ⋮ (rang supprimé). */
@@ -337,6 +345,58 @@ export function Editor({ catalog, selection }: EditorProps) {
     focusCard(key);
   };
 
+  // ------------------------------------------------------------ sélecteur de skin (mode best, T10)
+
+  const openPicker = useCallback((key: CardKey) => {
+    pickHandoff.current = false;
+    setPickKey(key);
+    setPickOpen(true);
+  }, []);
+
+  const closePicker = useCallback(() => {
+    setPickOpen(false);
+    if (pickHandoff.current) {
+      pickHandoff.current = false;
+      return;
+    }
+    if (pickKey !== null) focusCard(pickKey);
+  }, [pickKey, focusCard]);
+
+  /** Le skin change, la clé de carte non : le rang et la position restent les mêmes (D5). */
+  const onChoose = (key: CardKey, skinId: SkinId) => {
+    const before = currentSkinId(catalog, draft, key);
+    setPickOpen(false);
+    const next = chooseSkin(draft, catalog, key, skinId);
+    if (next === draft || before === null) return;
+    update(() => next);
+    setDropped(key);
+    const view = resolveCard(catalog, next, key);
+    if (!view.available) return;
+    // Le toast (role=status) est l'annonce : pas de doublon dans la région invisible.
+    toast({
+      id: 'skin',
+      message: choiceMessage(view.champion.name, view.skin, describePosition(next, key)),
+      action: {
+        label: 'Undo',
+        onAction: () => {
+          update((d) => chooseSkin(d, catalog, key, before));
+          setDropped(key);
+          const skin = indexCatalog(catalog).skins.get(before);
+          announce(`${view.champion.name} back to ${!skin || skin.isBase ? 'Base skin' : skin.name}.`);
+          focusCard(key);
+        },
+      },
+    });
+  };
+
+  const onPickerMove = (key: CardKey) => {
+    pickHandoff.current = true;
+    setPickOpen(false);
+    openMove(key);
+  };
+
+  const onActivate = selection.mode === 'best' ? openPicker : openMove;
+
   // ------------------------------------------------------------ rangs
 
   const openMenu = useCallback((tierId: string) => {
@@ -442,7 +502,15 @@ export function Editor({ catalog, selection }: EditorProps) {
             </p>
           </div>
           <p className="editor__hint">
-            Drag cards into tiers, or select a card to use <strong>Move to…</strong>
+            {selection.mode === 'best' ? (
+              <>
+                Drag cards into tiers, or select a card to <strong>choose its skin</strong>
+              </>
+            ) : (
+              <>
+                Drag cards into tiers, or select a card to use <strong>Move to…</strong>
+              </>
+            )}
           </p>
         </header>
 
@@ -456,8 +524,7 @@ export function Editor({ catalog, selection }: EditorProps) {
           accessibility={{
             announcements,
             screenReaderInstructions: {
-              draggable:
-                'Press Enter to choose a tier and a position. To drag instead, press Space, use the arrow keys to move, then Space or Enter to drop, or Escape to cancel.',
+              draggable: `Press Enter to ${selection.mode === 'best' ? 'choose the skin shown on this card' : 'choose a tier and a position'}. To drag instead, press Space, use the arrow keys to move, then Space or Enter to drop, or Escape to cancel.`,
             },
           }}
           onDragStart={onDragStart}
@@ -475,7 +542,7 @@ export function Editor({ catalog, selection }: EditorProps) {
                   catalog={catalog}
                   targeted={targetContainer?.kind === 'tier' && targetContainer.tierId === tier.id}
                   droppedKey={dropped}
-                  onActivate={openMove}
+                  onActivate={onActivate}
                   onOpenMenu={openMenu}
                   suppressClick={suppressClick}
                 />
@@ -496,7 +563,7 @@ export function Editor({ catalog, selection }: EditorProps) {
             returning={targetContainer?.kind === 'pool' && !fromPool}
             droppedKey={dropped}
             reveal={reveal}
-            onActivate={openMove}
+            onActivate={onActivate}
             suppressClick={suppressClick}
             viewKey={viewKey}
             filtering={isFiltering(options)}
@@ -516,6 +583,9 @@ export function Editor({ catalog, selection }: EditorProps) {
           </DragOverlay>
         </DndContext>
 
+        {selection.mode === 'best' && (
+          <SkinPicker open={pickOpen} cardKey={pickKey} draft={draft} catalog={catalog} onChoose={onChoose} onMove={onPickerMove} onClose={closePicker} />
+        )}
         <MoveDialog open={moveOpen} cardKey={moveKey} draft={draft} catalog={catalog} onMove={onMove} onClose={closeMove} />
         <TierMenu open={menuOpen} tierId={menuTier} draft={draft} actions={menuActions} onClose={closeMenu} />
       </div>

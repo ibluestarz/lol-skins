@@ -19,6 +19,7 @@
     "src/catalog",
     "src/editor/dnd.ts",
     "src/editor/cardText.ts",
+    "src/editor/skinPicker.ts",
     "src/editor/*.test.ts",
     "src/app/scopeUrl.ts",
     "src/app/scopeUrl.test.ts",
