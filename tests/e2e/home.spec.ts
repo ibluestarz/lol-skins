@@ -15,7 +15,7 @@ const CARDS = [
 ] as const;
 
 function modeCards(page: Page) {
-  return page.getByRole('list', { name: 'Choose a tier list' }).getByRole('link');
+  return page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link');
 }
 
 async function axeBlocking(page: Page) {
@@ -31,15 +31,16 @@ test.describe('home', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page).toHaveTitle('Choose a tier list — League of Skins');
-    await expect(page.getByRole('heading', { level: 1, name: 'League of Skins' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: 'Choose a tier list' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Choose a tier list' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'LEAGUE OF SKINS, back to home' })).toBeVisible();
+    await expect(page.getByText('173 champions · 2140 skins · 107 skin lines')).toBeVisible();
 
     const cards = modeCards(page);
     await expect(cards).toHaveCount(6);
     for (const [i, card] of CARDS.entries()) {
       // Nom = texte visible : le titre d'abord, puis la phrase courte.
       await expect(cards.nth(i)).toHaveAccessibleName(new RegExp(`^${card.name} \\S`));
-      await expect(cards.nth(i).getByRole('heading', { level: 3 })).toHaveText(card.name);
+      await expect(cards.nth(i).locator('.los-mode-name')).toHaveText(card.name);
       await expect(cards.nth(i)).toHaveAttribute('href', card.href);
     }
     expect(errors).toEqual([]);
@@ -49,7 +50,7 @@ test.describe('home', () => {
     for (const card of CARDS) {
       await page.goto('/');
       await expect(modeCards(page)).toHaveCount(6);
-      // Depuis le début du document : lien d'évitement, bascule de thème, puis les cartes dans l'ordre.
+      // Depuis le début du document : lien d'évitement, logo, bascule de thème, puis les cartes dans l'ordre.
       let reached = false;
       for (let i = 0; i < 12 && !reached; i++) {
         await page.keyboard.press('Tab');
@@ -58,7 +59,7 @@ test.describe('home', () => {
       expect(reached, `Tab never reached ${card.name}`).toBe(true);
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(card.href);
-      await expect(page.getByRole('heading', { level: 1, name: card.name })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: new RegExp(card.name) })).toBeAttached();
       await expect(page).toHaveTitle(`${card.name} — League of Skins`);
     }
   });
@@ -67,14 +68,15 @@ test.describe('home', () => {
     await page.goto('/');
     await expect(modeCards(page)).toHaveCount(6);
     const order: string[] = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 9; i++) {
       await page.keyboard.press('Tab');
       order.push(await page.evaluate(() => document.activeElement?.getAttribute('href') ?? document.activeElement?.getAttribute('aria-label') ?? ''));
     }
-    // Lien d'évitement, bascule de thème, puis les six cartes.
+    // Lien d'évitement, logo (retour à l'accueil), bascule de thème, puis les six cartes.
     expect(order[0]).toBe('#main');
-    expect(order[1]).toMatch(/^Switch to (dark|light) mode$/);
-    expect(order.slice(2)).toEqual(CARDS.map((c) => c.href));
+    expect(order[1]).toBe('/');
+    expect(order[2]).toMatch(/^Switch to (dark|light) mode$/);
+    expect(order.slice(3)).toEqual(CARDS.map((c) => c.href));
   });
 
   test('desktop layout: large Best card on the left, 2 × 2 on the right, Rarity banner below', async ({ page }, info) => {
@@ -139,7 +141,7 @@ test.describe('every page', () => {
 
     test(`${path} has no non-English text`, async ({ page }) => {
       await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
       // Garde-fou simple : aucun caractère accentué du français dans l'interface. Les noms propres du
       // catalogue Riot (« La Ilusión ») portent translate="no" et sont exclus : seul le texte de l'UI est contrôlé.
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
@@ -156,7 +158,8 @@ test.describe('every page', () => {
         await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
         await page.goto(path);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+        await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
         const blocking = await axeBlocking(page);
         expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
       });
@@ -167,9 +170,8 @@ test.describe('every page', () => {
 test.describe('routes', () => {
   test('the brand in the header goes back home', async ({ page }) => {
     await page.goto('/edit/best');
-    const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect(nav.getByText('Best Skin per Champion')).toHaveAttribute('aria-current', 'page');
-    await nav.getByRole('link', { name: 'League of Skins' }).click();
+    await expect(page.locator('.los-crumb')).toHaveText('Best Skin per Champion');
+    await page.getByRole('link', { name: 'LEAGUE OF SKINS, back to home' }).click();
     await expect(page).toHaveURL('/');
     await expect(modeCards(page)).toHaveCount(6);
   });
@@ -189,7 +191,7 @@ test.describe('routes', () => {
     for (const path of ['/select/full', '/select/nope', '/edit/best/extra', '/nope']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+      await expect(page.getByRole('link', { name: 'All tier lists' })).toHaveAttribute('href', '/');
     }
   });
 });

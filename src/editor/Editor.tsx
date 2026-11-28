@@ -21,7 +21,6 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { RARITY_IDS } from '../catalog/schema.ts';
 import {
   addTier,
   type Catalog,
@@ -35,18 +34,19 @@ import {
   moveTier,
   place,
   pool,
-  type PoolRarityFilter,
   rankedKeys,
   recolorTier,
   renameTier,
+  defaultTitle,
   reset,
   resolveCard,
+  retitle,
+  TITLE_MAX,
   restoreTier,
   scopeStats,
   type Selection,
   type SkinId,
   unrank,
-  DEFAULT_TIERS,
   draftKey,
 } from '../domain/index.ts';
 import { useAnnounce, useToast } from '../feedback/context.ts';
@@ -56,7 +56,6 @@ import { CardBadgeContext } from './cardBadge.ts';
 import { cardText, familyBadge } from './cardText.ts';
 import { commitDrop, containerOf, describePlace, describePosition, parseDndId, previewOver } from './dnd.ts';
 import { takeRestoreNotice, useDraft, useHistory } from './draftStore.ts';
-import { HistoryBar } from './HistoryBar.tsx';
 import { ResetDialog } from './ResetDialog.tsx';
 import { MoveDialog, type MoveTarget } from './MoveDialog.tsx';
 import { Pool, POOL_RESULTS_ID } from './Pool.tsx';
@@ -67,7 +66,6 @@ import { SkinPicker } from './SkinPicker.tsx';
 import { choiceMessage, currentSkinId } from './skinPicker.ts';
 import { TierMenu, type TierMenuActions } from './TierMenu.tsx';
 import { TierRow } from './TierRow.tsx';
-import './Editor.css';
 
 /** Le clic qui suit un dépôt (souris, tactile, Espace) n'ouvre pas l'action principale. */
 const CLICK_GUARD_MS = 250;
@@ -83,15 +81,6 @@ const dropAnimation: DropAnimation = {
 };
 
 const fmt = (n: number): string => n.toLocaleString('en');
-
-/** Brouillon déjà dans l'état de « Reset » : rangs par défaut, vides, aucun choix. Le bouton est alors désactivé. */
-const isPristine = (d: Draft): boolean =>
-  Object.keys(d.choice).length === 0 &&
-  d.tiers.length === DEFAULT_TIERS.length &&
-  d.tiers.every((t, i) => {
-    const u = DEFAULT_TIERS[i];
-    return u?.id === t.id && u.label === t.label && u.color === t.color && t.items.length === 0;
-  });
 
 const sameRanking = (a: Draft, b: Draft): boolean =>
   a.tiers.length === b.tiers.length &&
@@ -149,18 +138,6 @@ export function Editor({ catalog, selection }: EditorProps) {
   const view = useMemo(() => pool(shown, catalog, options), [shown, catalog, options]);
   const viewKey = `${options.search.trim()}|${options.sort}|${options.group}|${options.rarity ?? ''}`;
 
-  /** Valeurs du filtre de rareté présentes dans le périmètre (en `best`, toutes : le skin affiché peut changer). */
-  const rarityChoices = useMemo<readonly PoolRarityFilter[]>(() => {
-    if (selection.mode === 'best') return [...RARITY_IDS, 'base'];
-    const { skins } = indexCatalog(catalog);
-    const present = new Set<PoolRarityFilter>();
-    for (const k of eligibleFor(catalog, selection)) {
-      const s = skins.get(k);
-      if (s) present.add(s.isBase ? 'base' : (s.rarityId ?? 'base'));
-    }
-    return [...RARITY_IDS, 'base' as const].filter((r) => present.has(r));
-  }, [catalog, selection]);
-
   /** Badge de gamme : Skin Lines à plusieurs familles seulement (scénario Star Guardian + PROJECT). */
   const badgeFamilies = useMemo(() => {
     if (selection.mode !== 'lines' || selection.scope.length < 2) return null;
@@ -169,7 +146,9 @@ export function Editor({ catalog, selection }: EditorProps) {
   }, [catalog, selection]);
   const badgeOf = useCallback((v: CardView) => (badgeFamilies ? familyBadge(v.skin.familyIds, badgeFamilies) : null), [badgeFamilies]);
   const stats = useMemo(() => scopeStats(catalog, selection), [catalog, selection]);
-  const ranked = rankedKeys(draft).length;
+  /** Cartes classées qui comptent encore dans le périmètre (une entrée indisponible n'avance pas la jauge). */
+  const eligibleSet = useMemo(() => new Set(eligibleFor(catalog, selection)), [catalog, selection]);
+  const rankedEligible = rankedKeys(draft).filter((k) => eligibleSet.has(k)).length;
 
   const nameOf = useCallback(
     (d: Draft, key: CardKey): string => {
@@ -182,7 +161,7 @@ export function Editor({ catalog, selection }: EditorProps) {
   /** Libellé d'un déplacement, pour le toast et l'historique (« Ahri moved to S, 2 of 3 »). */
   const movedLabel = useCallback(
     (d: Draft, key: CardKey): string =>
-      containerOf(d, key).kind === 'pool' ? `${nameOf(d, key)} returned to Unranked` : `${nameOf(d, key)} moved to ${describePosition(d, key)}`,
+      containerOf(d, key).kind === 'pool' ? `${nameOf(d, key)} returned to Unranked` : `${nameOf(d, key)} moved to ${describePlace(d, key)}`,
     [nameOf],
   );
 
@@ -193,10 +172,10 @@ export function Editor({ catalog, selection }: EditorProps) {
     const n = report.unavailable;
     const patch = report.fromCatalog
       ? n > 0
-        ? ` · ${n === 1 ? '1 entry is' : `${fmt(n)} entries are`} no longer in patch ${catalog.version}`
-        : ` · updated to patch ${catalog.version}`
+        ? ` ${n === 1 ? '1 entry is' : `${fmt(n)} entries are`} no longer in patch ${catalog.version}.`
+        : ` Updated to patch ${catalog.version}.`
       : '';
-    toast({ id: 'restore', message: `Draft restored — ${fmt(report.ranked)} ${report.ranked === 1 ? 'card' : 'cards'} ranked${patch}` });
+    toast({ id: 'restore', message: `Draft restored — ${fmt(report.ranked)} ${report.ranked === 1 ? 'card' : 'cards'} ranked.${patch}` });
   }, [key, catalog.version, toast]);
 
   // ------------------------------------------------------------ retours visuels
@@ -374,12 +353,8 @@ export function Editor({ catalog, selection }: EditorProps) {
     update(() => next, { label: movedLabel(next, key), card: key });
     if ('pool' in target) setReveal(key);
     setDropped(key);
-    // Le toast (role=status) est l'annonce : pas de doublon dans la région invisible.
-    toast({
-      id: 'move',
-      message: movedLabel(next, key),
-      duration: 4000,
-    });
+    // Prototype : le déplacement est annoncé (région invisible), sans toast.
+    announce(`${movedLabel(next, key)}.`);
     focusCard(key);
   };
 
@@ -484,7 +459,7 @@ export function Editor({ catalog, selection }: EditorProps) {
       const n = freed.length;
       toast({
         id: 'tier-delete',
-        message: n === 0 ? `Tier ${tier.label} deleted` : `Tier ${tier.label} deleted · ${n === 1 ? '1 card' : `${n} cards`} unranked`,
+        message: `Tier ${tier.label} deleted.${n ? ` ${n === 1 ? '1 card' : `${n} cards`} returned to Unranked.` : ''}`,
         action: {
           label: 'Undo',
           onAction: () => {
@@ -524,7 +499,7 @@ export function Editor({ catalog, selection }: EditorProps) {
 
   // ------------------------------------------------------------ historique et Reset (T11)
 
-  /** Undo / Redo : l'état revient, la carte touchée rebondit et reprend le focus, le toast propose l'inverse. */
+  /** Undo (bouton, Ctrl/⌘+Z) et Redo (raccourci) : l'état revient, la carte touchée rebondit et reprend le focus. */
   const runHistory = (dir: 'undo' | 'redo', focus: boolean) => {
     let done: ReturnType<typeof history.undo> = null;
     void withViewTransition(() => {
@@ -541,19 +516,8 @@ export function Editor({ catalog, selection }: EditorProps) {
         setDropped(card);
         if (focus) focusCard(card);
       }
-      const back = dir === 'undo' ? 'redo' : 'undo';
-      // Le toast (role=status) est l'annonce.
-      toast({
-        id: 'history',
-        message: `${dir === 'undo' ? 'Undone' : 'Redone'}: ${entry.label}`,
-        duration: 5000,
-        action: {
-          label: back === 'redo' ? 'Redo' : 'Undo',
-          onAction: () => {
-            runHistory(back, true);
-          },
-        },
-      });
+      // Prototype : « Last change undone. », sans toast.
+      announce(dir === 'undo' ? `Last change undone: ${entry.label}.` : `Last change redone: ${entry.label}.`);
     });
   };
 
@@ -580,32 +544,28 @@ export function Editor({ catalog, selection }: EditorProps) {
     };
   }, []);
 
-  const resetDone = useRef(false);
-
   const openReset = () => {
-    resetDone.current = false;
     setResetFrom(draft);
     setResetOpen(true);
   };
 
   const closeReset = useCallback(() => {
     setResetOpen(false);
-    // Après Reset, le bouton est désactivé : le focus va sur Undo, la suite logique.
-    focusSelector(resetDone.current ? '#history-undo' : '#history-reset');
+    focusSelector('#editor-reset');
   }, [focusSelector]);
 
+  /** Reset (prototype `doReset`) : les cartes retournent en réserve ; rangs, titre et choix de skin restent. */
   const confirmReset = () => {
     const before = draft;
-    const n = rankedKeys(before).length;
-    resetDone.current = true;
     setResetOpen(false);
     let id: number | null = null;
     void withViewTransition(() => {
       id = update(reset, { label: 'Tier list reset' });
     });
+    announce('Tier list reset.');
     toast({
       id: 'reset',
-      message: n === 0 ? 'Tier list reset' : `Tier list reset · ${n === 1 ? '1 card' : `${fmt(n)} cards`} back in Unranked`,
+      message: 'Tier list reset. Every card is back in Unranked.',
       action: {
         label: 'Undo',
         onAction: () => {
@@ -619,58 +579,78 @@ export function Editor({ catalog, selection }: EditorProps) {
     });
   };
 
+  /** Titre de la tier list (champ de l'en-tête) : une seule entrée d'historique par saisie. */
+  const onTitle = (value: string) => {
+    update((d) => retitle(d, value), { label: 'Title changed', tag: 'title' });
+  };
+
+  const onTitleBlur = () => {
+    if (draft.title.trim()) return;
+    update((d) => retitle(d, defaultTitle(catalog, selection)), { label: 'Title changed', tag: 'title' });
+  };
+
   // ------------------------------------------------------------ rendu
 
   const targetContainer = drag ? containerOf(drag.preview, drag.key) : null;
-  const fromPool = drag ? containerOf(draft, drag.key).kind === 'pool' : false;
-  const unit = selection.mode === 'best' ? 'champions' : stats.cards === 1 ? 'skin' : 'skins';
-  const champions = `${fmt(stats.champions)} ${stats.champions === 1 ? 'champion' : 'champions'}`;
+  const progress = stats.cards ? Math.round((rankedEligible / stats.cards) * 100) : 0;
 
   return (
     <CardBadgeContext.Provider value={badgeOf}>
-      <div className="editor" data-dragging={drag ? '' : undefined}>
-        <header className="editor__head reveal">
-          <div className="editor__heading">
-            <p className="editor__eyebrow">Tier list</p>
-            <h1 className="editor__title">{draft.title}</h1>
-            <p className="editor__meta">
-              <span>{selection.mode === 'best' ? champions : `${fmt(stats.cards)} ${unit} · ${champions}`}</span>
-              <span className="editor__sep" aria-hidden="true">
-                ·
-              </span>
-              <span className="editor__progress">
-                <span className="editor__bar" aria-hidden="true">
-                  <span style={{ inlineSize: `${stats.cards ? (ranked / stats.cards) * 100 : 0}%` }} />
-                </span>
-                {fmt(ranked)} ranked
-              </span>
-            </p>
-          </div>
-          <div className="editor__aside">
-            <p className="editor__hint">
-              {selection.mode === 'best' ? (
-                <>
-                  Drag cards into tiers, or select a card to <strong>choose its skin</strong>
-                </>
-              ) : (
-                <>
-                  Drag cards into tiers, or select a card to use <strong>Move to…</strong>
-                </>
-              )}
-            </p>
-            <HistoryBar
-              history={history}
-              canReset={!isPristine(draft)}
-              onUndo={() => {
-                runHistory('undo', false);
+      <section className="los-ed" aria-labelledby="editor-title" data-dragging={drag ? '' : undefined}>
+        <div className="los-ed-head">
+          <h1 id="editor-title" className="los-sr">
+            {draft.title || defaultTitle(catalog, selection)}
+          </h1>
+          <label className="los-sr" htmlFor="draft-title">
+            Tier list title
+          </label>
+          <input
+            id="draft-title"
+            className="los-title"
+            value={draft.title}
+            maxLength={TITLE_MAX}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => {
+              onTitle(e.target.value);
+            }}
+            onBlur={onTitleBlur}
+          />
+          <p className="los-progress">
+            <strong>{rankedEligible}</strong> / {stats.cards} ranked
+          </p>
+          <span className="los-meter" aria-hidden="true">
+            <span style={{ width: `${progress}%` }} />
+          </span>
+          <div className="los-tools">
+            <button
+              id="editor-undo"
+              type="button"
+              className="los-btn"
+              aria-disabled={!history.canUndo || undefined}
+              aria-keyshortcuts="Control+Z Meta+Z"
+              title={history.undoLabel ? `Undo: ${history.undoLabel}` : 'Nothing to undo'}
+              onClick={() => {
+                if (history.canUndo) runHistory('undo', false);
               }}
-              onRedo={() => {
-                runHistory('redo', false);
-              }}
-              onReset={openReset}
-            />
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <path d="M9 7 4.5 11.5 9 16" />
+                <path d="M5 11.5h9.5a5 5 0 0 1 0 10H11" />
+              </svg>
+              Undo
+            </button>
+            <button id="add-tier" type="button" className="los-btn" onClick={onAddTier}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Add tier
+            </button>
+            <button id="editor-reset" type="button" className="los-btn los-btn-quiet" aria-haspopup="dialog" onClick={openReset}>
+              Reset
+            </button>
           </div>
-        </header>
+        </div>
 
         <ScopeBar catalog={catalog} selection={selection} draft={draft} />
 
@@ -690,52 +670,48 @@ export function Editor({ catalog, selection }: EditorProps) {
           onDragEnd={onDragEnd}
           onDragCancel={onDragCancel}
         >
-          <section className="board" aria-label="Tiers">
-            <ol className="board__tiers">
-              {shown.tiers.map((tier) => (
-                <TierRow
-                  key={tier.id}
-                  tier={tier}
-                  draft={shown}
-                  catalog={catalog}
-                  targeted={targetContainer?.kind === 'tier' && targetContainer.tierId === tier.id}
-                  droppedKey={dropped}
-                  onActivate={onActivate}
-                  onOpenMenu={openMenu}
-                  suppressClick={suppressClick}
-                />
-              ))}
-            </ol>
-            <button id="add-tier" type="button" className="board__add" onClick={onAddTier}>
-              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-                <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-              </svg>
-              Add tier
-            </button>
-          </section>
+          <ol className="los-board" aria-label="Tiers">
+            {shown.tiers.map((tier) => (
+              <TierRow
+                key={tier.id}
+                tier={tier}
+                draft={shown}
+                catalog={catalog}
+                targeted={targetContainer?.kind === 'tier' && targetContainer.tierId === tier.id}
+                droppedKey={dropped}
+                onActivate={onActivate}
+                onMove={openMove}
+                onOpenMenu={openMenu}
+                suppressClick={suppressClick}
+              />
+            ))}
+          </ol>
 
           <Pool
             mode={draft.mode}
             view={view}
             targeted={targetContainer?.kind === 'pool'}
-            returning={targetContainer?.kind === 'pool' && !fromPool}
             droppedKey={dropped}
             reveal={reveal}
             onActivate={onActivate}
+            onMove={openMove}
             suppressClick={suppressClick}
             viewKey={viewKey}
+            search={options.search}
             filtering={isFiltering(options)}
             onClearFilters={() => {
-              setPoolState((s) => ({ ...s, search: '', rarity: null }));
+              setPoolState((st) => ({ ...st, search: '', rarity: null }));
               focusSelector('#pool-search');
             }}
-            toolbar={<PoolToolbar mode={draft.mode} state={poolState} onChange={setPoolState} rarities={rarityChoices} controls={POOL_RESULTS_ID} />}
+            toolbar={<PoolToolbar mode={draft.mode} state={poolState} onChange={setPoolState} controls={POOL_RESULTS_ID} />}
           />
 
           <DragOverlay dropAnimation={reduced ? null : dropAnimation} zIndex={60}>
             {drag && (
-              <div className="card card--overlay">
-                <CardFace mode={draft.mode} view={resolveCard(catalog, draft, drag.key)} />
+              <div className="los-card is-overlay">
+                <span className="los-card-main">
+                  <CardFace mode={draft.mode} view={resolveCard(catalog, draft, drag.key)} />
+                </span>
               </div>
             )}
           </DragOverlay>
@@ -747,7 +723,7 @@ export function Editor({ catalog, selection }: EditorProps) {
         <MoveDialog open={moveOpen} cardKey={moveKey} draft={draft} catalog={catalog} onMove={onMove} onClose={closeMove} />
         <TierMenu open={menuOpen} tierId={menuTier} draft={draft} actions={menuActions} onClose={closeMenu} />
         <ResetDialog open={resetOpen} draft={resetFrom ?? draft} onConfirm={confirmReset} onClose={closeReset} />
-      </div>
+      </section>
     </CardBadgeContext.Provider>
   );
 }

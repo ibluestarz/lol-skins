@@ -1,9 +1,11 @@
-import { type SyntheticEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { type SyntheticEvent, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { editPath, readScopeParam, scopeSegment } from '../app/scopeUrl.ts';
 import { imageUrl } from '../catalog/images.ts';
+import { RARITIES } from '../catalog/schema.ts';
 import { CatalogGate } from '../data/CatalogGate.tsx';
 import { type Catalog, draftKey, parseDraftKey, scopeStats, tryCanonicalize } from '../domain/index.ts';
+import { initials } from '../editor/cardText.ts';
 import { lastScopeOf, useDraftKeys } from '../editor/draftStore.ts';
 import { RarityIcon } from '../editor/RarityIcon.tsx';
 import type { ModeInfo } from '../home/modes.ts';
@@ -18,44 +20,54 @@ import {
   type SelectorMode,
   type SelectorRow,
   selectorRows,
-  statsLabel,
   toggle,
 } from './selectorModel.ts';
-import '../ui/chip.css';
-import '../ui/search-field.css';
-import './Selector.css';
 
-/** Textes propres à chaque sélecteur. */
-const COPY: Record<SelectorMode, { lead: string; noun: string; nouns: string; search: string; empty: string }> = {
+/** Textes de chaque sélecteur (maquette : Skin Lines / Skin Rarity / Selected Champions selector). */
+const COPY: Record<SelectorMode, { lead: string; searchLabel: string; placeholder: string; listLabel: string; nouns: string; note?: string }> = {
   lines: {
-    lead: 'Pick one or more skin lines. Skins that belong to several lines appear only once.',
-    noun: 'skin line',
+    lead: 'Tick one or more skin lines. Their skins are merged into one tier list, without duplicates.',
+    searchLabel: 'Find a skin line',
+    placeholder: 'Search skin lines',
+    listLabel: 'Skin lines',
     nouns: 'skin lines',
-    search: 'Search skin lines',
-    empty: 'Pick at least one skin line',
+    note: 'Skin lines covering 6 or more different champions are listed, plus K/DA. Counts cover the whole catalog, base skins and chromas excluded. Seasons and sub-lines are merged.',
   },
   single: {
-    lead: 'Pick a champion to rank every one of their skins, base skin included.',
-    noun: 'champion',
+    lead: 'Choose one champion to rank all of their skins, base skin included.',
+    searchLabel: 'Find a champion',
+    placeholder: 'Search champions',
+    listLabel: 'Champions',
     nouns: 'champions',
-    search: 'Search champions',
-    empty: 'Pick a champion',
   },
   multi: {
-    lead: 'Pick the champions to compare. Their skins and base skins share one tier list.',
-    noun: 'champion',
+    lead: 'Tick the champions you want. All their skins go into one tier list; add or remove champions later.',
+    searchLabel: 'Find champions',
+    placeholder: 'Search champions',
+    listLabel: 'Champions',
     nouns: 'champions',
-    search: 'Search champions',
-    empty: 'Pick at least one champion',
   },
   rarity: {
-    lead: 'Pick one or more rarities. Base skins have no rarity and are not included.',
-    noun: 'rarity',
+    lead: 'Tick one or more rarities, for example Mythic, to rank every skin of that rarity. Base skins are not included.',
+    searchLabel: 'Find a rarity',
+    placeholder: 'Search rarities',
+    listLabel: 'Rarities',
     nouns: 'rarities',
-    search: 'Search rarities',
-    empty: 'Pick at least one rarity',
+    note: 'Rarity comes from the game client data. Skins without a rarity tier are listed as Standard. Base skins are not included; use Single or Selected Champions to rank them.',
   },
 };
+
+const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+
+/** « skins across 2 skin lines », « skins from 2 champions » (maquette : .los-count). */
+function countLabel(mode: SelectorMode, cards: number, picked: number): string {
+  let label = cards === 1 ? ' skin' : ' skins';
+  if (!picked) return label;
+  if (mode === 'lines') label += ` across ${plural(picked, 'skin line')}`;
+  if (mode === 'multi') label += ` from ${plural(picked, 'champion')}`;
+  if (mode === 'rarity') label += ` across ${plural(picked, 'rarity', 'rarities')}`;
+  return label;
+}
 
 const PREVIEW_SIZE = 16;
 
@@ -86,6 +98,7 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
   const location = useLocation();
   const navigate = useNavigate();
   const copy = COPY[m];
+  const uid = useId();
   const [picked, setPicked] = useState<SelectorId[]>(() => initialPick(catalog, m, readScopeParam(location.search) ?? lastSegment(catalog, m)));
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
@@ -108,6 +121,7 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
   const preview = useMemo(() => (selection ? previewOf(catalog, selection, PREVIEW_SIZE) : []), [catalog, selection]);
   const exists = selection ? draftKeys.includes(draftKey(selection)) : false;
   const segment = selection ? scopeSegment(catalog, selection) : undefined;
+  const families = useMemo(() => new Map(catalog.families.map((f) => [f.id, f.name])), [catalog]);
 
   // La sélection suit l'URL (`?scope=`), sans entrée d'historique ni défilement : rechargement et retour la retrouvent.
   useEffect(() => {
@@ -119,6 +133,11 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
   const toggleId = (id: SelectorId) => {
     setRefused(false);
     setPicked((p) => toggle(m, p, id));
+  };
+
+  const removeId = (id: SelectorId) => {
+    setRefused(false);
+    setPicked((p) => p.filter((x) => x !== id));
   };
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
@@ -136,275 +155,240 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
   const multiAsSingle = m === 'multi' && selection?.mode === 'single';
   const inputType = m === 'single' ? 'radio' : 'checkbox';
   const sourceMissing = m === 'lines' && rows.length === 0;
+  const cards = stats?.cards ?? 0;
+  const searchId = `${uid}-q`;
+  const titleId = `${uid}-title`;
+  const scopeIds = selection ? (selection.scope as readonly (string | number)[]) : [];
+
+  /** Badge d'une vignette : les gammes cochées du skin (Skin Lines), sa rareté (Skin Rarity). */
+  const badgeOf = (familyIds: readonly string[], rarityLabel: string | null): string | null => {
+    if (m === 'lines') {
+      const names = familyIds.filter((f) => scopeIds.includes(f)).map((f) => families.get(f) ?? f);
+      return names.length ? names.join(' · ') : null;
+    }
+    return m === 'rarity' ? rarityLabel : null;
+  };
 
   return (
-    <div className="selector" data-mode={m}>
-      <header className="selector__head">
-        <p className="selector__eyebrow reveal">New tier list</p>
-        <h1 className="selector__title reveal" style={{ '--i': 1 }}>
-          {mode.title}
-        </h1>
-        <p className="selector__lead reveal" style={{ '--i': 2 }}>
-          {copy.lead}
-        </p>
-      </header>
+    <section className="los-page" aria-labelledby={titleId}>
+      <Link to="/" className="los-back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+        All tier lists
+      </Link>
+      <h1 className="los-h2" id={titleId}>
+        {mode.title}
+      </h1>
+      <p className="los-lede">{copy.lead}</p>
 
-      {sourceMissing ? (
-        <section className="selector__state selector__state--panel reveal" style={{ '--i': 3 }} role="alert">
-          <p className="selector__state-title">Skin lines are unavailable right now</p>
-          <p className="selector__state-text">The skin line source could not be read for this patch. Every skin is still available in Full Collection.</p>
-          <div className="selector__state-actions">
-            <Link to="/edit/full" className="button button--primary">
-              Open Full Collection
-            </Link>
-            <Link to="/" className="button">
-              Back to home
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <form className="selector__layout" onSubmit={submit} noValidate>
-          <section className="selector__panel reveal" style={{ '--i': 3 }} aria-labelledby="selector-list-title">
-            <h2 id="selector-list-title" className="visually-hidden">
-              {copy.nouns.replace(/^./, (c) => c.toUpperCase())}
-            </h2>
-            {m !== 'rarity' && (
-              <div className="search-field selector__search">
-                <svg className="search-field__icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-                  <circle cx="8.75" cy="8.75" r="5.25" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                  <path d="m12.75 12.75 3.75 3.75" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
-                <input
-                  ref={searchRef}
-                  type="search"
-                  className="search-field__input"
-                  aria-label={copy.search}
-                  aria-controls="selector-options"
-                  placeholder={m === 'lines' ? 'Star Guardian, PROJECT, KDA…' : 'Ahri, Kai’Sa, Wukong…'}
-                  autoComplete="off"
-                  spellCheck={false}
-                  enterKeyHint="search"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                  }}
-                  onKeyDown={(e) => {
-                    // Entrée dans la recherche ne crée pas la liste : elle reste un champ de filtre.
-                    if (e.key === 'Enter') e.preventDefault();
-                    if (e.key === 'Escape' && query) {
-                      e.preventDefault();
-                      setQuery('');
-                    }
-                  }}
-                />
-                {query && (
-                  <button
-                    type="button"
-                    className="search-field__clear"
-                    aria-label="Clear search"
-                    onClick={() => {
-                      setQuery('');
-                      searchRef.current?.focus();
-                    }}
-                  >
-                    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
-                      <path d="m6 6 8 8M14 6l-8 8" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-                    </svg>
-                  </button>
-                )}
-              </div>
-            )}
-
-            <p className="selector__found" role="status">
-              {deferredQuery.trim() ? `${shownRows.length} of ${rows.length} ${copy.nouns}` : `${rows.length} ${copy.nouns}`}
-            </p>
-
-            {shownRows.length === 0 ? (
-              <div className="selector__state">
-                <p className="selector__state-title">No {copy.noun} matches “{deferredQuery.trim()}”</p>
-                <p className="selector__state-text">Check the spelling, or try part of the name.</p>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => {
-                    setQuery('');
-                    searchRef.current?.focus();
-                  }}
-                >
-                  Clear search
-                </button>
-              </div>
-            ) : (
-              <fieldset className="selector__fieldset">
-                <legend className="visually-hidden">{m === 'single' ? 'Champion' : `Choose ${copy.nouns}`}</legend>
-                <ul id="selector-options" className="selector__options" data-kind={m}>
-                  {shownRows.map((row) => (
-                    <li key={row.id}>
-                      <OptionRow row={row} type={inputType} checked={picked.includes(row.id)} onToggle={toggleId} />
-                    </li>
-                  ))}
-                </ul>
-              </fieldset>
-            )}
-          </section>
-
-          <aside className="selector__summary reveal" style={{ '--i': 4 }} aria-labelledby="selector-summary-title">
-            <div className="selector__summary-head">
-              <h2 id="selector-summary-title" className="selector__summary-title">
-                Your selection
-              </h2>
-              {picked.length > 0 && m !== 'single' && (
-                <button
-                  type="button"
-                  className="selector__reset"
-                  onClick={() => {
-                    setPicked([]);
-                  }}
-                >
-                  Clear all
-                </button>
-              )}
-            </div>
-
-            {pickedRows.length > 0 ? (
-              <ul className="chip-list selector__chips" aria-label="Selected">
-                {pickedRows.map((row) => (
-                  <li key={row.id} className="scope-chip scope-chip--enter">
-                    {row.rarity && <RarityIcon rarity={row.rarity} className="scope-chip__gem" />}
-                    <span className="scope-chip__label" translate={m === 'rarity' ? undefined : 'no'}>
-                      {row.label}
-                    </span>
-                    {m !== 'single' && (
-                      <button
-                        type="button"
-                        className="scope-chip__remove"
-                        aria-label={`Remove ${row.label}`}
-                        onClick={() => {
-                          toggleId(row.id);
-                        }}
-                      >
-                        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false">
-                          <path d="m6 6 8 8M14 6l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                        </svg>
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="selector__nothing">Nothing selected yet.</p>
-            )}
-
-            <p className="selector__counter" role="status" aria-atomic="true">
-              {stats ? (
-                <span key={`${stats.cards}-${stats.champions}`} className="selector__counter-value">
-                  {statsLabel(stats.cards, stats.champions)}
-                </span>
-              ) : (
-                <span className="selector__counter-value selector__counter-value--empty">0 skins</span>
-              )}
-            </p>
-            {multiAsSingle && <p className="selector__hint">One champion opens a Single Champion list. Add another to compare.</p>}
-
-            {preview.length > 0 && (
-              <div className="selector__preview" aria-hidden="true">
-                {preview.map((card, i) => (
-                  <span key={card.key} className="selector__thumb" style={{ '--i': i }}>
-                    <img src={imageUrl(card.champion, card.skin, 'loading')} alt="" width={308} height={560} decoding="async" />
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className="selector__cta">
-              <button type="submit" className="button button--primary selector__submit" aria-disabled={selection ? undefined : true} aria-describedby="selector-cta-hint">
-                {exists ? 'Open tier list' : 'Create tier list'}
-                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-                  <path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <form className="los-select-grid" onSubmit={submit} noValidate>
+        <div className="los-panel">
+          <label className="los-label" htmlFor={searchId}>
+            {copy.searchLabel}
+          </label>
+          <div className="los-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+            </svg>
+            <input
+              ref={searchRef}
+              id={searchId}
+              type="search"
+              placeholder={copy.placeholder}
+              aria-controls="selector-options"
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                // Entrée dans la recherche ne crée pas la liste : elle reste un champ de filtre.
+                if (e.key === 'Enter') e.preventDefault();
+                if (e.key === 'Escape' && query) {
+                  e.preventDefault();
+                  setQuery('');
+                }
+              }}
+            />
+            {query && (
+              <button
+                type="button"
+                className="los-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  setQuery('');
+                  searchRef.current?.focus();
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
+                  <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
-              <p id="selector-cta-hint" className="selector__cta-hint" data-refused={refused || undefined}>
-                {selection ? (exists ? 'Your ranks are kept for this selection.' : 'A new tier list with every card in Unranked.') : `${copy.empty} to continue.`}
-              </p>
+            )}
+          </div>
+          {/* Compteur pour les lecteurs d'écran : la liste filtrée n'a pas d'autre retour audible. */}
+          <p className="los-sr" role="status">
+            {deferredQuery.trim() ? `${shownRows.length} of ${rows.length} ${copy.nouns}` : `${rows.length} ${copy.nouns}`}
+          </p>
+          {sourceMissing ? (
+            <div className="los-banner" role="alert">
+              <span>
+                Skin line source unavailable for this patch. Every skin is still in <Link to="/edit/full">Full Collection</Link>. Other tier lists are not affected.
+              </span>
             </div>
-          </aside>
-        </form>
-      )}
-    </div>
+          ) : (
+            <ul id="selector-options" className="los-optlist" aria-label={copy.listLabel}>
+              {shownRows.map((row) => {
+                const on = picked.includes(row.id);
+                return (
+                  <li key={row.id}>
+                    <label className={on ? 'los-opt is-on' : 'los-opt'}>
+                      <input
+                        type={inputType}
+                        name={`${uid}-sel`}
+                        value={String(row.id)}
+                        checked={on}
+                        onChange={() => {
+                          toggleId(row.id);
+                        }}
+                      />
+                      {row.rarity && <RarityIcon rarity={row.rarity} className="los-ri-md" />}
+                      <span className="los-opt-name" translate={row.rarity ? undefined : 'no'}>
+                        {row.label}
+                      </span>
+                      <span className="los-opt-count">
+                        {row.meta}
+                        {row.belowThreshold && ' · below 6 champions'}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {!sourceMissing && shownRows.length === 0 && <p className="los-note">No matching results.</p>}
+          {copy.note && <p className="los-note">{copy.note}</p>}
+        </div>
+
+        <div className="los-panel">
+          <h2 className="los-h3">Your selection</h2>
+          <div className="los-chips" role="list" aria-label="Selected">
+            {pickedRows.map((row) => (
+              <span key={row.id} role="listitem" style={{ display: 'inline-flex' }}>
+                <button
+                  type="button"
+                  className="los-chip"
+                  aria-label={`Remove ${row.label}`}
+                  onClick={() => {
+                    removeId(row.id);
+                  }}
+                >
+                  <span translate={m === 'rarity' ? undefined : 'no'}>{row.label}</span>
+                  <span className="los-chip-x" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" focusable="false">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </span>
+                </button>
+              </span>
+            ))}
+          </div>
+          {pickedRows.length === 0 && <p className="los-note">Nothing selected yet.</p>}
+          <p className="los-count" aria-live="polite" aria-atomic="true">
+            <strong>{cards.toLocaleString('en')}</strong>
+            {countLabel(m, cards, selection ? selection.scope.length : 0)}
+          </p>
+          {multiAsSingle && <p className="los-note">One champion opens a Single Champion list. Add another to compare.</p>}
+          {preview.length > 0 && (
+            <div className="los-mini-grid" aria-hidden="true">
+              {preview.map((card) => {
+                const badge = badgeOf(card.skin.familyIds, card.skin.isBase ? null : (card.skin.rarityId ? rarityName(card.skin.rarityId) : null));
+                return (
+                  <div key={card.key} className="los-mini">
+                    <span className="los-mini-art">
+                      <MiniArt src={imageUrl(card.champion, card.skin, 'loading')} mono={initials(card.champion.name)} />
+                      {badge && <span className="los-badge">{badge}</span>}
+                    </span>
+                    <span className="los-mini-name" translate="no">
+                      {card.skin.isBase ? `${card.champion.name} (base)` : card.skin.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {cards > PREVIEW_SIZE && <p className="los-note">+ {(cards - PREVIEW_SIZE).toLocaleString('en')} more in this selection</p>}
+          <div className="los-cta-row">
+            <button type="submit" className="los-btn los-btn-primary" aria-disabled={selection ? undefined : true} aria-describedby={`${uid}-cta`}>
+              {exists ? 'Open tier list' : 'Create tier list'}
+            </button>
+            <span id={`${uid}-cta`} className="los-muted" data-refused={refused || undefined}>
+              {selection ? (exists ? 'This selection already has a draft.' : 'A new draft will be created.') : 'Select at least one to continue.'}
+            </span>
+          </div>
+          <p className="los-note">
+            Each selection keeps its own draft, whatever order you tick things in. The first time you switch to a neighbouring selection, your tiers and the placements both selections share are carried over.
+          </p>
+        </div>
+      </form>
+    </section>
   );
 }
 
-interface OptionRowProps {
-  row: SelectorRow;
-  type: 'radio' | 'checkbox';
-  checked: boolean;
-  onToggle: (id: SelectorId) => void;
-}
+const RARITY_NAMES = new Map<string, string>(RARITIES.map((r) => [r.id, r.label]));
+const rarityName = (id: string): string => RARITY_NAMES.get(id) ?? id;
 
-function OptionRow({ row, type, checked, onToggle }: OptionRowProps) {
-  const thumb = row.champion && row.base ? imageUrl(row.champion, row.base, 'loading') : undefined;
+/** Vignette d'aperçu : loading screen recadré, initiales si l'image manque. */
+function MiniArt({ src, mono }: { src: string; mono: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <span className="los-ph">
+        <span className="los-ph-mono" style={{ fontSize: 18 }}>
+          {mono}
+        </span>
+      </span>
+    );
+  }
   return (
-    <label className="option" data-checked={checked || undefined}>
-      <input
-        type={type}
-        name={type === 'radio' ? 'selector-choice' : undefined}
-        className="option__input"
-        value={String(row.id)}
-        checked={checked}
-        onChange={() => {
-          onToggle(row.id);
-        }}
-      />
-      <span className="option__control" aria-hidden="true" data-type={type}>
-        <svg viewBox="0 0 16 16" width="12" height="12" focusable="false">
-          <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-      {thumb && (
-        <span className="option__thumb" aria-hidden="true">
-          <img src={thumb} alt="" width={308} height={560} loading="lazy" decoding="async" />
-        </span>
-      )}
-      {/* Rare et Standard n'ont pas de gemme (design.md) : l'emplacement reste, pour aligner les libellés. */}
-      {row.rarity && (
-        <span className="option__gem" aria-hidden="true">
-          <RarityIcon rarity={row.rarity} className="option__gem-img" />
-        </span>
-      )}
-      <span className="option__text">
-        <span className="option__label" translate={row.rarity ? undefined : 'no'}>
-          {row.label}
-        </span>
-        <span className="option__meta">
-          {row.meta}
-          {row.belowThreshold && <span className="option__tag"> · below 6 champions</span>}
-        </span>
-      </span>
-    </label>
+    <img
+      className="los-img"
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      style={{ objectPosition: '50% 15%' }}
+      onError={() => {
+        setFailed(true);
+      }}
+    />
   );
 }
 
-/** Squelette : en-tête et lignes de même géométrie, pendant le chargement du catalogue. */
+/** Squelette pendant le chargement du catalogue : même en-tête et mêmes panneaux, sans saut à l'arrivée. */
 function SelectorSkeleton({ mode }: { mode: ModeInfo }) {
   return (
-    <div className="selector selector--loading" aria-busy="true">
-      <header className="selector__head">
-        <p className="selector__eyebrow">New tier list</p>
-        <h1 className="selector__title">{mode.title}</h1>
-        <p className="selector__lead" role="status">
-          Loading the skin catalog…
-        </p>
-      </header>
-      <div className="selector__layout" aria-hidden="true">
-        <div className="selector__panel">
-          <ul className="selector__options">
-            {Array.from({ length: 12 }, (_, i) => (
-              <li key={i} className="option option--skeleton" style={{ '--i': i }} />
-            ))}
-          </ul>
-        </div>
-        <div className="selector__summary" />
+    <section className="los-page" aria-busy="true" aria-labelledby="selector-loading-title">
+      <Link to="/" className="los-back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+        All tier lists
+      </Link>
+      <h1 className="los-h2" id="selector-loading-title">
+        {mode.title}
+      </h1>
+      <p className="los-lede" role="status">
+        Loading the skin catalog…
+      </p>
+      <div className="los-select-grid" aria-hidden="true">
+        <div className="los-panel" style={{ minHeight: 480 }} />
+        <div className="los-panel" style={{ minHeight: 480 }} />
       </div>
-    </div>
+    </section>
   );
 }

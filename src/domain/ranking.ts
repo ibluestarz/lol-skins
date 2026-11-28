@@ -70,9 +70,22 @@ export function newDraft(catalog: Catalog, mode: string, scope: ScopeInput = [],
   });
 }
 
-/** Repart de zéro : rangs par défaut, toutes les cartes en réserve, aucun choix de skin. Garde périmètre et titre. */
+/**
+ * Reset (maquette, `doReset`) : toutes les cartes retournent en réserve. Les rangs (libellés, couleurs, ordre),
+ * le titre et les choix de skin sont gardés. Sans carte classée, rien ne change (même objet).
+ */
 export function reset(draft: Draft): Draft {
-  return { ...draft, tiers: DEFAULT_TIERS.map((t) => ({ ...t, items: [] })), choice: {} };
+  if (draft.tiers.every((t) => t.items.length === 0)) return draft;
+  return { ...draft, tiers: draft.tiers.map((t) => (t.items.length ? { ...t, items: [] } : t)) };
+}
+
+/** Longueur maximale du titre d'une tier list (maquette : 80 caractères). */
+export const TITLE_MAX = 80;
+
+/** Renomme la tier list (champ titre de l'éditeur). Tronqué à 80 caractères ; même objet si rien ne change. */
+export function retitle(draft: Draft, title: string): Draft {
+  const next = Array.from(title).slice(0, TITLE_MAX).join('');
+  return next === draft.title ? draft : { ...draft, title: next };
 }
 
 /**

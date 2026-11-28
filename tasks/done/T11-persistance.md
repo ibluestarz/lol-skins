@@ -77,3 +77,18 @@ Rechargement, changement de mode et changement de patch testés.
 - **T13** : vérifier à la main VoiceOver et TalkBack sur l'état de sauvegarde et la barre History, et un vrai quota plein (Safari en navigation privée).
 - **T14** : un nouveau patch déclenche la migration E7 ; le toast nomme le patch.
 - Les maquettes et le prototype sont toujours absents (G01) : l'interface suit `design/claude/design.md` et les composants existants.
+
+## Alignement sur la maquette (28/11/2026, après livraison)
+
+Les maquettes et le prototype ont été fournis après la livraison (`design/claude/LEAGUE OF SKINS.html`, vues « State — draft restored » et « State — local save failed »). Les comportements de T11 suivent maintenant le prototype :
+
+| Point | Avant | Maintenant (prototype) |
+|---|---|---|
+| Reset | Remettait les rangs S à D par défaut et effaçait les choix de skin | Vide les rangs. Les rangs eux-mêmes, le titre et les choix de skin restent. Confirmation `alertdialog` « Reset this tier list? » (« Reset tier list » / « Cancel »), puis le toast « Tier list reset. Every card is back in Unranked. » avec Undo. `reset()` du domaine renvoie le même objet s'il n'y a rien à vider |
+| Undo / Redo | Barre « History » (Undo, Redo, Reset) et toast « Undone: … » | Undo, Add tier et Reset dans l'en-tête de l'éditeur (`.los-tools`). Undo est annoncé (« Last change undone… »), sans toast. Redo reste disponible au clavier |
+| État de sauvegarde | « Saved » et une pastille | « Saved on this device » avec une icône coche, dans l'éditeur ; l'erreur « Not saved — browser storage is unavailable. Keep this tab open. » avec une icône d'alerte, et une version courte lue par les lecteurs d'écran |
+| Restauration | « Draft restored — N cards ranked » | « Draft restored — N cards ranked. » ; après un patch, « 1 entry is no longer in patch 16.24.1. » est ajouté |
+| Titre | Non modifiable | Champ modifiable (80 caractères au plus, `retitle`). Une saisie compte comme une seule entrée d'Undo ; un titre vidé reprend le titre par défaut du prototype (« My Full Collection », « Fizz skins », « Fizz + Swain »…) |
+| Déplacements | Toast « … moved to S, 2 of 3 » | Annonce invisible « … moved to tier S, position 2 of 3. », sans toast |
+
+La décision D1 (thème sous sa propre clé) est maintenue : le prototype range le thème dans `v1`, mais le script inline d'`index.html` devrait alors analyser tous les brouillons avant le premier rendu.

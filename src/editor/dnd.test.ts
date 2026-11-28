@@ -140,16 +140,16 @@ describe('cardText', () => {
     const rarity = cardText('multi', skin).rarityLabel;
     expect(cardLabel('multi', skin, 'tier S, position 1 of 2')).toBe([skin.skin.name, rarity, 'tier S, position 1 of 2'].filter(Boolean).join(', '));
     expect(cardLabel('multi', { key: 999_999, available: false }, 'Unranked')).toBe('Unavailable entry, Unranked');
-    expect(cardLabel('multi', skin, 'Unranked', 'Star Guardian')).toBe([skin.skin.name, rarity, 'Star Guardian', 'Unranked'].filter(Boolean).join(', '));
+    expect(cardLabel('multi', skin, 'Unranked', 'Star Guardian')).toBe(['Star Guardian', skin.skin.name, rarity, 'Unranked'].filter(Boolean).join(', '));
   });
 
-  it('family badge: first checked family of the skin, then "+N"', () => {
+  it('family badge: the checked families of the skin, joined by " · " (mockup)', () => {
     const fams = [
       { id: 'project', name: 'PROJECT' },
       { id: 'star-guardian', name: 'Star Guardian' },
     ];
     expect(familyBadge(['star-guardian'], fams)).toBe('Star Guardian');
-    expect(familyBadge(['project', 'star-guardian', 'x'], fams)).toBe('PROJECT +1');
+    expect(familyBadge(['project', 'star-guardian', 'x'], fams)).toBe('PROJECT · Star Guardian');
     expect(familyBadge(['x'], fams)).toBeNull();
   });
 

@@ -1,5 +1,4 @@
 import { type ReactNode, useEffect, useRef } from 'react';
-import './Dialog.css';
 
 interface DialogProps {
   open: boolean;
@@ -9,6 +8,8 @@ interface DialogProps {
   labelledBy: string;
   describedBy?: string;
   className?: string;
+  /** `alertdialog` pour une confirmation destructrice (Reset). */
+  role?: 'dialog' | 'alertdialog';
   children: ReactNode;
 }
 
@@ -16,10 +17,10 @@ interface DialogProps {
  * Dialogue modal natif (`<dialog>` + `showModal()`) : piège du focus, Échap, fond (`::backdrop`) et
  * inertie du reste de la page sont fournis par le navigateur. À la fermeture, le navigateur rend le focus
  * à l'élément qui l'avait avant ; l'appelant peut le déplacer ensuite (carte déplacée, rang supprimé).
- * Entrée et sortie animées en CSS (`@starting-style`, `allow-discrete`). Panneau bas sous 700 px.
+ * Habillé en .los-pop (maquette) : apparition animée, panneau bas sous 700 px avec sa poignée.
  * Le contenu reste monté après la fermeture (pour l'animation de sortie) : l'appelant le réinitialise par `key`.
  */
-export function Dialog({ open, onClose, labelledBy, describedBy, className, children }: DialogProps) {
+export function Dialog({ open, onClose, labelledBy, describedBy, className, role, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const onCloseRef = useRef(onClose);
 
@@ -60,7 +61,8 @@ export function Dialog({ open, onClose, labelledBy, describedBy, className, chil
   }, []);
 
   return (
-    <dialog ref={ref} className={className ? `dialog ${className}` : 'dialog'} aria-labelledby={labelledBy} aria-describedby={describedBy}>
+    <dialog ref={ref} className={className ? `los-pop ${className}` : 'los-pop'} role={role} aria-labelledby={labelledBy} aria-describedby={describedBy}>
+      <span className="los-grip" aria-hidden="true" />
       {children}
     </dialog>
   );
@@ -69,24 +71,32 @@ export function Dialog({ open, onClose, labelledBy, describedBy, className, chil
 interface DialogHeaderProps {
   titleId: string;
   title: ReactNode;
+  /** Sous-titre (maquette : .los-muted sous le titre). */
   children?: ReactNode;
   onClose: () => void;
 }
 
+/** En-tête d'un dialogue (maquette : .los-pop-head) : titre, sous-titre, bouton de fermeture 44 × 44. */
 export function DialogHeader({ titleId, title, children, onClose }: DialogHeaderProps) {
   return (
-    <header className="dialog__head">
-      <div className="dialog__heading">
-        <h2 id={titleId} className="dialog__title">
+    <div className="los-pop-head">
+      <div>
+        <h2 id={titleId} className="los-h3">
           {title}
         </h2>
         {children}
       </div>
-      <button type="button" className="dialog__close" aria-label="Close" onClick={onClose}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-        </svg>
-      </button>
-    </header>
+      <CloseButton onClose={onClose} />
+    </div>
+  );
+}
+
+export function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button type="button" className="los-icon-btn" aria-label="Close" onClick={onClose}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
   );
 }

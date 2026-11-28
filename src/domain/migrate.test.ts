@@ -105,7 +105,7 @@ describe('migrateDraft — damaged data is repaired, never thrown', () => {
     expect(r.draft.tiers.map((t) => t.label)).toEqual(['S', 'B', 'C']);
     expect(r.draft.tiers.map((t) => t.color)).toEqual(['#E9A07A', '#B6D58F', '#86C8DA']);
     expect(new Set(r.draft.tiers.map((t) => t.id)).size).toBe(3);
-    expect(r.draft.title).toBe('Fizz');
+    expect(r.draft.title).toBe('Fizz skins');
     expect(r.draft.choice).toEqual({});
     expect(r.report.repaired).toBeGreaterThanOrEqual(5);
   });

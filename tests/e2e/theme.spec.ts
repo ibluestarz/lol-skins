@@ -35,7 +35,8 @@ test.describe('theme', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
     expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe('dark');
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0A1428');
-    await expect(page.getByRole('status').filter({ hasText: 'Dark mode on' })).toBeVisible();
+    // Prototype : le changement est annoncé (région invisible), sans toast.
+    await expect(page.locator('.los-sr[aria-live]')).toHaveText('Switched to dark mode.');
 
     // Retour en clair à la souris.
     await page.getByRole('button', { name: 'Switch to light mode' }).click();

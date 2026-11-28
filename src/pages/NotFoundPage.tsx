@@ -2,25 +2,22 @@ import { Link } from 'react-router';
 import { useDocumentTitle } from '../app/useDocumentTitle.ts';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
-import './ModePage.css';
 
 function NotFoundContent() {
   useDocumentTitle('Page not found');
   return (
-    <section className="mode-page mode-page--solo" aria-labelledby="not-found-title">
-      <div className="mode-page__body">
-        <p className="mode-page__status reveal">404</p>
-        <h1 id="not-found-title" className="mode-page__title reveal" style={{ '--i': 1 }}>
+    <section className="los-ed">
+      <div className="los-panel los-error" aria-labelledby="not-found-title">
+        <p className="los-label" style={{ margin: 0 }}>
+          404
+        </p>
+        <h1 id="not-found-title" className="los-h3">
           Page not found
         </h1>
-        <p className="mode-page__note reveal" style={{ '--i': 2 }}>
-          This address doesn’t match any tier list. Pick one from the home page.
-        </p>
-        <div className="reveal" style={{ '--i': 3 }}>
-          <Link to="/" className="button button--primary">
-            Back to home
-          </Link>
-        </div>
+        <p className="los-muted">This address doesn’t match any tier list. Pick one from the home page.</p>
+        <Link to="/" className="los-btn los-btn-primary">
+          All tier lists
+        </Link>
       </div>
     </section>
   );
@@ -30,12 +27,14 @@ function NotFoundContent() {
 export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
   if (!standalone) return <NotFoundContent />;
   return (
-    <div className="shell">
-      <Header variant="plain" />
-      <main id="main" tabIndex={-1} className="shell__main">
-        <NotFoundContent />
-      </main>
-      <Footer />
+    <div className="los">
+      <div className="los-shell">
+        <Header variant="plain" />
+        <main id="main" tabIndex={-1} style={{ flex: 1, minWidth: 0 }}>
+          <NotFoundContent />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { resolveEditRoute, resolveSelectRoute } from './modeRoutes.ts';
 import { isRouteHandle } from './routeHandle.ts';
 
 /**
- * Coquille commune : en-tête, <main>, pied de page légal. Elle n'est jamais remontée entre deux pages,
+ * Coquille commune (maquette : .los > .los-shell) : barre, <main>, pied de page légal. Elle n'est jamais remontée entre deux pages,
  * donc la bascule de thème garde son état et son focus.
  * À chaque navigation (pas au premier chargement), le focus va sur <main> et le titre est annoncé.
  */
@@ -39,12 +39,14 @@ export function RootLayout() {
   }, [pathname, announce]);
 
   return (
-    <div className="shell">
-      <Header variant={variant} current={current} />
-      <main id="main" ref={mainRef} tabIndex={-1} className="shell__main">
-        <Outlet />
-      </main>
-      <Footer />
+    <div className="los">
+      <div className="los-shell">
+        <Header variant={variant} current={current} />
+        <main id="main" ref={mainRef} tabIndex={-1} style={{ flex: 1, minWidth: 0 }}>
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
       <ScrollRestoration />
     </div>
   );

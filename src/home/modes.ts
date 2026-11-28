@@ -9,65 +9,81 @@ export interface ModeInfo {
   id: ModeId;
   /** Nom affiché (UI, anglais), identique à la colonne « Mode (UI) » du contrat. */
   title: string;
-  /** Phrase courte de la carte d'accueil. */
+  /** Phrase de la carte d'accueil (maquette). */
   blurb: string;
+  /** Action de la carte d'accueil (« Open editor », « Choose skin lines »…). */
+  action: string;
   /** `edit` : le mode n'a pas de périmètre et ouvre l'éditeur ; `select` : il passe par un sélecteur. */
   entry: 'edit' | 'select';
   /** Splash Data Dragon `{alias}_{num}`, lié en direct (docs/policy.md Q1). */
   splash: string;
-  /** Point focal du visage (object-position), relevé sur l'image 1215 × 717. */
+  /** Nom du skin illustré, en étiquette sur la carte. */
+  art: string;
+  /** Point focal (object-position) de la maquette. */
   focal: string;
 }
 
-/** Ordre de lecture de l'accueil : grande carte, puis 2 × 2, puis bandeau. */
+/** Ordre et contenu de l'accueil de la maquette (design/claude/LEAGUE OF SKINS.html, « Home ») : grande carte, 2 × 2, bandeau. */
 export const MODES: readonly ModeInfo[] = [
   {
     id: 'best',
     title: MODE_TITLES.best,
-    blurb: 'Pick each champion’s best skin, then rank them.',
+    blurb: 'One card per champion. Pick your favourite splash art for each, then rank them all.',
+    action: 'Open editor',
     entry: 'edit',
-    splash: 'Ahri_27',
-    focal: '61% 18%',
+    splash: 'Swain_12',
+    art: 'Crystal Rose Swain',
+    focal: '58% 24%',
   },
   {
     id: 'full',
     title: MODE_TITLES.full,
-    blurb: 'Every skin in the game, base skins included.',
+    blurb: 'Every skin in the game, base skins included, each on its own card.',
+    action: 'Open editor',
     entry: 'edit',
-    splash: 'Ezreal_5',
-    focal: '40% 40%',
+    splash: 'Ahri_28',
+    art: 'K/DA ALL OUT Ahri',
+    focal: '62% 22%',
   },
   {
     id: 'lines',
     title: MODE_TITLES.lines,
-    blurb: 'Star Guardian, PROJECT, or any skin line.',
+    blurb: 'Merge one or more skin lines, like Star Guardian or PROJECT, into one list.',
+    action: 'Choose skin lines',
     entry: 'select',
     splash: 'Jinx_4',
-    focal: '46% 26%',
+    art: 'Star Guardian Jinx',
+    focal: '55% 20%',
   },
   {
     id: 'single',
     title: MODE_TITLES.single,
-    blurb: 'Every skin of one champion, base included.',
+    blurb: 'Every skin of one champion, from base skin to Prestige.',
+    action: 'Choose a champion',
     entry: 'select',
-    splash: 'Fizz_0',
-    focal: '82% 24%',
+    splash: 'Fizz_16',
+    art: 'Little Devil Fizz',
+    focal: '50% 30%',
   },
   {
     id: 'multi',
     title: MODE_TITLES.multi,
-    blurb: 'The skins of a few champions, side by side.',
+    blurb: 'Pick a few champions and rank all of their skins together.',
+    action: 'Choose champions',
     entry: 'select',
-    splash: 'Seraphine_1',
-    focal: '58% 30%',
+    splash: 'Zed_3',
+    art: 'PROJECT: Zed',
+    focal: '50% 22%',
   },
   {
     id: 'rarity',
     title: MODE_TITLES.rarity,
-    blurb: 'Rank Mythic, Legendary or any other rarity.',
+    blurb: 'Rank every skin of a rarity — all Mythic, Ultimate or Legendary skins.',
+    action: 'Choose rarities',
     entry: 'select',
-    splash: 'Lux_7',
-    focal: '56% 20%',
+    splash: 'Ahri_85',
+    art: 'Risen Legend Ahri',
+    focal: '50% 26%',
   },
 ];
 

@@ -16,13 +16,13 @@ import {
 const ids = (rows: readonly { id: string | number }[]) => rows.map((r) => r.id);
 
 describe('selectorRows', () => {
-  it('Skin Lines lists the 107 listed families by name, with "N skins · M champions"', () => {
+  it('Skin Lines lists the 107 listed families, widest first, with "M champions · N skins" (mockup)', () => {
     const rows = selectorRows(catalog, 'lines');
     expect(rows).toHaveLength(catalog.families.filter((f) => f.listed).length);
     expect(rows).toHaveLength(107);
-    expect(rows.find((r) => r.id === 'star-guardian')?.meta).toBe('39 skins · 27 champions');
-    const labels = rows.map((r) => r.label);
-    expect(labels).toEqual([...labels].sort(new Intl.Collator('en', { sensitivity: 'base', numeric: true }).compare));
+    expect(rows.find((r) => r.id === 'star-guardian')?.meta).toBe('27 champions · 39 skins');
+    const champs = rows.map((r) => catalog.families.find((f) => f.id === r.id)?.championCount ?? 0);
+    expect(champs).toEqual([...champs].sort((a, b) => b - a));
     expect(rows.some((r) => r.belowThreshold)).toBe(false);
     expect(selectorRows(catalog, 'lines')).toBe(rows);
   });
@@ -104,12 +104,13 @@ describe('initialPick', () => {
 });
 
 describe('previewOf', () => {
-  it('first 16 cards by rarity, then bases', () => {
+  it('first 16 cards by champion, then skin number (base first)', () => {
     const r = resolvePick(catalog, 'single', [FIZZ]);
     if (!r.ok) throw new Error('invalid');
     const p = previewOf(catalog, r.selection, 16);
     expect(p).toHaveLength(14);
-    expect(p.at(-1)?.skin.isBase).toBe(true);
+    expect(p[0]?.skin.isBase).toBe(true);
+    expect(p.map((c) => c.skin.num)).toEqual([...p.map((c) => c.skin.num)].sort((a, b) => a - b));
     const full = resolvePick(catalog, 'rarity', ['epic']);
     if (!full.ok) throw new Error('invalid');
     expect(previewOf(catalog, full.selection)).toHaveLength(16);

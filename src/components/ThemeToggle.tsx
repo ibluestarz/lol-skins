@@ -1,24 +1,22 @@
 import { useRef } from 'react';
-import { useToast } from '../feedback/context.ts';
-import { otherTheme, type Theme } from '../theme/resolve.ts';
+import { useAnnounce } from '../feedback/context.ts';
+import { otherTheme } from '../theme/resolve.ts';
 import { setTheme } from '../theme/theme.ts';
 import { useTheme } from '../theme/useTheme.ts';
-import './ThemeToggle.css';
-
-const LABEL: Record<Theme, string> = { dark: 'Dark', light: 'Light' };
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /**
- * Bascule en un clic. Le libellé décrit l'action (« Switch to light mode »).
+ * Bascule en un clic (maquette : .los-icon-btn, soleil en sombre, lune en clair). Le libellé décrit l'action
+ * (« Switch to light mode ») ; le changement est annoncé (« Switched to light mode. »).
  * Seul l'attribut de <html> change : rien n'est remonté, le focus et le défilement restent en place.
  */
 export function ThemeToggle() {
   const theme = useTheme();
   const next = otherTheme(theme);
-  const showToast = useToast();
+  const announce = useAnnounce();
   const ref = useRef<HTMLButtonElement>(null);
 
   function toggle() {
@@ -53,36 +51,21 @@ export function ThemeToggle() {
         .catch(() => undefined);
     }
 
-    showToast({ id: 'theme', message: `${LABEL[target]} mode on`, duration: 3000 });
+    announce(`Switched to ${target} mode.`);
   }
 
   return (
-    <button
-      ref={ref}
-      type="button"
-      className="theme-toggle"
-      aria-label={`Switch to ${next} mode`}
-      title={`Switch to ${next} mode`}
-      onClick={toggle}
-    >
-      <svg className="theme-toggle__icon theme-toggle__sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-        <circle cx="12" cy="12" r="4.25" fill="none" stroke="currentColor" strokeWidth="1.75" />
-        <path
-          d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.46 5.46l1.41 1.41M17.13 17.13l1.41 1.41M5.46 18.54l1.41-1.41M17.13 6.87l1.41-1.41"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-        />
-      </svg>
-      <svg className="theme-toggle__icon theme-toggle__moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-        <path
-          d="M20.25 14.6A8.25 8.25 0 0 1 9.4 3.75a8.25 8.25 0 1 0 10.85 10.85Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinejoin="round"
-        />
-      </svg>
+    <button ref={ref} type="button" className="los-icon-btn" aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`} onClick={toggle}>
+      {theme === 'dark' ? (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+        </svg>
+      ) : (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />
+        </svg>
+      )}
     </button>
   );
 }

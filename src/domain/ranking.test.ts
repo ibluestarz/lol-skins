@@ -15,6 +15,8 @@ import {
   recolorTier,
   renameTier,
   reset,
+  retitle,
+  TITLE_MAX,
   restoreTier,
   TIER_LABEL_MAX,
   unrank,
@@ -30,7 +32,7 @@ const withS = (keys: CardKey[] = [50001, 50002, 50003, 50004]): Draft => keys.re
 describe('newDraft and reset', () => {
   it('starts with five empty default tiers and everything unranked', () => {
     const d = multi();
-    expect(d).toMatchObject({ schemaVersion: DRAFT_SCHEMA_VERSION, catalogVersion: '16.23.1', mode: 'multi', scope: [50, 105], title: 'Swain + Fizz', choice: {} });
+    expect(d).toMatchObject({ schemaVersion: DRAFT_SCHEMA_VERSION, catalogVersion: '16.23.1', mode: 'multi', scope: [50, 105], title: 'Fizz + Swain', choice: {} });
     expect(d.tiers.map((t) => [t.id, t.label, t.color, t.items.length])).toEqual(DEFAULT_TIERS.map((t) => [t.id, t.label, t.color, 0]));
     expect(pool(d, catalog).unranked).toBe(25);
   });
@@ -42,13 +44,21 @@ describe('newDraft and reset', () => {
     expect(d.tiers).toEqual([{ id: 'x', label: 'Top', color: '#000000', items: [] }]);
   });
 
-  it('reset empties the cards and choices, restores the default tiers, keeps scope and title', () => {
+  it('reset returns every card to Unranked and keeps the tiers, the title and the skin choices (prototype doReset)', () => {
     let d = newDraft(catalog, 'best');
-    d = chooseSkin(place(addTier(d), SWAIN, 't6'), catalog, SWAIN, 50012);
+    d = retitle(renameTier(chooseSkin(place(addTier(d), SWAIN, 't6'), catalog, SWAIN, 50012), 't1', 'Top'), 'Mine');
     const r = reset(d);
-    expect(r.tiers).toEqual(DEFAULT_TIERS);
-    expect(r.choice).toEqual({});
-    expect([r.mode, r.title]).toEqual(['best', d.title]);
+    expect(r.tiers.map((t) => [t.id, t.label, t.color, t.items.length])).toEqual(d.tiers.map((t) => [t.id, t.label, t.color, 0]));
+    expect(r.choice).toEqual({ [SWAIN]: 50012 });
+    expect([r.mode, r.title]).toEqual(['best', 'Mine']);
+    expect(reset(r)).toBe(r);
+  });
+
+  it('retitle truncates to 80 characters and keeps the same object when nothing changes', () => {
+    const d = multi();
+    expect(retitle(d, d.title)).toBe(d);
+    expect(retitle(d, 'x'.repeat(100)).title).toHaveLength(TITLE_MAX);
+    expect(retitle(d, '').title).toBe('');
   });
 });
 
@@ -246,7 +256,7 @@ describe('carryOver (neighbour selection)', () => {
   it('removing Fizz from Swain + Fizz keeps the Swain cards in place and the tier structure', () => {
     const d = carryOver(ranked(), catalog, 'multi', [SWAIN]);
     expect(draftKey(d)).toBe('single:50');
-    expect(d.title).toBe('Swain');
+    expect(d.title).toBe('Swain skins');
     expect(items(d)).toEqual({ S: [50001, 50003], A: [], B: [], C: [], Trash: [] });
     expect(d.tiers.map((t) => t.id)).toEqual(ranked().tiers.map((t) => t.id));
   });

@@ -2,7 +2,6 @@ import { Component, type ReactNode, Suspense, use, useState } from 'react';
 import { Link } from 'react-router';
 import type { Catalog } from '../catalog/schema.ts';
 import { CatalogLoadError, loadCatalog, retryCatalog } from './catalog.ts';
-import './CatalogGate.css';
 
 interface CatalogGateProps {
   /** Squelette affiché pendant le chargement : même géométrie que la page, sans saut à l'arrivée. */
@@ -55,7 +54,17 @@ class CatalogErrorBoundary extends Component<BoundaryProps, { error: Error | nul
   override render() {
     const { error } = this.state;
     if (!error) return this.props.children;
-    return <CatalogProblem title={this.props.title} text={`${error instanceof CatalogLoadError ? error.message : 'Something went wrong while loading the page.'} Your other tier lists are not affected.`} onRetry={this.props.onRetry} />;
+    return (
+      <CatalogProblem
+        title={error instanceof CatalogLoadError ? 'Catalog unavailable' : this.props.title}
+        text={
+          error instanceof CatalogLoadError
+            ? "We couldn't load the skin catalog. Your drafts are safe on this device and will reopen as soon as it loads."
+            : 'Something went wrong while opening this page. Your drafts are safe on this device.'
+        }
+        onRetry={this.props.onRetry}
+      />
+    );
   }
 }
 
@@ -67,28 +76,39 @@ interface ProblemProps {
   action?: { readonly label: string; readonly to: string };
 }
 
-/** Panneau d'erreur commun (catalogue, périmètre inconnu). */
+/**
+ * Panneau d'erreur commun (maquette : State — catalog unavailable) : icône, titre, texte, « Try again »
+ * ou une action, et le retour à l'accueil.
+ */
 export function CatalogProblem({ title, text, onRetry, action }: ProblemProps) {
   return (
-    <section className="editor-error" role="alert" aria-labelledby="editor-error-title">
-      <h1 id="editor-error-title" className="editor-error__title">
-        {title}
-      </h1>
-      <p className="editor-error__text">{text}</p>
-      <div className="editor-error__actions">
-        {onRetry && (
-          <button type="button" className="button button--primary" onClick={onRetry}>
-            Retry
-          </button>
-        )}
-        {action && (
-          <Link to={action.to} className="button button--primary">
-            {action.label}
-          </Link>
-        )}
-        <Link to="/" className="button">
-          Back to home
-        </Link>
+    <section className="los-ed">
+      <div className="los-panel los-error" role="alert" aria-labelledby="catalog-problem-title">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 3.5 2.5 20h19z" />
+          <path d="M12 10v4.5M12 17.2v.3" />
+        </svg>
+        <h1 id="catalog-problem-title" className="los-h3">
+          {title}
+        </h1>
+        <p className="los-muted">{text}</p>
+        <div className="los-actions" style={{ marginTop: 0, justifyContent: 'center' }}>
+          {onRetry && (
+            <button type="button" className="los-btn los-btn-primary" onClick={onRetry}>
+              Try again
+            </button>
+          )}
+          {action && (
+            <Link to={action.to} className="los-btn los-btn-primary">
+              {action.label}
+            </Link>
+          )}
+          {!onRetry && (
+            <Link to="/" className="los-btn">
+              Back to home
+            </Link>
+          )}
+        </div>
       </div>
     </section>
   );

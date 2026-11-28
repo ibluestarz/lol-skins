@@ -1,19 +1,13 @@
 import { Link, useNavigate } from 'react-router';
 import { editPath, selectPath } from '../app/scopeUrl.ts';
-import { imageUrl } from '../catalog/images.ts';
 import { RARITIES } from '../catalog/schema.ts';
 import { canonicalize, type Catalog, type Draft, indexCatalog, rankedKeys, type Selection } from '../domain/index.ts';
 import { useToast } from '../feedback/context.ts';
 import { openNeighbour } from './draftStore.ts';
-import { RarityIcon } from './RarityIcon.tsx';
-import '../ui/chip.css';
-import './ScopeBar.css';
 
 interface Chip {
   readonly id: string | number;
   readonly label: string;
-  readonly thumb?: string;
-  readonly rarity?: (typeof RARITIES)[number]['id'];
 }
 
 function chipsOf(catalog: Catalog, sel: Selection): Chip[] {
@@ -24,22 +18,19 @@ function chipsOf(catalog: Catalog, sel: Selection): Chip[] {
       return [];
     case 'single':
     case 'multi':
-      return sel.scope.map((id) => {
-        const c = index.champions.get(id);
-        const base = index.baseOf.get(id);
-        return { id, label: c?.name ?? String(id), ...(c && base ? { thumb: imageUrl(c, base, 'loading') } : {}) };
-      });
+      return sel.scope.map((id) => ({ id, label: index.champions.get(id)?.name ?? String(id) }));
     case 'lines':
       return sel.scope.map((id) => ({ id, label: index.families.get(id)?.name ?? id }));
     case 'rarity': {
       // Ordre d'affichage du §4 (Transcendent → Standard), pas l'ordre de la clé.
       const chosen = new Set<string>(sel.scope);
-      return RARITIES.filter((r) => chosen.has(r.id)).map((r) => ({ id: r.id, label: r.label, rarity: r.id }));
+      return RARITIES.filter((r) => chosen.has(r.id)).map((r) => ({ id: r.id, label: r.label }));
     }
   }
 }
 
 const NOUN = { single: 'Champion', multi: 'Champions', lines: 'Skin lines', rarity: 'Rarities' } as const;
+const EDIT = { single: 'Change champion', multi: 'Edit champions', lines: 'Edit skin lines', rarity: 'Edit rarities' } as const;
 
 interface ScopeBarProps {
   catalog: Catalog;
@@ -48,8 +39,9 @@ interface ScopeBarProps {
 }
 
 /**
- * Pastilles du périmètre sous le titre de l'éditeur (T09 étape 4). Retirer une pastille ouvre le brouillon
- * voisin, ou le crée en reprenant les rangs (`carryOver`) ; « Edit… » rouvre le sélecteur pré-rempli.
+ * Pastilles du périmètre sous le titre de l'éditeur (T09 étape 4, maquette : .los-scope). Retirer une pastille
+ * ouvre le brouillon voisin, ou le crée en reprenant les rangs (`carryOver`) ; « Edit skin lines » (etc.)
+ * rouvre le sélecteur pré-rempli. Une pastille seule n'est pas amovible (bouton désactivé, comme la maquette).
  * Le brouillon courant n'est jamais modifié : le remettre dans le périmètre le restaure tel quel.
  */
 export function ScopeBar({ catalog, selection, draft }: ScopeBarProps) {
@@ -83,49 +75,40 @@ export function ScopeBar({ catalog, selection, draft }: ScopeBarProps) {
   };
 
   return (
-    <nav className="scope reveal" style={{ '--i': 1 }} aria-label="Tier list scope">
-      <span className="scope__noun">{NOUN[selection.mode]}</span>
-      <ul className="chip-list">
+    <div className="los-scope" role="group" aria-label="Tier list scope">
+      <span className="los-scope-label">{NOUN[selection.mode]}</span>
+      <div className="los-chips">
         {chips.map((chip) => (
-          <li key={chip.id} className="scope-chip">
-            {chip.thumb && <img className="scope-chip__thumb" src={chip.thumb} alt="" width={22} height={22} loading="lazy" decoding="async" />}
-            {chip.rarity && <RarityIcon rarity={chip.rarity} className="scope-chip__gem" />}
-            <span className="scope-chip__label" translate={selection.mode === 'rarity' ? undefined : 'no'}>
-              {chip.label}
-            </span>
+          <button
+            key={chip.id}
+            type="button"
+            className="los-chip"
+            disabled={!removable}
+            aria-label={removable ? `Remove ${chip.label} from this tier list` : undefined}
+            onClick={() => {
+              remove(chip);
+            }}
+          >
+            <span translate={selection.mode === 'rarity' ? undefined : 'no'}>{chip.label}</span>
             {removable && (
-              <button
-                type="button"
-                className="scope-chip__remove"
-                aria-label={`Remove ${chip.label}`}
-                onClick={() => {
-                  remove(chip);
-                }}
-              >
-                <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false">
-                  <path d="m6 6 8 8M14 6l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <span className="los-chip-x" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" focusable="false">
+                  <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
-              </button>
+              </span>
             )}
-          </li>
+          </button>
         ))}
-      </ul>
-      <div className="scope__actions">
-        {selection.mode === 'single' ? (
-          <>
-            <Link to={selectPath('single', catalog, selection)} className="scope__link">
-              Change…
-            </Link>
-            <Link to={selectPath('multi', catalog, selection)} className="scope__link">
-              Add champions…
-            </Link>
-          </>
-        ) : (
-          <Link to={selectPath(selection.mode, catalog, selection)} className="scope__link">
-            Edit…
-          </Link>
-        )}
       </div>
-    </nav>
+      <Link to={selectPath(selection.mode, catalog, selection)} className="los-btn los-btn-quiet">
+        {EDIT[selection.mode]}
+      </Link>
+      {/* Ajout à la maquette (T09 C4) : d'un champion seul, passer à la comparaison sans repartir de l'accueil. */}
+      {selection.mode === 'single' && (
+        <Link to={selectPath('multi', catalog, selection)} className="los-btn los-btn-quiet">
+          Add champions
+        </Link>
+      )}
+    </div>
   );
 }

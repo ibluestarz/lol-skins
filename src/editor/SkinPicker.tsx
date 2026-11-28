@@ -1,12 +1,11 @@
 import { type KeyboardEvent, useId, useMemo, useRef, useState } from 'react';
 import { imageUrl } from '../catalog/images.ts';
-import { Dialog, DialogHeader } from '../components/Dialog.tsx';
+import { CloseButton, Dialog } from '../components/Dialog.tsx';
 import { type Catalog, type CardKey, type Champion, type Draft, indexCatalog, type SkinId } from '../domain/index.ts';
 import { initials } from './cardText.ts';
-import { describePosition } from './dnd.ts';
+import { positionOf } from './dnd.ts';
 import { RarityIcon } from './RarityIcon.tsx';
 import { currentSkinId, pickerOptions, type SkinOption } from './skinPicker.ts';
-import './SkinPicker.css';
 
 interface SkinPickerProps {
   open: boolean;
@@ -21,14 +20,15 @@ interface SkinPickerProps {
 }
 
 /**
- * Galerie de skins (T10) : grand aperçu à gauche, grille de splashs à droite ; panneau bas à deux colonnes,
- * sans aperçu, sous 700 px. Choisir un skin ne change jamais la place du champion (même clé de carte).
+ * Galerie de skins (T10, maquette : Skin picker open — Swain, Mobile — skin picker sheet) : grand aperçu à
+ * gauche, grille de splashs à droite ; sans aperçu sous 1100 px ; panneau bas à deux colonnes sous 700 px.
+ * Choisir un skin ne change jamais la place du champion (même clé de carte).
  */
 export function SkinPicker({ open, cardKey, draft, catalog, onChoose, onMove, onClose }: SkinPickerProps) {
   const titleId = useId();
   const champion = cardKey === null ? undefined : indexCatalog(catalog).champions.get(cardKey);
   return (
-    <Dialog open={open} onClose={onClose} labelledBy={titleId} className="skin-picker">
+    <Dialog open={open} onClose={onClose} labelledBy={titleId} className="is-gallery">
       {cardKey !== null && champion && (
         <PickerBody
           key={`${cardKey}:${String(open)}`}
@@ -63,7 +63,9 @@ function PickerBody({ titleId, cardKey, champion, draft, catalog, onChoose, onMo
 
   const shownId = hovered ?? focused ?? current;
   const shown = options.find((o) => o.skin.id === shownId) ?? options[0];
+  const currentOption = options.find((o) => o.skin.id === current);
   const count = options.length;
+  const place = positionOf(draft, cardKey);
 
   /** Flèches, Début et Fin dans la grille ; Haut et Bas sautent d'une ligne (colonnes mesurées). */
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -87,22 +89,24 @@ function PickerBody({ titleId, cardKey, champion, draft, catalog, onChoose, onMo
   };
 
   return (
-    <div className="skin-picker__inner">
-      <DialogHeader titleId={titleId} title={<>Choose a skin for <span translate="no">{champion.name}</span></>} onClose={onClose}>
-        <p className="dialog__lead">
-          {count === 1 ? '1 skin' : `${count} skins`} · Stays in {describePosition(draft, cardKey)}
-        </p>
-      </DialogHeader>
+    <>
+      <div className="los-gal-head">
+        <div>
+          <h2 className="los-h3" id={titleId} style={{ fontSize: 24 }}>
+            Choose a skin for <span translate="no">{champion.name}</span>
+          </h2>
+          <p className="los-muted">
+            {count === 1 ? '1 skin' : `${count} skins`}, base skin first · Current: {currentOption?.skin.isBase === false ? currentOption.skin.name : 'Base skin'}
+          </p>
+        </div>
+        <CloseButton onClose={onClose} />
+      </div>
 
-      <div className="skin-picker__layout">
-        {/* Visuel seulement : chaque option porte déjà son nom, sa rareté et « Current choice ». */}
+      <div className="los-gal-body">
+        {/* Visuel seulement : chaque option porte déjà son nom, sa rareté et son état « choisi ». */}
         {shown && <Preview option={shown} champion={champion} current={shown.skin.id === current} />}
 
-        <ul
-          ref={gridRef}
-          className="skin-picker__grid"
-          aria-label={`${champion.name} skins`}
-        >
+        <ul ref={gridRef} className="los-gal-grid" aria-label={`${champion.name} skins`}>
           {options.map((option) => {
             const id = option.skin.id;
             const isCurrent = id === current;
@@ -110,8 +114,9 @@ function PickerBody({ titleId, cardKey, champion, draft, catalog, onChoose, onMo
               <li key={id}>
                 <button
                   type="button"
-                  className="skin-option"
+                  className="los-pick"
                   data-skin-id={id}
+                  aria-pressed={isCurrent}
                   aria-current={isCurrent || undefined}
                   tabIndex={id === (focused ?? current) ? 0 : -1}
                   data-autofocus={isCurrent || undefined}
@@ -129,27 +134,27 @@ function PickerBody({ titleId, cardKey, champion, draft, catalog, onChoose, onMo
                     onChoose(cardKey, id);
                   }}
                 >
-                  <Splash champion={champion} option={option} className="skin-option__art" />
-                  <span className="skin-option__caption">
-                    <span className="skin-option__name" translate="no">
-                      {option.label}
-                    </span>{' '}
-                    <span className="skin-option__rarity">
-                      <RarityIcon rarity={option.rarity} base={option.skin.isBase} className="skin-option__gem" />
+                  <span className="los-pick-art" aria-hidden="true">
+                    <Splash champion={champion} option={option} />
+                    <RarityIcon rarity={option.rarity} base={option.skin.isBase} className="los-ri" />
+                    {isCurrent && (
+                      <span className="los-pick-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                          <path d="M5 12.5l4.5 4.5L19 7.5" />
+                        </svg>
+                      </span>
+                    )}
+                  </span>
+                  <span className="los-pick-name" translate="no">
+                    {option.label}
+                  </span>{' '}
+                  <span className="los-pick-meta">
+                    <span className="los-rar">
+                      <RarityIcon rarity={option.rarity} base={option.skin.isBase} className="los-ri-sm" />
                       {option.rarityLabel}
                     </span>
                   </span>
-                  {isCurrent && (
-                    <>
-                      {' '}
-                      <span className="skin-option__check">
-                        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-                          <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                        <span className="visually-hidden">Current choice</span>
-                      </span>
-                    </>
-                  )}
+                  {isCurrent && <span className="los-sr"> Current choice</span>}
                 </button>
               </li>
             );
@@ -157,96 +162,80 @@ function PickerBody({ titleId, cardKey, champion, draft, catalog, onChoose, onMo
         </ul>
       </div>
 
-      <footer className="dialog__foot skin-picker__foot">
+      <div className="los-pop-foot">
+        <span className="los-muted">{place ? `In tier ${place.label} · changing the skin keeps its place.` : 'Unranked · drag the card or use Move to place it.'}</span>
         <button
           type="button"
-          className="button skin-picker__move"
+          className="los-btn"
           aria-haspopup="dialog"
           onClick={() => {
             onMove(cardKey);
           }}
         >
-          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-            <path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Move <span translate="no">{champion.name}</span> to…
+          {`Move ${champion.name} to…`}
         </button>
-        <button type="button" className="button" onClick={onClose}>
-          Cancel
-        </button>
-      </footer>
-    </div>
+      </div>
+    </>
   );
 }
 
 function Preview({ option, champion, current }: { option: SkinOption; champion: Champion; current: boolean }) {
   return (
-    <aside className="skin-preview" aria-hidden="true">
-      {/* `key` : l'image et le texte repartent en fondu à chaque skin ciblé. */}
-      <div key={option.skin.id} className="skin-preview__content">
-        <Splash champion={champion} option={option} className="skin-preview__art" eager />
-        <div className="skin-preview__text">
-          <p className="skin-preview__rarity">
-            <RarityIcon rarity={option.rarity} base={option.skin.isBase} className="skin-preview__gem" />
+    <div className="los-preview" aria-hidden="true">
+      <div className="los-preview-art">
+        <Splash key={option.skin.id} champion={champion} option={option} eager alt />
+      </div>
+      <div>
+        <p className="los-preview-name" translate="no">
+          {option.label}
+        </p>
+        <div className="los-preview-meta" style={{ marginTop: 8 }}>
+          <span className="los-rar">
+            <RarityIcon rarity={option.rarity} base={option.skin.isBase} className="los-ri-md" />
             {option.rarityLabel}
-          </p>
-          <p className="skin-preview__name" translate="no">
-            {option.label}
-          </p>
-          {option.families.length > 0 && (
-            <ul className="skin-preview__lines">
-              {option.families.map((name) => (
-                <li key={name} translate="no">
-                  {name}
-                </li>
-              ))}
-            </ul>
-          )}
-          {current ? (
-            <p className="skin-preview__tag">
-              <svg viewBox="0 0 16 16" width="14" height="14" focusable="false">
-                <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </span>
+          {option.families.length > 0 && <span translate="no">{option.families.join(' · ')}</span>}
+          {current && (
+            <span className="los-current-tag">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
               </svg>
               Current choice
-            </p>
-          ) : (
-            <p className="skin-preview__hint">Select to show this skin on the card</p>
+            </span>
           )}
         </div>
       </div>
-    </aside>
+      <p className="los-muted">Hover or focus a skin to preview it. Click a card to choose it.</p>
+    </div>
   );
 }
 
-/** Splash entier (ratio 1215/717), en fondu à l'arrivée ; initiales si l'image manque. */
-function Splash({ champion, option, className, eager = false }: { champion: Champion; option: SkinOption; className: string; eager?: boolean }) {
+/** Splash entier (ratio 1215/717, cadré 50 % 30 %) ; initiales et nom du skin si l'image manque. */
+function Splash({ champion, option, eager = false, alt = false }: { champion: Champion; option: SkinOption; eager?: boolean; alt?: boolean }) {
   const src = imageUrl(champion, option.skin, 'splash');
-  const [state, setState] = useState<{ src: string; value: 'loading' | 'ready' | 'failed' }>({ src, value: 'loading' });
-  const value = state.src === src ? state.value : 'loading';
-  if (value === 'failed') {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (failed === src) {
     return (
-      <span className={`${className} splash splash--missing`} aria-hidden="true">
-        {initials(champion.name)}
+      <span className="los-ph">
+        <span className="los-ph-mono">{initials(champion.name)}</span>
+        <span className="los-ph-note">{alt ? `Splash art · ${option.label}` : option.label}</span>
       </span>
     );
   }
   return (
-    <span className={`${className} splash`} data-state={value}>
-      <img
-        src={src}
-        alt=""
-        width={1215}
-        height={717}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        draggable={false}
-        onLoad={() => {
-          setState({ src, value: 'ready' });
-        }}
-        onError={() => {
-          setState({ src, value: 'failed' });
-        }}
-      />
-    </span>
+    <img
+      className="los-img"
+      src={src}
+      alt={alt ? `${option.label} splash art` : ''}
+      width={1215}
+      height={717}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      draggable={false}
+      style={{ objectPosition: '50% 30%' }}
+      onError={() => {
+        setFailed(src);
+      }}
+    />
   );
 }

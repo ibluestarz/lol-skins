@@ -1,32 +1,34 @@
 import { useDocumentTitle } from '../app/useDocumentTitle.ts';
 import { ModeCard } from '../components/ModeCard.tsx';
+import { useCatalogInfo } from '../data/catalog.ts';
 import { useDraftSummary } from '../editor/draftStore.ts';
 import { MODES } from '../home/modes.ts';
-import { PRODUCT_NAME } from '../legal.ts';
-import './HomePage.css';
 
+/** Accueil (maquette : Home — dark / light, Mobile — home) : titre, promesse, chiffres du catalogue, six modes. */
 export function HomePage() {
   useDocumentTitle('Choose a tier list');
   // « Draft: N ranked » : dernier brouillon ouvert de chaque mode (T11), lu sans attendre le catalogue.
   const drafts = useDraftSummary();
+  const info = useCatalogInfo();
 
   return (
-    <div className="home">
-      <div className="home__intro">
-        <h1 className="wordmark home__title reveal" style={{ '--i': 0 }}>
-          {PRODUCT_NAME}
-        </h1>
-        <h2 id="modes-title" className="home__subtitle reveal" style={{ '--i': 1 }}>
-          Choose a tier list
-        </h2>
+    <section className="los-home" aria-labelledby="home-title">
+      <div className="los-home-head">
+        <div>
+          <h1 className="los-h1" id="home-title">
+            Choose a tier list
+          </h1>
+          <p className="los-lede">Rank League of Legends splash art your way. No account needed — your drafts stay on this device.</p>
+        </div>
+        <p className="los-muted" aria-live="polite">
+          {info ? `${info.champions} champions · ${info.skins} skins · ${info.listedLines} skin lines` : ' '}
+        </p>
       </div>
-      <ul className="mode-grid" aria-labelledby="modes-title">
+      <nav className="los-modes" aria-label="Tier list modes">
         {MODES.map((mode, index) => (
-          <li key={mode.id} className="mode-grid__item reveal" data-mode={mode.id} style={{ '--i': index + 2 }}>
-            <ModeCard mode={mode} priority={index === 0} draftCount={drafts[mode.id]?.ranked} />
-          </li>
+          <ModeCard key={mode.id} mode={mode} priority={index === 0} draftCount={drafts[mode.id]?.ranked} />
         ))}
-      </ul>
-    </div>
+      </nav>
+    </section>
   );
 }

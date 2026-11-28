@@ -1,15 +1,25 @@
+import { useCatalogInfo } from '../data/catalog.ts';
 import { LEGAL_JIBBER_JABBER_NOTICE, RIOT_NOTICE, SOURCE_CREDITS } from '../legal.ts';
-import './Footer.css';
+import { formatDate } from '../ui/format.ts';
 
-/** Mentions de docs/policy.md §3, à l'identique, sur toutes les pages et dans les deux thèmes. */
+/**
+ * Pied de page (maquette : .los-foot) : provenance du catalogue, puis les mentions de docs/policy.md §3,
+ * à l'identique, sur toutes les pages et dans les deux thèmes.
+ */
 export function Footer() {
+  const info = useCatalogInfo();
   return (
-    <footer className="site-footer">
-      <div className="site-footer__inner">
-        <p>{RIOT_NOTICE}</p>
-        <p>{LEGAL_JIBBER_JABBER_NOTICE}</p>
-        <p>{SOURCE_CREDITS}</p>
-      </div>
+    <footer className="los-foot">
+      {info && (
+        <p>
+          <strong style={{ color: 'var(--text)' }}>Catalog patch:</strong> {info.version} · <strong style={{ color: 'var(--text)' }}>Last updated:</strong>{' '}
+          {formatDate(info.syncedAt)} · {info.skins} skins, {info.champions} champions, {info.listedLines} skin lines listed · source: Data Dragon {info.version},
+          CommunityDragon {info.cdragonPatch}
+        </p>
+      )}
+      <p>{RIOT_NOTICE}</p>
+      <p>{LEGAL_JIBBER_JABBER_NOTICE}</p>
+      <p>{SOURCE_CREDITS}</p>
     </footer>
   );
 }

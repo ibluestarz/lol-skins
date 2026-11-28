@@ -19,9 +19,11 @@ describe('pickerOptions', () => {
     expect(options.slice(1).every((o) => !o.skin.isBase)).toBe(true);
   });
 
-  it('gives the full name, the rarity and the skin line names', () => {
+  it('gives the full name, the rarity and the listed skin line names (prototype: not Legacy, not below the threshold)', () => {
     const rose = pickerOptions(catalog, SWAIN).find((o) => o.skin.id === CRYSTAL_ROSE);
-    expect(rose).toMatchObject({ label: 'Crystal Rose Swain', rarity: 'epic', rarityLabel: 'Epic', families: ['Crystal Rose'] });
+    // Crystal Rose (4 champions) n'est pas proposée : elle n'apparaît pas dans l'aperçu.
+    expect(rose).toMatchObject({ label: 'Crystal Rose Swain', rarity: 'epic', rarityLabel: 'Epic', families: [] });
+    expect(pickerOptions(catalog, SWAIN).find((o) => o.skin.id === 50011)?.families).toEqual(['Hextech']);
     // Standard : pas de gemme, mais un libellé.
     expect(pickerOptions(catalog, SWAIN).find((o) => o.skin.id === 50001)?.rarityLabel).toBe('Standard');
   });
@@ -47,8 +49,8 @@ describe('currentSkinId', () => {
 describe('texts', () => {
   it('says the position did not change', () => {
     expect(choiceMessage('Swain', { isBase: false, name: 'Crystal Rose Swain' }, 'S, 1 of 2')).toBe(
-      'Swain now shows Crystal Rose Swain · Position unchanged: S, 1 of 2',
+      'Swain now shows Crystal Rose Swain. Position unchanged: S, 1 of 2.',
     );
-    expect(choiceMessage('Fizz', { isBase: true, name: 'Base skin' }, 'Unranked')).toBe('Fizz now shows Base skin · Position unchanged: Unranked');
+    expect(choiceMessage('Fizz', { isBase: true, name: 'Base skin' }, 'Unranked')).toBe('Fizz now shows Base skin. Position unchanged: Unranked.');
   });
 });

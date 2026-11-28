@@ -14,7 +14,7 @@ export interface SkinOption {
   readonly rarity: RarityId | null;
   /** « Base skin » pour la base, sinon le libellé de rareté (Rare et Standard compris). */
   readonly rarityLabel: string | null;
-  /** Noms des gammes du skin, dans l'ordre du catalogue. */
+  /** Gammes proposées du skin (prototype : `listed`, hors Legacy), dans l'ordre du catalogue. */
   readonly families: readonly string[];
 }
 
@@ -33,7 +33,10 @@ export function pickerOptions(catalog: Catalog, championId: ChampionId): readonl
       label: skin.isBase ? `${champion.name} — Base skin` : skin.name,
       rarity,
       rarityLabel: skin.isBase ? 'Base skin' : rarity ? (RARITY_LABEL.get(rarity) ?? null) : null,
-      families: skin.familyIds.map((id) => index.families.get(id)?.name ?? id),
+      families: skin.familyIds
+        .map((id) => index.families.get(id))
+        .filter((f) => f !== undefined && f.listed && f.id !== 'legacy')
+        .map((f) => f?.name ?? ''),
     };
   });
 }
@@ -47,7 +50,7 @@ export function currentSkinId(catalog: Catalog, draft: Draft, championId: Champi
   return index.baseOf.get(championId)?.id ?? null;
 }
 
-/** Toast après un choix : « Swain now shows Crystal Rose Swain · Position unchanged: S, 1 of 2 ». */
+/** Toast après un choix (maquette : « Swain now shows Crystal Rose Swain. Position unchanged: S, 1 of 2. »). */
 export function choiceMessage(championName: string, skin: Pick<Skin, 'isBase' | 'name'>, position: string): string {
-  return `${championName} now shows ${skin.isBase ? 'Base skin' : skin.name} · Position unchanged: ${position}`;
+  return `${championName} now shows ${skin.isBase ? 'Base skin' : skin.name}. Position unchanged: ${position}.`;
 }

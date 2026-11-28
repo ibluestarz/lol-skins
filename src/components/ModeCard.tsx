@@ -1,59 +1,71 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { modeHref, splashUrl, type ModeInfo } from '../home/modes.ts';
-import './ModeCard.css';
 
 interface ModeCardProps {
   mode: ModeInfo;
   /** Première carte visible : image prioritaire (LCP). */
   priority?: boolean;
-  /** Nombre de cartes classées dans le brouillon du mode (T11). Masqué tant qu'il est absent. */
+  /** Nombre de cartes classées dans le dernier brouillon du mode (T11). Masqué à 0. */
   draftCount?: number | undefined;
 }
 
+const VARIANT: Partial<Record<ModeInfo['id'], string>> = { best: ' is-hero', rarity: ' is-wide' };
+
+/** Initiales du repli quand le splash manque (maquette : .los-ph-mono). */
+const mono = (name: string): string => {
+  const w = name.replace(/'/g, '').split(/\s+/).filter(Boolean);
+  return ((w.length > 1 ? (w[0]?.[0] ?? '') + (w[1]?.[0] ?? '') : (w[0] ?? '').slice(0, 2)) || '?').toUpperCase();
+};
+
 /**
- * Carte d'accueil : un lien (navigation). Son nom accessible est son texte visible, titre puis phrase
- * (WCAG 2.5.3, « label in name » : la commande vocale « Skin Lines » doit fonctionner).
- * L'illustration est décorative (alt vide) : le titre porte le sens.
+ * Carte d'accueil (maquette : .los-mode) : un lien de navigation. Son nom accessible est son texte visible,
+ * titre puis phrase puis action (WCAG 2.5.3 : la commande vocale « Skin Lines » fonctionne). L'illustration
+ * et son étiquette sont décoratives.
  */
 export function ModeCard({ mode, priority = false, draftCount }: ModeCardProps) {
-  const [image, setImage] = useState<'loading' | 'loaded' | 'failed'>('loading');
-
+  const [failed, setFailed] = useState(false);
+  const hasDraft = draftCount !== undefined && draftCount > 0;
   return (
-    <Link
-      to={modeHref(mode)}
-      className="mode-card"
-      data-mode={mode.id}
-    >
-      <span className="mode-card__media" data-image={image}>
-        {image !== 'failed' && (
-          <img
-            src={splashUrl(mode)}
-            alt=""
-            width={1215}
-            height={717}
-            loading={priority ? 'eager' : 'lazy'}
-            fetchPriority={priority ? 'high' : 'auto'}
-            decoding="async"
-            style={{ objectPosition: mode.focal }}
-            onLoad={() => { setImage('loaded'); }}
-            onError={() => { setImage('failed'); }}
-          />
-        )}
+    <Link to={modeHref(mode)} className={`los-mode${VARIANT[mode.id] ?? ''}`} data-mode={mode.id}>
+      {failed ? (
+        <span className="los-ph" aria-hidden="true">
+          <span className="los-ph-mono" style={{ fontSize: 72, opacity: 0.55 }}>
+            {mono(mode.art)}
+          </span>
+        </span>
+      ) : (
+        <img
+          className="los-img"
+          src={splashUrl(mode)}
+          alt=""
+          width={1215}
+          height={717}
+          decoding="async"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          style={{ objectPosition: mode.focal }}
+          onError={() => {
+            setFailed(true);
+          }}
+        />
+      )}
+      <span className="los-mode-scrim" aria-hidden="true" />
+      <span className="los-mode-tag" aria-hidden="true">
+        {mode.art}
       </span>
-      <div className="mode-card__body">
-        {draftCount !== undefined && draftCount > 0 && <span className="mode-card__draft">Draft: {draftCount} ranked</span>}
-        <h3 className="mode-card__title">
-          {mode.title}
-        </h3>
-        <p className="mode-card__blurb">
-          {mode.blurb}
-        </p>
-      </div>
-      <span className="mode-card__go" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="18" height="18" focusable="false">
-          <path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+      <span className="los-mode-text">
+        <span className="los-mode-name">{mode.title}</span>
+        <span className="los-mode-desc">{mode.blurb}</span>
+        <span className="los-mode-foot">
+          <span className="los-mode-go">
+            {mode.action}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+          {hasDraft && <span className="los-mode-draft">Draft: {draftCount} ranked</span>}
+        </span>
       </span>
     </Link>
   );

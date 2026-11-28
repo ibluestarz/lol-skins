@@ -1,6 +1,6 @@
 # Design — LEAGUE OF SKINS
 
-Source : canvas Design « LEAGUE OF SKINS » (24 vues, dont « Review 1 » à « Review 4 » pour la refonte). Le prototype `prototype/App.dc.html` fait foi pour les comportements.
+Source : canvas Design « LEAGUE OF SKINS » (24 vues), exporté dans `design/claude/LEAGUE OF SKINS.html` (vues et prototype complet). Ce fichier est la refonte : son rendu fait foi, et le prototype qu'il contient fait foi pour les comportements. Ce document en résume l'intention ; en cas d'écart, le fichier HTML l'emporte (voir « Mise en œuvre » en fin de document).
 
 ## Identité (refonte du 27/11/2026)
 
@@ -72,3 +72,21 @@ Source : canvas Design « LEAGUE OF SKINS » (24 vues, dont « Review 1 » à «
 
 - Remplacer les emplacements nommés par `<img>` Data Dragon : portrait `loading/{alias}_{num}.jpg` dans les cartes, `splash` recadré en `object-position: 50% 20%` dans le sélecteur. Garder la boîte à ratio fixe pour éviter les sauts.
 - Pièges dans les rangs : focus géré par dnd-kit. Garder l'id stable de la carte pour le retour du focus.
+
+## Mise en œuvre de la refonte (28/11/2026)
+
+Le CSS de la maquette est repris tel quel dans `src/ui/los.css` (classes `.los-*`). Seule la portée change : les jetons vivent sur `:root` et `[data-theme='light']`, pour couvrir aussi les dialogues et le toast. Les ajouts de l'application sont dans `src/ui/app.css` : `<dialog>` natif habillé en `.los-pop`, glisser-déposer, transitions de vue et mouvement réduit.
+
+| Point | Maquette | Application | Raison |
+|---|---|---|---|
+| Nom LEAGUE OF SKINS et titre de la tier list | La règle `.los-brand` déclare Cinzel, mais `.los button, .los input { font-family: inherit }` l'écrase : le rendu est en Inter 700 | Inter 700, comme le rendu | Le rendu de la maquette fait foi. Pour revenir à Cinzel, il suffit de retirer `.los-brand` de la règle Inter d'`app.css` et de réimporter la police |
+| Pastille de la barre | « Imported catalog » | « Patch 16.23 », avec une infobulle sur les sources | design.md : numéro de patch en production |
+| Gemmes de rareté | Images non embarquées (icônes cassées) | Gemmes officielles CommunityDragon (`src/assets/rarity/`) et masque des bases | Intention de la maquette |
+| Bandeau Skin Rarity de l'accueil | L'étiquette « Risen Legend Ahri » chevauche le titre | Le texte descend de 40 px | Défaut visible de la maquette |
+| Pied de page | Une mention Riot et une ligne de sources | Ligne du catalogue, puis les trois mentions exactes de `docs/policy.md` | Politique Riot (T02), vérifiée mot pour mot par les tests E2E |
+| Bouton « Move to… » des cartes | Bouton focalisable | Même bouton au survol, mais hors tabulation et masqué aux lecteurs d'écran | Entrée sur la carte ouvre déjà « Move to… » ; on évite 2 140 arrêts de tabulation en double |
+| Badge de gamme (Skin Lines) | Dans l'illustration | Même place à l'écran, mais en tête du texte et du nom accessible | WCAG 2.5.3 : le texte visible suit l'ordre du nom, y compris sous 700 px où le sous-titre est masqué |
+| Titre de page | Le titre est seulement un champ modifiable | Champ modifiable, plus un `<h1>` masqué portant le titre | Navigation par titres au lecteur d'écran |
+| Single Champion | « Change champion » | « Change champion » et « Add champions » | T09 C4 : passer à la comparaison depuis un champion seul |
+| Cases à cocher | Natives, claires dans les deux thèmes (pas de `color-scheme`) | Identiques (`color-scheme: light` sur ces cases) | Rendu de la maquette |
+| Undo | Bouton, sans Redo | Bouton Undo ; Redo au clavier seulement (Ctrl+Shift+Z, Ctrl+Y) | Fonction gardée sans changer l'écran |

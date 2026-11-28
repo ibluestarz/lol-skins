@@ -15,8 +15,9 @@ const tierCards = (page: Page, label: string) => tierList(page, label).getByRole
 const poolCards = (page: Page) => page.getByRole('list', { name: /^Unranked/ }).getByRole('button');
 const cardOf = (page: Page, key: number) => page.locator(`[data-card-key="${key}"]`);
 const dialog = (page: Page) => page.getByRole('dialog');
-const toast = (page: Page) => page.locator('.toast');
-const saveStatus = (page: Page) => page.locator('.save-status');
+const alertdialog = (page: Page) => page.getByRole('alertdialog');
+const toast = (page: Page) => page.locator('.los-toast');
+const saveStatus = (page: Page) => page.locator('.los-save');
 const keysIn = async (list: Locator) => list.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-card-key'))));
 
 async function openEditor(page: Page, path: string) {
@@ -30,8 +31,8 @@ async function rankFirst(page: Page, tier: string): Promise<number> {
   const key = Number(await card.getAttribute('data-card-key'));
   await card.click();
   await expect(dialog(page)).toBeVisible();
-  await dialog(page).getByRole('radio', { name: new RegExp(`^${tier} \\d+ cards?$`) }).check();
-  await dialog(page).getByRole('button', { name: /^Move to/ }).click();
+  await dialog(page).getByRole('button', { name: new RegExp(`^${tier} \\d+ cards?$`) }).click();
+  await dialog(page).getByRole('button', { name: 'Move here' }).click();
   await expect(dialog(page)).toBeHidden();
   return key;
 }
@@ -62,7 +63,7 @@ test.describe('E1 — reload', () => {
     const a = await rankFirst(page, 'S');
     const b = await rankFirst(page, 'S');
     const c = await rankFirst(page, 'A');
-    await expect(saveStatus(page)).toHaveText('Saved');
+    await expect(saveStatus(page)).toContainText('Saved on this device');
     await storedDraft(page, 'single:105');
     await page.getByRole('button', { name: 'Switch to light mode' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -72,14 +73,14 @@ test.describe('E1 — reload', () => {
     await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([a, b]);
     await expect.poll(() => keysIn(tierCards(page, 'A'))).toEqual([c]);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(toast(page)).toContainText('Draft restored — 3 cards ranked');
-    await toast(page).getByRole('button', { name: 'Dismiss notification' }).click();
+    await expect(toast(page)).toContainText('Draft restored — 3 cards ranked.');
+    await toast(page).getByRole('button', { name: 'Dismiss message' }).click();
     await expect(toast(page)).toHaveCount(0);
 
     // Accueil : badge du dernier brouillon du mode ; sélecteur : la sélection revient et le CTA rouvre le brouillon.
     await page.getByRole('link', { name: 'League of Skins' }).click();
-    await expect(page.locator('[data-mode="single"] .mode-card__draft')).toHaveText('Draft: 3 ranked');
-    await page.locator('a.mode-card[data-mode="single"]').click();
+    await expect(page.locator('[data-mode="single"] .los-mode-draft')).toHaveText('Draft: 3 ranked');
+    await page.locator('a.los-mode[data-mode="single"]').click();
     await expect(page).toHaveURL('/select/single?scope=Fizz');
     await expect(page.getByRole('button', { name: 'Open tier list' })).toBeVisible();
     await page.getByRole('button', { name: 'Open tier list' }).click();
@@ -178,7 +179,7 @@ test.describe('E7 — patch change', () => {
     await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([PRESTIGE_FUZZ, 105000]);
     await expect.poll(() => keysIn(tierCards(page, 'A'))).toEqual([105004]);
     await expect(cardOf(page, PRESTIGE_FUZZ)).toHaveAccessibleName(/^Unavailable entry, /);
-    await expect(toast(page)).toContainText('Draft restored — 3 cards ranked · 1 entry is no longer in patch 16.24.1');
+    await expect(toast(page)).toContainText('Draft restored — 3 cards ranked. 1 entry is no longer in patch 16.24.1.');
     // La nouvelle clé arrive en réserve.
     await expect(cardOf(page, NEW_SKIN)).toBeVisible();
     await expect.poll(() => keysIn(poolCards(page))).toContain(NEW_SKIN);
@@ -196,43 +197,47 @@ test.describe('E7 — patch change', () => {
 });
 
 test.describe('Undo, Redo and Reset', () => {
-  test('buttons and shortcuts walk the history; Reset asks first and can be undone', async ({ page }) => {
+  test('Undo button and shortcuts walk the history; Reset asks first, keeps the tiers and can be undone', async ({ page }) => {
     await openEditor(page, '/edit/single/Fizz');
-    const bar = page.getByRole('toolbar', { name: 'History' });
-    const undo = bar.getByRole('button', { name: 'Undo', exact: true });
-    const redo = bar.getByRole('button', { name: 'Redo', exact: true });
-    const reset = bar.getByRole('button', { name: 'Reset', exact: true });
+    const tools = page.locator('.los-tools');
+    const undo = tools.getByRole('button', { name: 'Undo', exact: true });
+    const reset = tools.getByRole('button', { name: 'Reset', exact: true });
     await expect(undo).toHaveAttribute('aria-disabled', 'true');
-    await expect(reset).toHaveAttribute('aria-disabled', 'true');
 
     const a = await rankFirst(page, 'S');
     const b = await rankFirst(page, 'S');
     await expect(undo).not.toHaveAttribute('aria-disabled');
     await undo.click();
     await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([a]);
-    await expect(toast(page)).toContainText(/^Undone: .+ moved to S, 2 of 2/);
+    // Prototype : « Last change undone. » est annoncé, sans toast.
+    await expect(page.locator('.los-sr[aria-live]')).toHaveText(/^Last change undone: .+ moved to tier S, position 2 of 2\.$/);
 
     await page.locator('body').click({ position: { x: 5, y: 5 } });
     await page.keyboard.press('ControlOrMeta+z');
     await expect(tierCards(page, 'S')).toHaveCount(0);
+    await expect(undo).toHaveAttribute('aria-disabled', 'true');
     await page.keyboard.press('ControlOrMeta+Shift+z');
     await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([a]);
-    await redo.click();
+    await page.keyboard.press('ControlOrMeta+y');
     await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([a, b]);
-    await expect(redo).toHaveAttribute('aria-disabled', 'true');
 
+    // Reset garde les rangs (un rang renommé reste renommé) et le titre.
+    await page.getByRole('button', { name: 'Edit tier A' }).click();
+    await dialog(page).getByRole('textbox', { name: 'Name' }).fill('Great');
+    await dialog(page).getByRole('button', { name: 'Close' }).click();
     await reset.click();
-    await expect(dialog(page)).toBeVisible();
-    await expect(dialog(page)).toHaveAccessibleName('Reset this tier list?');
-    await expect(dialog(page)).toContainText('2 ranked cards will return to Unranked');
-    await expect(dialog(page).getByRole('button', { name: 'Keep tier list' })).toBeFocused();
+    await expect(alertdialog(page)).toBeVisible();
+    await expect(alertdialog(page)).toHaveAccessibleName('Reset this tier list?');
+    await expect(alertdialog(page)).toContainText('All 2 ranked cards go back to Unranked. Your tiers, title and skin choices are kept, and you can undo right after.');
+    await expect(alertdialog(page).getByRole('button', { name: 'Reset tier list' })).toBeFocused();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await axeBlocking(page)).toEqual([]);
-    await dialog(page).getByRole('button', { name: 'Reset', exact: true }).click();
-    await expect(dialog(page)).toBeHidden();
+    await alertdialog(page).getByRole('button', { name: 'Reset tier list' }).click();
+    await expect(alertdialog(page)).toBeHidden();
     await expect(tierCards(page, 'S')).toHaveCount(0);
-    await expect(undo).toBeFocused();
-    await expect(toast(page)).toContainText('Tier list reset · 2 cards back in Unranked');
+    await expect(page.getByRole('heading', { level: 2, name: 'Tier Great' })).toBeVisible();
+    await expect(reset).toBeFocused();
+    await expect(toast(page)).toContainText('Tier list reset. Every card is back in Unranked.');
     await toast(page).getByRole('button', { name: 'Undo' }).click();
     await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([a, b]);
 
@@ -242,5 +247,19 @@ test.describe('Undo, Redo and Reset', () => {
       .toEqual([a, b]);
     await page.reload();
     await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([a, b]);
+  });
+
+  test('the title is editable, saved, and restored to the default when left empty', async ({ page }) => {
+    await openEditor(page, '/edit/single/Fizz');
+    const title = page.getByRole('textbox', { name: 'Tier list title' });
+    await expect(title).toHaveValue('Fizz skins');
+    await title.fill('Fizz, ranked');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fizz, ranked');
+    await expect.poll(async () => ((await (await storedDraft(page, 'single:105')).jsonValue()) as { title: string }).title).toBe('Fizz, ranked');
+    await page.reload();
+    await expect(title).toHaveValue('Fizz, ranked');
+    await title.fill('');
+    await title.blur();
+    await expect(title).toHaveValue('Fizz skins');
   });
 });

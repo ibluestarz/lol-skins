@@ -1,7 +1,7 @@
 import { useDroppable } from '@dnd-kit/core';
 import { rectSortingStrategy, SortableContext } from '@dnd-kit/sortable';
 import { memo } from 'react';
-import { type Catalog, type CardKey, type Draft, type Tier, TIER_INK, resolveCard } from '../domain/index.ts';
+import { type Catalog, type CardKey, type Draft, type Tier, resolveCard } from '../domain/index.ts';
 import { SortableCard } from './Card.tsx';
 import { cardDndId, tierDndId } from './dnd.ts';
 
@@ -13,32 +13,38 @@ interface TierRowProps {
   targeted: boolean;
   droppedKey: CardKey | null;
   onActivate: (key: CardKey) => void;
+  onMove: (key: CardKey) => void;
   onOpenMenu: (tierId: string) => void;
   suppressClick: () => boolean;
 }
 
-/** Un libellé d'une ou deux lettres garde la lettre de 40 px ; au-delà, la taille baisse pour tenir dans l'étiquette. */
-const isShortLabel = (label: string): boolean => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(label)].length <= 2;
+/** Un libellé de plus de deux caractères passe en petite taille (maquette : .los-tier-label.is-long). */
+const isLongLabel = (label: string): boolean => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(label)].length > 2;
 
-export const TierRow = memo(function TierRow({ tier, draft, catalog, targeted, droppedKey, onActivate, onOpenMenu, suppressClick }: TierRowProps) {
+/**
+ * Rang (maquette : .los-tier) : étiquette colorée, cartes, bouton ⋮. La liste des cartes est nommée par le titre
+ * du rang (« Tier S ») et décrite par son nombre de cartes.
+ */
+export const TierRow = memo(function TierRow({ tier, draft, catalog, targeted, droppedKey, onActivate, onMove, onOpenMenu, suppressClick }: TierRowProps) {
   const { setNodeRef } = useDroppable({ id: tierDndId(tier.id) });
   const count = tier.items.length;
   const headingId = `tier-heading-${tier.id}`;
 
   return (
-    <li
-      className="tier"
-      data-targeted={targeted || undefined}
-      style={{ '--tier': tier.color, '--tier-ink': TIER_INK, viewTransitionName: `tier-${tier.id}` }}
-    >
-      <div className="tier__label">
-        <h2 id={headingId} className="tier__name" data-long={!isShortLabel(tier.label) || undefined}>
-          <span className="visually-hidden">Tier </span>
-          {tier.label}
+    <li className="los-tier" style={{ viewTransitionName: `tier-${tier.id}` }}>
+      <div className={isLongLabel(tier.label) ? 'los-tier-label is-long' : 'los-tier-label'} style={{ background: tier.color }}>
+        <h2 id={headingId} className="los-tier-heading">
+          <span className="los-sr">Tier </span>
+          <span>{tier.label}</span>
         </h2>
       </div>
       <SortableContext id={tierDndId(tier.id)} items={tier.items.map(cardDndId)} strategy={rectSortingStrategy}>
-        <ul ref={setNodeRef} className="tier__cards" aria-labelledby={headingId} aria-describedby={`${headingId}-count`}>
+        <ul
+          ref={setNodeRef}
+          className={targeted ? 'los-tier-items is-drop-row' : 'los-tier-items'}
+          aria-labelledby={headingId}
+          aria-describedby={`${headingId}-count`}
+        >
           {tier.items.map((key, i) => (
             <SortableCard
               key={key}
@@ -48,22 +54,23 @@ export const TierRow = memo(function TierRow({ tier, draft, catalog, targeted, d
               place={`tier ${tier.label}, position ${i + 1} of ${count}`}
               dropped={droppedKey === key}
               onActivate={onActivate}
+              onMove={onMove}
               suppressClick={suppressClick}
             />
           ))}
           {count === 0 && (
-            <li className="tier__empty" aria-hidden="true">
+            <li className="los-tier-empty" aria-hidden="true">
               Drop cards here or use Move to…
             </li>
           )}
         </ul>
       </SortableContext>
-      <span id={`${headingId}-count`} className="visually-hidden">
+      <span id={`${headingId}-count`} className="los-sr">
         {count === 0 ? 'Empty' : count === 1 ? '1 card' : `${count} cards`}
       </span>
       <button
         type="button"
-        className="tier__menu"
+        className="los-tier-menu"
         data-tier-menu={tier.id}
         aria-label={`Edit tier ${tier.label}`}
         aria-haspopup="dialog"
@@ -71,10 +78,10 @@ export const TierRow = memo(function TierRow({ tier, draft, catalog, targeted, d
           onOpenMenu(tier.id);
         }}
       >
-        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
-          <circle cx="10" cy="4.5" r="1.7" fill="currentColor" />
-          <circle cx="10" cy="10" r="1.7" fill="currentColor" />
-          <circle cx="10" cy="15.5" r="1.7" fill="currentColor" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="5.5" r="1.6" />
+          <circle cx="12" cy="12" r="1.6" />
+          <circle cx="12" cy="18.5" r="1.6" />
         </svg>
       </button>
     </li>

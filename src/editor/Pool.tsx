@@ -17,7 +17,6 @@ export const POOL_RESULTS_ID = 'pool-results';
 /** La réserve suit son tri, pas l'ordre du glisser : ses cartes ne se décalent jamais (T08 étape 5). */
 const noShift: SortingStrategy = () => null;
 
-const fmt = (n: number): string => n.toLocaleString('en');
 const isRarityId = (id: string): id is RarityId => (RARITY_IDS as readonly string[]).includes(id);
 
 interface PoolProps {
@@ -25,12 +24,11 @@ interface PoolProps {
   view: PoolView;
   /** Le glisser en cours vise la réserve. */
   targeted: boolean;
-  /** Une carte venue d'un rang survole la réserve : elle y retournera au dépôt. */
-  returning: boolean;
   droppedKey: CardKey | null;
   /** Carte à rendre visible malgré la pagination (retour en réserve, focus). */
   reveal: CardKey | null;
   onActivate: (key: CardKey) => void;
+  onMove: (key: CardKey) => void;
   suppressClick: () => boolean;
   /** Recherche, tri, filtre de rareté, groupement (T09). */
   toolbar?: ReactNode;
@@ -39,7 +37,9 @@ interface PoolProps {
    * repart de la première page et les résultats apparaissent en fondu.
    */
   viewKey?: string;
-  /** Un filtre (recherche ou rareté) est actif : « No matching results » propose de l'effacer. */
+  /** Texte de la recherche en cours, pour « Nothing unranked matches “…” ». */
+  search?: string;
+  /** Un filtre (recherche ou rareté) est actif. */
   filtering?: boolean;
   onClearFilters?: () => void;
 }
@@ -57,20 +57,11 @@ function sliceGroups(groups: readonly PoolGroup[], limit: number): { group: Pool
   return out;
 }
 
-export function Pool({
-  mode,
-  view,
-  targeted,
-  returning,
-  droppedKey,
-  reveal,
-  onActivate,
-  suppressClick,
-  toolbar,
-  viewKey = '',
-  filtering = false,
-  onClearFilters,
-}: PoolProps) {
+/**
+ * Réserve « Unranked » (maquette : .los-pool) : barre d'outils, cartes (groupées par rareté ou par champion),
+ * états « All ranked » et « No matching results », « Show more ».
+ */
+export function Pool({ mode, view, targeted, droppedKey, reveal, onActivate, onMove, suppressClick, toolbar, viewKey = '', search = '', filtering = false, onClearFilters }: PoolProps) {
   const { setNodeRef } = useDroppable({ id: POOL_DND_ID });
   // La page suit la vue : une autre recherche ou un autre tri repart des 48 premières cartes.
   const [page, setPage] = useState({ key: viewKey, limit: POOL_PAGE });
@@ -97,46 +88,50 @@ export function Pool({
   const visibleIds = visible.flatMap((v) => v.items.map((c) => cardDndId(c.key)));
   const rest = items.length - visibleIds.length;
   const grouped = view.grouping !== 'none';
+  const total = view.unranked;
+  const result = filtering ? `${view.matched} of ${total} shown` : `${total} ${total === 1 ? 'card' : 'cards'}${mode === 'best' ? ' · skin counts include base skins' : ''}`;
 
-  const renderCards = (cards: readonly CardView[]) =>
-    cards.map((card) => (
-      <SortableCard
-        key={card.key}
-        cardKey={card.key}
-        mode={mode}
-        view={card}
-        place="Unranked"
-        dropped={droppedKey === card.key}
-        onActivate={onActivate}
-        suppressClick={suppressClick}
-      />
-    ));
+  const renderCards = (cards: readonly CardView[], labelledBy: string) => (
+    <ul className="los-pool-grid" aria-labelledby={labelledBy}>
+      {cards.map((card) => (
+        <SortableCard
+          key={card.key}
+          cardKey={card.key}
+          mode={mode}
+          view={card}
+          place="Unranked"
+          dropped={droppedKey === card.key}
+          onActivate={onActivate}
+          onMove={onMove}
+          suppressClick={suppressClick}
+        />
+      ))}
+    </ul>
+  );
 
   let body: ReactNode;
-  if (view.unranked === 0) {
+  if (total === 0) {
     body = (
-      <div className="pool__state">
-        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
-          <path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <div className="los-empty">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
-        <p className="pool__state-title">All ranked</p>
-        <p className="pool__state-text">Every card has a tier. Drag one here, or use Move to… → Back to Unranked.</p>
+        <strong>All ranked</strong>
+        <span>Every card in this tier list has a place. Drag one back here to unrank it.</span>
       </div>
     );
   } else if (view.matched === 0) {
     body = (
-      <div className="pool__state">
-        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
-          <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
-          <path d="m15 15 5 5M8 10.5h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <div className="los-empty">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="M16 16l4.5 4.5" />
         </svg>
-        <p className="pool__state-title">No matching results</p>
-        <p className="pool__state-text">
-          None of the {fmt(view.unranked)} unranked {view.unranked === 1 ? 'card matches' : 'cards match'} these filters. Ranked cards are not searched.
-        </p>
-        {filtering && onClearFilters && (
-          <button type="button" className="button pool__state-action" onClick={onClearFilters}>
-            Clear filters
+        <strong>No matching results</strong>
+        <span>{search.trim() ? `Nothing unranked matches “${search.trim()}”` : 'Nothing unranked matches these filters'}. Ranked cards are not affected.</span>
+        {onClearFilters && (
+          <button type="button" className="los-btn" onClick={onClearFilters}>
+            Clear search and filters
           </button>
         )}
       </div>
@@ -144,76 +139,67 @@ export function Pool({
   } else if (grouped) {
     body = (
       <SortableContext id={POOL_DND_ID} items={visibleIds} strategy={noShift}>
-        <div className="pool__groups">
-          {visible.map(({ group, items: cards }) => {
-            const headingId = `pool-group-${group.id}`;
-            return (
-              <section key={group.id} className="pool__group" aria-labelledby={headingId}>
-                <h3 id={headingId} className="pool__group-title">
-                  {view.grouping === 'rarity' && <RarityIcon rarity={isRarityId(group.id) ? group.id : null} base={group.id === 'base'} className="pool__group-gem" />}
-                  <span translate={view.grouping === 'champion' ? 'no' : undefined}>{group.label}</span>
-                  <span className="pool__group-count">
-                    {fmt(group.items.length)}
-                    <span className="visually-hidden"> {group.items.length === 1 ? 'card' : 'cards'}</span>
-                  </span>
-                </h3>
-                <ul className="pool__grid" aria-labelledby={`pool-title ${headingId}`}>
-                  {renderCards(cards)}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
+        {visible.map(({ group, items: cards }) => {
+          const headingId = `pool-group-${group.id}`;
+          return (
+            <section key={group.id} aria-labelledby={headingId}>
+              <h3 id={headingId} className="los-group">
+                {view.grouping === 'rarity' && <RarityIcon rarity={isRarityId(group.id) ? group.id : null} base={group.id === 'base'} className="los-ri-md" />}
+                <span translate={view.grouping === 'champion' ? 'no' : undefined}>{group.label}</span>
+                <span className="los-count-pill">
+                  {group.items.length}
+                  <span className="los-sr"> {group.items.length === 1 ? 'card' : 'cards'}</span>
+                </span>
+              </h3>
+              {renderCards(cards, `pool-title ${headingId}`)}
+            </section>
+          );
+        })}
       </SortableContext>
     );
   } else {
     body = (
       <SortableContext id={POOL_DND_ID} items={visibleIds} strategy={noShift}>
-        <ul className="pool__grid" aria-labelledby="pool-title">
-          {renderCards(visible[0]?.items ?? [])}
-        </ul>
+        {renderCards(visible[0]?.items ?? [], 'pool-title')}
       </SortableContext>
     );
   }
 
   return (
-    <section ref={setNodeRef} className="pool" aria-labelledby="pool-title" data-targeted={targeted || undefined} data-returning={returning || undefined}>
-      <div className="pool__bar">
-        <h2 id="pool-title" className="pool__title">
-          Unranked
-          <span className="pool__count">
-            {fmt(view.unranked)}
-            <span className="visually-hidden"> {view.unranked === 1 ? 'card' : 'cards'}</span>
+    <section ref={setNodeRef} className={targeted ? "los-pool is-drop-pool" : "los-pool"} aria-labelledby="pool-title">
+      <div className="los-toolbar" role="group" aria-label="Search, sort and filter unranked cards">
+        <div className="los-pool-title">
+          <h2 className="los-h3" id="pool-title">
+            Unranked
+          </h2>
+          <span className="los-count-pill">
+            {total}
+            <span className="los-sr"> {total === 1 ? 'card' : 'cards'}</span>
           </span>
-        </h2>
+        </div>
         {toolbar}
-        <p className="pool__meta">
-          {view.unranked === 0 ? `All ${fmt(view.eligible)} ranked` : view.matched === view.unranked ? `${fmt(view.unranked)} of ${fmt(view.eligible)} cards` : `${fmt(view.matched)} matching · ${fmt(view.unranked)} unranked`}
+        <p className="los-result" aria-live="polite">
+          {result}
         </p>
       </div>
-
-      <p className="pool__return" aria-hidden="true">
-        Drop to return to Unranked
-      </p>
-
-      <div id={POOL_RESULTS_ID} ref={resultsRef} className="pool__results">
-        {body}
-      </div>
-
-      {rest > 0 && view.matched > 0 && (
-        <div className="pool__more">
-          <button
-            type="button"
-            className="button"
-            onClick={() => {
-              setPage({ key: viewKey, limit: shown + POOL_PAGE });
-            }}
-          >
-            Show more
-            <span className="pool__more-count">{fmt(rest)} left</span>
-          </button>
+      <div className="los-pool-body">
+        <div id={POOL_RESULTS_ID} ref={resultsRef}>
+          {body}
         </div>
-      )}
+        {rest > 0 && view.matched > 0 && (
+          <div className="los-more">
+            <button
+              type="button"
+              className="los-btn"
+              onClick={() => {
+                setPage({ key: viewKey, limit: shown + POOL_PAGE });
+              }}
+            >
+              Show more ({rest} left)
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

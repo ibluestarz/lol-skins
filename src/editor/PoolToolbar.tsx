@@ -1,53 +1,53 @@
 import { RARITIES } from '../catalog/schema.ts';
 import type { ModeId, PoolRarityFilter, PoolSort } from '../domain/index.ts';
 import type { PoolState } from './poolState.ts';
-import '../ui/search-field.css';
-import './PoolToolbar.css';
 
-/** Tris de la réserve (T09 étape 5). Le texte masqué complète le libellé visible pour les lecteurs d'écran. */
-const SORTS: readonly { readonly id: PoolSort; readonly label: string; readonly hidden?: string }[] = [
-  { id: 'az', label: 'A→Z', hidden: 'Champion ' },
-  { id: 'za', label: 'Z→A', hidden: 'Champion ' },
+/** Tris de la réserve (maquette : liste « Sort »). */
+const SORTS: readonly { readonly id: PoolSort; readonly label: string }[] = [
+  { id: 'az', label: 'A → Z' },
+  { id: 'za', label: 'Z → A' },
   { id: 'skins', label: 'Most skins' },
   { id: 'skin', label: 'Skin name' },
   { id: 'rarity', label: 'Rarity' },
+];
+
+/** Filtre de rareté (maquette : liste « Rarity », toutes les raretés puis les bases). */
+const RARITY_FILTERS: readonly { readonly id: PoolRarityFilter; readonly label: string }[] = [
+  ...RARITIES.map((r) => ({ id: r.id, label: r.label })),
+  { id: 'base', label: 'Base skins' },
 ];
 
 interface PoolToolbarProps {
   mode: ModeId;
   state: PoolState;
   onChange: (next: PoolState) => void;
-  /** Valeurs du filtre de rareté présentes dans le périmètre, dans l'ordre d'affichage. */
-  rarities: readonly PoolRarityFilter[];
   /** Id de la zone des cartes, pour `aria-controls`. */
   controls: string;
 }
 
 /**
- * Barre de la réserve (design.md, « Éditeur ») : recherche, tri segmenté, filtre de rareté, « Group by champion ».
- * Ne touche jamais les rangs ni la sélection : elle ne change que la vue de la réserve (T08 étape 5).
+ * Outils de la barre de la réserve (maquette : .los-toolbar) : recherche, tri, filtre de rareté et, hors mode
+ * Best et hors tri par rareté (qui groupe déjà), « Group by champion ». Ne touche jamais les rangs.
  */
-export function PoolToolbar({ mode, state, onChange, rarities, controls }: PoolToolbarProps) {
+export function PoolToolbar({ mode, state, onChange, controls }: PoolToolbarProps) {
   const set = (patch: Partial<PoolState>) => {
     onChange({ ...state, ...patch });
   };
-  const skinModes = mode !== 'best';
-  const groupLocked = state.sort === 'rarity';
+  const canGroup = mode !== 'best' && state.sort !== 'rarity';
 
   return (
-    <div className="pool-tools">
-      <div className="search-field pool-tools__search">
-        <svg className="search-field__icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-          <circle cx="8.75" cy="8.75" r="5.25" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <path d="m12.75 12.75 3.75 3.75" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <>
+      <div className="los-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="M16 16l4.5 4.5" />
         </svg>
         <input
           id="pool-search"
           type="search"
-          className="search-field__input"
-          aria-label="Search Unranked"
+          aria-label="Search unranked cards"
           aria-controls={controls}
-          placeholder={skinModes ? 'Champion, skin, line or rarity' : 'Champion, skin or rarity'}
+          placeholder={mode === 'best' ? 'Search champions or skins' : 'Search skins or champions'}
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
@@ -65,90 +65,67 @@ export function PoolToolbar({ mode, state, onChange, rarities, controls }: PoolT
         {state.search && (
           <button
             type="button"
-            className="search-field__clear"
+            className="los-clear"
             aria-label="Clear search"
             onClick={() => {
               set({ search: '' });
               document.getElementById('pool-search')?.focus();
             }}
           >
-            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
-              <path d="m6 6 8 8M14 6l-8 8" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
+              <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         )}
       </div>
-
-      <fieldset className="seg" aria-controls={controls}>
-        <legend className="visually-hidden">Sort Unranked</legend>
-        {SORTS.map((s) => (
-          <label key={s.id} className="seg__option">
-            <input
-              type="radio"
-              name="pool-sort"
-              className="seg__input"
-              value={s.id}
-              checked={state.sort === s.id}
-              onChange={() => {
-                set({ sort: s.id });
-              }}
-            />
-            <span className="seg__label">
-              {s.hidden && <span className="visually-hidden">{s.hidden}</span>}
+      <label className="los-field">
+        Sort
+        <select
+          aria-label="Sort unranked cards"
+          aria-controls={controls}
+          value={state.sort}
+          onChange={(e) => {
+            set({ sort: e.target.value as PoolSort });
+          }}
+        >
+          {SORTS.map((s) => (
+            <option key={s.id} value={s.id}>
               {s.label}
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      <div className="pool-tools__row">
-        <label className="pool-tools__select">
-          <span className="visually-hidden">Rarity</span>
-          <select
-            value={state.rarity ?? ''}
-            aria-controls={controls}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="los-field">
+        Rarity
+        <select
+          aria-label="Filter by rarity"
+          aria-controls={controls}
+          value={state.rarity ?? 'all'}
+          onChange={(e) => {
+            const v = e.target.value;
+            set({ rarity: v === 'all' ? null : (v as PoolRarityFilter) });
+          }}
+        >
+          <option value="all">All</option>
+          {RARITY_FILTERS.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {canGroup && (
+        <label className="los-toggle">
+          <input
+            type="checkbox"
+            checked={state.group === 'champion'}
             onChange={(e) => {
-              const v = e.target.value;
-              set({ rarity: v === '' ? null : (v as PoolRarityFilter) });
+              set({ group: e.target.checked ? 'champion' : 'none' });
             }}
-          >
-            <option value="">All rarities</option>
-            {rarities.map((r) => (
-              <option key={r} value={r}>
-                {r === 'base' ? 'Base skins' : (RARITIES.find((x) => x.id === r)?.label ?? r)}
-              </option>
-            ))}
-          </select>
-          <svg className="pool-tools__chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
-            <path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          />
+          Group by champion
         </label>
-
-        {skinModes && (
-          <label className="pool-tools__check" data-locked={groupLocked || undefined}>
-            <input
-              type="checkbox"
-              checked={state.group === 'champion' && !groupLocked}
-              disabled={groupLocked}
-              aria-describedby={groupLocked ? 'pool-group-hint' : undefined}
-              onChange={(e) => {
-                set({ group: e.target.checked ? 'champion' : 'none' });
-              }}
-            />
-            <span className="pool-tools__box" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="12" height="12" focusable="false">
-                <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            Group by champion
-            {groupLocked && (
-              <span id="pool-group-hint" className="visually-hidden">
-                Not available with the Rarity sort, which groups by rarity.
-              </span>
-            )}
-          </label>
-        )}
-      </div>
-    </div>
+      )}
+    </>
   );
 }

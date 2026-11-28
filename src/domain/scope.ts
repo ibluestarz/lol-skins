@@ -229,21 +229,34 @@ export function scopeStats(catalog: Catalog, sel: Selection): ScopeStats {
   return { cards: keys.length, champions: champions.size, bases };
 }
 
-/** Titre par défaut d'un brouillon : nom du mode, ou noms du périmètre (raretés dans l'ordre d'affichage §4). */
+/**
+ * Titre par défaut d'un brouillon (maquette, `defaultTitle`) : « My Full Collection », « My Best Skin per Champion »,
+ * « Fizz skins », « Fizz + Swain » (champions par nom), « PROJECT + Star Guardian », « Ultimate + Mythic skins »
+ * (raretés dans l'ordre d'affichage §4, de la plus haute à la plus basse).
+ */
 export function defaultTitle(catalog: Catalog, sel: Selection): string {
   const index = indexCatalog(catalog);
   switch (sel.mode) {
     case 'full':
     case 'best':
-      return MODE_TITLES[sel.mode];
+      return `My ${MODE_TITLES[sel.mode]}`;
     case 'single':
+      return `${index.champions.get(sel.scope[0])?.name ?? String(sel.scope[0])} skins`;
     case 'multi':
-      return sel.scope.map((id) => index.champions.get(id)?.name ?? String(id)).join(' + ');
+      return sel.scope
+        .map((id) => index.champions.get(id)?.name ?? String(id))
+        .sort((a, b) => TITLE_COLLATOR.compare(a, b))
+        .join(' + ');
     case 'lines':
       return sel.scope.map((id) => index.families.get(id)?.name ?? id).join(' + ');
     case 'rarity': {
       const chosen = new Set<string>(sel.scope);
-      return RARITIES.filter((r) => chosen.has(r.id)).map((r) => r.label).join(' + ');
+      return `${RARITIES.filter((r) => chosen.has(r.id))
+        .map((r) => r.label)
+        .join(' + ')} skins`;
     }
   }
 }
+
+/** Tri des noms de champion d'un titre : affichage seulement, la clé reste numérique (D7). */
+const TITLE_COLLATOR = new Intl.Collator('en', { sensitivity: 'base' });

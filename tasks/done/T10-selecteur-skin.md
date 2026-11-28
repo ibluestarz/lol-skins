@@ -79,3 +79,13 @@ Les maquettes canvas (Picker-Swain, After-Replace, Mobile-Picker) et le prototyp
 - **T11** : `choice` passe par `useDraft`, comme les rangs ; il sera sauvegardé avec le reste. L'Undo du toast (`chooseSkin` avec le skin précédent) pourra rejoindre la pile d'annulation.
 - **T12** : les splashs pèsent de 150 à 300 kB. Le sélecteur les charge à la demande ; envisager une variante plus légère (vignettes CommunityDragon) si la politique d'usage des visuels le permet (`docs/policy.md` Q1).
 - **T13** : E1 est dans `tests/e2e/skin-picker.spec.ts`. À vérifier à la main : VoiceOver et TalkBack sur la grille (`aria-current`, tabindex mobile), et le panneau bas sur iOS Safari (`88dvh`, zone sûre du pied).
+
+## Alignement sur la maquette (28/11/2026)
+
+Les vues « Skin picker open — Swain », « After ranking and replacing Swain's skin » et « Mobile — skin picker sheet » existent maintenant (`design/claude/LEAGUE OF SKINS.html`). Le sélecteur les suit :
+
+- Dialogue centré de 1120 px confirmé (la maquette n'a pas de popover ancré). En-tête « Choose a skin for Swain » et « 11 skins, base skin first · Current: Base skin ». Aperçu à gauche (masqué sous 1100 px). Grille de deux colonnes. Pied : « In tier S · changing the skin keeps its place. » et « Move Swain to… ».
+- Chaque option garde `aria-current`, un seul arrêt de tabulation et la navigation aux flèches ; elle porte aussi `aria-pressed` (style de la maquette) et le texte masqué « Current choice ».
+- L'aperçu ne cite que les gammes proposées, hors Legacy (prototype).
+- Toast : « Swain now shows Crystal Rose Swain. Position unchanged: S, 1 of 2. » avec Undo.
+- Ajustement des tests E2E (`skin-picker.spec.ts`) : 16/16.

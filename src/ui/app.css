@@ -1,0 +1,370 @@
+/*
+ * Ajouts de l'application au système de la maquette (los.css) : ce que la maquette fait en JavaScript ou
+ * ne montre pas. Corps de page, lien d'évitement, <dialog> natif habillé en .los-pop, sortie du toast,
+ * glisser-déposer (carte flottante, rang visé), transitions de vue et mouvement réduit.
+ */
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* La maquette pose Inter sur sa racine et le fait hériter aux boutons et champs (`.los button, .los input`) :
+   le nom LEAGUE OF SKINS (bouton dans la maquette, lien ici) et le titre de la tier list s'affichent donc en
+   Inter 700, malgré « Cinzel » dans la règle .los-brand. On reproduit le rendu de la maquette. */
+.los,
+.los button,
+.los select,
+.los input,
+.los-brand {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+}
+
+/* Lecteurs d'écran : alias de .los-sr pour le texte masqué. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+}
+
+/* Le focus programmatique de <main> (changement de route) ne dessine pas d'anneau. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--cyan);
+  color: var(--on-cyan);
+}
+
+.noscript {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+a.los-brand,
+a.los-back,
+a.los-btn,
+a.los-mode {
+  text-decoration: none;
+}
+
+/* Lien d'évitement : visible seulement au focus. */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--cyan);
+  color: var(--on-cyan);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.2s ease-out;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- dialogues natifs (.los-pop) */
+
+/* <dialog> en couche supérieure : on neutralise le centrage du navigateur, la maquette positionne elle-même. */
+dialog.los-pop {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  overscroll-behavior: contain;
+}
+
+dialog.los-pop:not([open]) {
+  display: none;
+}
+
+dialog.los-pop::backdrop {
+  background: var(--scrim);
+  animation: los-fade 0.18s ease-out;
+}
+
+dialog.los-pop.is-sheet,
+dialog.los-pop.is-gallery.is-sheet {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+}
+
+/* Sous 700 px, tout dialogue devient un panneau bas (maquette : Mobile — skin picker sheet, Move to… sheet). */
+@media (width < 700px) {
+  dialog.los-pop,
+  dialog.los-pop.is-gallery {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    transform: none;
+    width: auto;
+    max-width: none;
+    max-height: 86%;
+    border-radius: 16px 16px 0 0;
+    border-width: 1px 0 0;
+    padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+    animation: los-sheet 0.22s ease-out;
+  }
+
+  dialog.los-pop.is-gallery {
+    padding: 0;
+  }
+
+  dialog.los-pop .los-grip {
+    display: block;
+  }
+}
+
+/* Titre d'un dialogue (maquette : .los-h3 dans .los-pop-head). */
+.los-pop-head .los-h3 {
+  margin: 0;
+}
+
+.los-pop-head .los-muted {
+  margin-top: 4px;
+}
+
+.los-fieldset legend.los-label {
+  float: none;
+}
+
+/* ---------------------------------------------------------------- toast */
+
+.los-toast[data-leaving] {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.2s ease-out;
+}
+
+/* ---------------------------------------------------------------- glisser-déposer */
+
+/* Carte flottante (DragOverlay) : ombre portée et anneau cyan, sans transformation ni transition. dnd-kit
+   mesure ce nœud pour les déplacements au clavier : une rotation animée faussait la mesure sous charge. */
+.los-card.is-overlay {
+  cursor: grabbing;
+  transform: none;
+  transition: none;
+  filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.45));
+}
+
+.los-card.is-overlay .los-card-art {
+  box-shadow: 0 0 0 2px var(--cyan);
+}
+
+/* Emplacement de la carte soulevée : le fantôme pointillé cyan de la maquette (.los-ghost) prend sa place. */
+.los-card.is-ghost .los-card-main {
+  visibility: hidden;
+}
+
+.los-card.is-ghost::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 146px;
+  border: 2px dashed var(--cyan);
+  border-radius: 8px;
+  background: var(--cyan-soft);
+  animation: los-in 0.15s ease-out;
+}
+
+.los-card.is-ghost .los-card-move {
+  display: none;
+}
+
+@container los (max-width: 700px) {
+  .los-card.is-ghost::before {
+    height: 104px;
+  }
+}
+
+/* Pendant un glisser, le survol ne soulève plus les autres cartes. */
+[data-dragging] .los-card:hover {
+  transform: none;
+}
+
+[data-dragging] .los-card:hover .los-img {
+  transform: none;
+}
+
+/* Transitions de vue (monter, descendre, ajouter, supprimer un rang ; Undo). */
+::view-transition-group(*) {
+  animation-duration: 0.24s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------- mouvement réduit */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Bascule de thème : révélation circulaire animée en JS ; on coupe le fondu par défaut du navigateur. */
+:root.is-theme-switching::view-transition-old(root),
+:root.is-theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Accueil : dans le bandeau Skin Rarity, l'étiquette du splash (en haut) chevauchait le titre centré de la
+   maquette ; le texte descend juste assez pour la laisser lisible. */
+.los-mode.is-wide .los-mode-text {
+  padding-top: 40px;
+}
+
+@container los (max-width: 700px) {
+  .los-mode.is-wide .los-mode-text {
+    padding-top: 12px;
+  }
+}
+
+/* Bouton « désactivé » qui reste focalisable (aria-disabled) : même rendu que :disabled dans la maquette. */
+.los-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.los-btn[aria-disabled='true']:hover {
+  background: var(--surface);
+}
+
+.los-btn-primary[aria-disabled='true']:hover {
+  background: var(--cyan);
+  filter: none;
+}
+
+.los-icon-btn[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Sélecteur : l'aide du bouton passe en couleur d'erreur quand on valide sans sélection. */
+.los-muted[data-refused] {
+  color: var(--danger);
+}
+
+.los-banner a {
+  color: var(--cyan);
+}
+
+/* ---------------------------------------------------------------- éditeur : listes sémantiques */
+
+/* La maquette utilise des <div role="list"> ; l'application, de vraies listes, sans puces ni retrait. */
+ol.los-board,
+ul.los-tier-items,
+ul.los-pool-grid,
+ul.los-chips {
+  list-style: none;
+  padding-left: 0;
+}
+
+ul.los-tier-items,
+ul.los-pool-grid {
+  margin-block: 0;
+}
+
+ul.los-tier-items {
+  margin: 0;
+}
+
+ol.los-board {
+  margin-bottom: 0;
+}
+
+/* Titre du rang : l'étiquette colorée de la maquette, portée par un <h2> pour la navigation au lecteur d'écran. */
+.los-tier-heading {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+li.los-tier-empty {
+  list-style: none;
+}
+
+/* Titre de la tier list : titre de page (h1) pour les lecteurs d'écran, champ modifiable à l'écran. */
+.los-ed-head h1 {
+  margin: 0;
+}
+
+/* Dépôt (rebond et halo cyan) aussi sur la carte du tableau après « Move to… » ou un changement de skin. */
+.los-card.is-dropped .los-card-art {
+  animation: los-drop 0.42s ease-out;
+}
+
+/* Galerie de skins : la maquette pose les boutons directement dans la grille ; ici chaque bouton est dans un <li>. */
+ul.los-gal-grid {
+  margin: 0;
+  list-style: none;
+}
+
+ul.los-gal-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+ul.los-gal-grid > li > .los-pick {
+  flex: 1;
+  min-width: 0;
+}
+
+/* <dialog> galerie : en-tête, corps défilant et pied empilés (maquette : .los-pop.is-gallery en flex colonne). */
+dialog.los-pop.is-gallery[open] {
+  display: flex;
+}
+
+.los-gal-body {
+  overflow: hidden;
+}
+
+/* Cases et boutons radio natifs : la maquette ne déclare pas de color-scheme, ils restent clairs dans les deux
+   thèmes (cochés en cyan via accent-color). */
+.los-opt input,
+.los-toggle input {
+  color-scheme: light;
+}
+
+/* Badge de gamme sorti de l'illustration (ordre du nom accessible) : même place, en haut à gauche de la carte. */
+.los-card-main > .los-badge {
+  z-index: 1;
+}
+
+/* Réserve groupée : chaque groupe est une <section> ; la marge de 22 px de la maquette revient entre groupes. */
+.los-pool-body section + section > .los-group {
+  margin-top: 22px;
+}

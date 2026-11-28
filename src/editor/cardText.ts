@@ -37,14 +37,12 @@ export function cardText(mode: ModeId, card: CardView): CardText {
 }
 
 /**
- * Badge de gamme (mode `lines` à plusieurs familles, T09) : la première famille cochée du skin, dans
- * l'ordre de `families`, et « +N » s'il appartient à plusieurs familles cochées. `null` sinon.
+ * Badge de gamme (mode `lines` à plusieurs familles, T09 ; maquette : « Star Guardian · PROJECT ») : les familles
+ * cochées du skin, dans l'ordre de `families`. `null` si le skin n'en a aucune.
  */
 export function familyBadge(skinFamilyIds: readonly string[], families: readonly { readonly id: string; readonly name: string }[]): string | null {
   const hits = families.filter((f) => skinFamilyIds.includes(f.id));
-  const first = hits[0];
-  if (!first) return null;
-  return hits.length > 1 ? `${first.name} +${hits.length - 1}` : first.name;
+  return hits.length ? hits.map((f) => f.name).join(' · ') : null;
 }
 
 /** Initiales de repli quand l'illustration manque : « Twisted Fate » → « TF ». */
@@ -54,11 +52,18 @@ export function initials(name: string): string {
 }
 
 /**
- * Nom accessible d'une carte : « nom, rareté, gamme, rang et position » ; l'action vient des instructions
+ * Nom accessible d'une carte : « gamme, nom, rareté, rang et position » ; l'action vient des instructions
  * (aria-describedby). En `best`, la rareté suit le skin choisi.
  */
 export function cardLabel(mode: ModeId, view: CardView | UnavailableCard, place: string, badge: string | null = null): string {
   if (!view.available) return `Unavailable entry, ${place}`;
   const t = cardText(mode, view);
-  return [t.name, t.rarityLabel, badge, place].filter(Boolean).join(', ');
+  return [badge, t.name, t.rarityLabel, place].filter(Boolean).join(', ');
+}
+
+/** Infobulle d'une carte (maquette : « Ahri — K/DA ALL OUT Ahri »). */
+export function cardTitle(mode: ModeId, view: CardView | UnavailableCard): string {
+  if (!view.available) return 'Unavailable entry — No longer in the catalog';
+  const t = cardText(mode, view);
+  return t.subtitle ? `${t.title} — ${t.subtitle}` : t.title;
 }

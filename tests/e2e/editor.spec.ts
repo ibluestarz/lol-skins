@@ -9,6 +9,8 @@ const tierCards = (page: Page, label: string) => tierList(page, label).getByRole
 const poolCards = (page: Page) => page.getByRole('list', { name: /^Unranked/ }).getByRole('button');
 const dialog = (page: Page) => page.getByRole('dialog');
 const keyOf = async (card: Locator) => Number(await card.getAttribute('data-card-key'));
+/** Compteur de la réserve (pastille à côté du titre « Unranked »). */
+const unranked = (page: Page) => page.locator('.los-pool-title .los-count-pill');
 const keysIn = async (list: Locator) => list.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-card-key'))));
 
 async function openEditor(page: Page, path = '/edit/full') {
@@ -20,12 +22,15 @@ async function openEditor(page: Page, path = '/edit/full') {
 async function moveWithDialog(page: Page, card: Locator, tier: string, position: 'first' | 'last' = 'last') {
   await card.click();
   await expect(dialog(page)).toBeVisible();
-  if (tier === 'Unranked') await dialog(page).getByRole('radio', { name: 'Back to Unranked' }).check();
-  else await dialog(page).getByRole('radio', { name: new RegExp(`^${tier} \\d+ cards?$`) }).check();
-  // Un autre rang propose déjà la dernière place ; « First » est désactivé (aria-disabled) quand on y est déjà.
-  const first = dialog(page).getByRole('button', { name: 'First' });
-  if (tier !== 'Unranked' && position === 'first' && (await first.getAttribute('aria-disabled')) === null) await first.click();
-  await dialog(page).getByRole('button', { name: /^(Move to|Return to Unranked)/ }).click();
+  if (tier === 'Unranked') {
+    await dialog(page).getByRole('button', { name: 'Back to Unranked' }).click();
+  } else {
+    await dialog(page).getByRole('button', { name: new RegExp(`^${tier} \\d+ cards?$`) }).click();
+    // Un autre rang propose déjà la dernière place ; « First position » est désactivé (aria-disabled) quand on y est déjà.
+    const first = dialog(page).getByRole('button', { name: 'First position' });
+    if (position === 'first' && (await first.getAttribute('aria-disabled')) === null) await first.click();
+    await dialog(page).getByRole('button', { name: 'Move here' }).click();
+  }
   await expect(dialog(page)).toBeHidden();
 }
 
@@ -45,8 +50,13 @@ async function rankFromPool(page: Page, tier: string, n: number): Promise<number
  * Soulève une carte au clavier une fois la page immobile : le déplacement précédent fait défiler la page en
  * douceur jusqu'à la carte (focusCard), et dnd-kit mesure les rangs au moment où Espace soulève la carte.
  * Sous charge (CI), un défilement encore en cours faussait ces mesures : ArrowDown ne trouvait plus le rang suivant.
+ * La carte est d'abord centrée : collée au bord de l'écran, ArrowDown ferait défiler la page avant de la
+ * déplacer (comportement normal du capteur clavier de dnd-kit quand la cible n'est pas visible).
  */
 async function liftWithKeyboard(page: Page, card: Locator) {
+  await card.evaluate((el) => {
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
   await card.focus();
   await page.waitForFunction(
     () =>
@@ -76,7 +86,7 @@ async function watchDrag(page: Page) {
   await page.evaluate(() => {
     const w = window as unknown as { __dragged: boolean };
     w.__dragged = false;
-    const editor = document.querySelector('.editor');
+    const editor = document.querySelector('.los-ed');
     if (!editor) throw new Error('no editor');
     new MutationObserver(() => {
       if (editor.hasAttribute('data-dragging')) w.__dragged = true;
@@ -91,9 +101,10 @@ test.describe('editor (T08)', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await openEditor(page);
     await expect(page).toHaveTitle('Full Collection — League of Skins');
-    await expect(page.getByRole('heading', { level: 1, name: 'Full Collection' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'My Full Collection' })).toBeAttached();
+    await expect(page.getByRole('textbox', { name: 'Tier list title' })).toHaveValue('My Full Collection');
     for (const label of ['S', 'A', 'B', 'C', 'D']) await expect(page.getByRole('heading', { level: 2, name: `Tier ${label}` })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: /^Unranked 2,140 cards$/ })).toBeVisible();
+    await expect(unranked(page)).toHaveText('2140 cards');
     await expect(poolCards(page)).toHaveCount(48);
     // Nom accessible : nom, rareté s'il y en a une, place.
     await expect(poolCards(page).first()).toHaveAccessibleName(/^Aatrox, Base skin, Unranked$/);
@@ -114,17 +125,17 @@ test.describe('editor (T08)', () => {
     let fail = true;
     await page.route('**/catalog/current.json', (route) => (fail ? route.fulfill({ status: 503, body: '' }) : route.continue()));
     await page.goto('/edit/full');
-    await expect(page.getByRole('heading', { level: 1, name: 'The tier list could not open' })).toBeVisible();
-    await expect(page.getByRole('alert')).toContainText('HTTP 503');
+    await expect(page.getByRole('heading', { level: 1, name: 'Catalog unavailable' })).toBeVisible();
+    await expect(page.getByRole('alert')).toContainText('Your drafts are safe on this device');
     fail = false;
-    await page.getByRole('button', { name: 'Retry' }).click();
+    await page.getByRole('button', { name: 'Try again' }).click();
     await expect(poolCards(page).first()).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1, name: 'Full Collection' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'My Full Collection' })).toBeAttached();
   });
 
   test('best mode: one card per champion with its base skin', async ({ page }) => {
     await openEditor(page, '/edit/best');
-    await expect(page.getByRole('heading', { level: 2, name: /^Unranked 173 cards$/ })).toBeVisible();
+    await expect(unranked(page)).toHaveText('173 cards');
     await expect(poolCards(page).first()).toHaveAccessibleName('Aatrox, Base skin, Unranked');
   });
 });
@@ -144,8 +155,8 @@ test.describe('mouse', () => {
     await page.mouse.move(box.x + 43, box.y + 52); // < 6 px : reste un clic
     await page.mouse.up();
     await expect(dialog(page)).toBeVisible();
-    await expect(dialog(page)).toHaveAccessibleName('Move Aatrox');
-    await expect(dialog(page).getByRole('radio', { name: /^S 0 cards$/ })).toBeFocused();
+    await expect(dialog(page)).toHaveAccessibleName('Move Aatrox (base skin)');
+    await expect(dialog(page).getByRole('button', { name: /^S 0 cards$/ })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toBeHidden();
     await expect(card).toBeFocused();
@@ -163,16 +174,16 @@ test.describe('mouse', () => {
     await page.mouse.move(from.x + 40, from.y + 50);
     await page.mouse.down();
     await page.mouse.move(from.x + 50, from.y + 50, { steps: 2 });
-    await expect(page.locator('.card--overlay')).toBeVisible();
+    await expect(page.locator('.los-card.is-overlay')).toBeVisible();
     // Sur la gauche de la 2e carte de S : le fantôme s'insère entre a et b.
     await page.mouse.move(over.x + 12, over.y + over.height / 2, { steps: 15 });
-    await expect(tierList(page, 'S').locator('.card-slot[data-ghost]')).toHaveCount(1);
-    await expect(tierList(page, 'S').locator('.card-slot[data-ghost]')).toHaveCSS('width', '96px');
+    await expect(tierList(page, 'S').locator('.los-card.is-ghost')).toHaveCount(1);
+    await expect(tierList(page, 'S').locator('.los-card.is-ghost')).toHaveCSS('width', '96px');
     await page.mouse.up();
 
     // Rebond cyan sur la carte déposée, une fois la carte flottante revenue à sa place.
-    await expect(page.locator(`[data-card-key="${key}"]`)).toHaveAttribute('data-dropped', 'true');
-    await expect(page.locator('.card--overlay')).toHaveCount(0);
+    await expect(page.locator('.los-card.is-dropped').locator(`[data-card-key="${key}"]`)).toHaveCount(1);
+    await expect(page.locator('.los-card.is-overlay')).toHaveCount(0);
     expect(await keysIn(tierCards(page, 'S'))).toEqual([a, key, b]);
     // Le clic qui suit le dépôt n'ouvre pas le dialogue.
     await expect(dialog(page)).toBeHidden();
@@ -199,10 +210,10 @@ test.describe('mouse', () => {
     await page.mouse.down();
     await page.mouse.move(src.x + 52, src.y + 50, { steps: 2 });
     await page.mouse.move(pool.x + pool.width / 2, pool.y + 60, { steps: 20 });
-    await expect(page.locator('.pool[data-returning]')).toHaveCount(1);
+    await expect(page.locator('.los-pool.is-drop-pool')).toHaveCount(1);
     await page.mouse.up();
     expect(await keysIn(tierCards(page, 'S'))).toEqual([c, a]);
-    await expect(page.getByRole('heading', { level: 2, name: /^Unranked 2,138 cards$/ })).toBeVisible();
+    await expect(unranked(page)).toHaveText('2138 cards');
   });
 });
 
@@ -255,7 +266,7 @@ test.describe('touch', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 100);
     expect(await dragged()).toBe(false);
     await expect(dialog(page)).toBeHidden();
-    await expect(page.getByRole('heading', { level: 2, name: /^Unranked 2,140 cards$/ })).toBeVisible();
+    await expect(unranked(page)).toHaveText('2140 cards');
   });
 
   test('a tap opens Move to…; a 200 ms press then a move drags the card to another tier', async ({ page }) => {
@@ -284,7 +295,7 @@ test.describe('touch', () => {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(x, y) });
       await page.waitForTimeout(16);
     }
-    await expect(page.locator('.card--overlay')).toBeVisible();
+    await expect(page.locator('.los-card.is-overlay')).toBeVisible();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     expect(await keysIn(tierCards(page, 'A'))).toEqual([key]);
     await expect(tierCards(page, 'S')).toHaveCount(0);
@@ -298,13 +309,13 @@ test.describe('keyboard', () => {
     const [a, b] = await rankFromPool(page, 'S', 2);
     const first = tierCards(page, 'S').first();
     await liftWithKeyboard(page, first);
-    await expect(page.locator('.card--overlay')).toBeVisible();
+    await expect(page.locator('.los-card.is-overlay')).toBeVisible();
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('Picked up');
     await page.keyboard.press('ArrowRight');
     // dnd-kit calcule la cible au rendu suivant : on attend qu'elle soit annoncée avant de déposer.
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('is over tier S, position 2 of 2');
     await page.keyboard.press('Space');
-    await expect(page.locator('.card--overlay')).toHaveCount(0);
+    await expect(page.locator('.los-card.is-overlay')).toHaveCount(0);
     expect(await keysIn(tierCards(page, 'S'))).toEqual([b, a]);
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('dropped in tier S, position 2 of 2');
     // Le dépôt au clavier n'ouvre pas le dialogue.
@@ -317,8 +328,8 @@ test.describe('keyboard', () => {
     await liftWithKeyboard(page, tierCards(page, 'S').first());
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('Picked up');
     await page.keyboard.press('ArrowDown');
-    await expect(page.locator('.tier[data-targeted]')).toHaveCount(1);
-    await expect(tierList(page, 'A').locator('.card-slot[data-ghost]')).toHaveCount(1);
+    await expect(page.locator('.los-tier-items.is-drop-row')).toHaveCount(1);
+    await expect(tierList(page, 'A').locator('.los-card.is-ghost')).toHaveCount(1);
     await page.keyboard.press('Escape');
     expect(await keysIn(tierCards(page, 'S'))).toEqual([a]);
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('Move cancelled');
@@ -326,7 +337,7 @@ test.describe('keyboard', () => {
     await liftWithKeyboard(page, tierCards(page, 'S').first());
     await expect(page.locator('[id^="DndLiveRegion"]')).toContainText('Picked up');
     await page.keyboard.press('ArrowDown');
-    await expect(tierList(page, 'A').locator('.card-slot[data-ghost]')).toHaveCount(1);
+    await expect(tierList(page, 'A').locator('.los-card.is-ghost')).toHaveCount(1);
     await page.keyboard.press('Enter');
     expect(await keysIn(tierCards(page, 'A'))).toEqual([a]);
     await expect(tierCards(page, 'S')).toHaveCount(0);
@@ -343,17 +354,19 @@ test.describe('keyboard', () => {
     await expect(tierList(page, 'D')).not.toBeInViewport();
     await page.keyboard.press('Enter');
     await expect(dialog(page)).toBeVisible();
-    await page.keyboard.press('ArrowDown'); // S → A : les radios se parcourent aux flèches
-    await dialog(page).getByRole('radio', { name: /^D 3 cards$/ }).check();
-    await expect(dialog(page).getByRole('status')).toHaveText('4 of 4');
-    await dialog(page).getByRole('button', { name: 'First' }).click();
-    await expect(dialog(page).getByRole('status')).toHaveText('1 of 4');
-    await dialog(page).getByRole('button', { name: 'Last' }).click();
-    await dialog(page).getByRole('button', { name: 'Move to D' }).click();
+    await expect(dialog(page).getByRole('button', { name: /^S 0 cards$/ })).toBeFocused();
+    await dialog(page).getByRole('button', { name: /^D 3 cards$/ }).click();
+    await expect(dialog(page).getByRole('button', { name: /^D 3 cards$/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(dialog(page).getByRole('status')).toHaveText('Position 4 of 4');
+    await dialog(page).getByRole('button', { name: 'First position' }).click();
+    await expect(dialog(page).getByRole('status')).toHaveText('Position 1 of 4');
+    await dialog(page).getByRole('button', { name: 'Last position' }).click();
+    await dialog(page).getByRole('button', { name: 'Move here' }).click();
     await expect(dialog(page)).toBeHidden();
 
-    expect(await keysIn(tierCards(page, 'D'))).toEqual([...d, key]);
-    await expect(page.getByRole('status').filter({ hasText: /moved to D, 4 of 4$/ })).toBeVisible();
+    await expect.poll(() => keysIn(tierCards(page, 'D'))).toEqual([...d, key]);
+    // Prototype : le déplacement est annoncé (région invisible), sans toast.
+    await expect(page.locator('.los-sr[aria-live]')).toHaveText(/moved to tier D, position 4 of 4\.$/);
     const moved = tierCards(page, 'D').nth(3);
     await expect(moved).toBeFocused();
     await expect(moved).toBeInViewport();
@@ -373,22 +386,21 @@ test.describe('tier menu', () => {
   test('deleting S with 3 cards asks, returns them to Unranked, and Undo puts them back in order', async ({ page }) => {
     await openEditor(page);
     const keys = await rankFromPool(page, 'S', 3);
-    await expect(page.getByRole('heading', { level: 2, name: /^Unranked 2,137 cards$/ })).toBeVisible();
+    await expect(unranked(page)).toHaveText('2137 cards');
 
     await page.getByRole('button', { name: 'Edit tier S' }).click();
     await expect(dialog(page)).toHaveAccessibleName('Edit tier S');
     expect(await axeBlocking(page)).toEqual([]);
     await dialog(page).getByRole('button', { name: 'Delete tier' }).click();
-    await expect(dialog(page)).toHaveAccessibleName('Delete tier S?');
-    await expect(dialog(page)).toContainText('3 cards will return to Unranked');
-    await expect(dialog(page).getByRole('button', { name: 'Keep tier' })).toBeFocused();
-    await dialog(page).getByRole('button', { name: 'Delete tier' }).click();
+    await expect(dialog(page).getByRole('alert')).toContainText('3 cards will return to Unranked. You can undo this right after.');
+    await expect(dialog(page).getByRole('button', { name: 'Delete and unrank cards' })).toBeFocused();
+    await dialog(page).getByRole('button', { name: 'Delete and unrank cards' }).click();
     await expect(dialog(page)).toBeHidden();
 
     await expect(tierList(page, 'S')).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 2, name: /^Unranked 2,140 cards$/ })).toBeVisible();
+    await expect(unranked(page)).toHaveText('2140 cards');
     await expect(page.getByRole('button', { name: 'Edit tier A' })).toBeFocused();
-    const toast = page.getByRole('status').filter({ hasText: 'Tier S deleted · 3 cards unranked' });
+    const toast = page.locator('.los-toast').filter({ hasText: 'Tier S deleted. 3 cards returned to Unranked.' });
     await expect(toast).toBeVisible();
     await toast.getByRole('button', { name: 'Undo' }).click();
 
@@ -403,15 +415,15 @@ test.describe('tier menu', () => {
     const name = dialog(page).getByRole('textbox', { name: 'Name' });
     await expect(name).toBeFocused();
     await name.fill('God tier');
-    await dialog(page).getByRole('radio', { name: 'Mint' }).check();
-    await dialog(page).getByRole('button', { name: 'Move down' }).click();
-    await expect(dialog(page)).toContainText('Position 2 of 5');
-    await dialog(page).getByRole('button', { name: 'Done' }).click();
+    await dialog(page).getByRole('button', { name: 'Mint' }).click();
+    await expect(dialog(page).getByRole('button', { name: 'Mint' })).toHaveAttribute('aria-pressed', 'true');
+    await dialog(page).getByRole('button', { name: 'Move tier down' }).click();
+    await dialog(page).getByRole('button', { name: 'Close' }).click();
     await expect(dialog(page)).toBeHidden();
 
     const headings = page.getByRole('heading', { level: 2, name: /^Tier / });
     await expect(headings).toHaveText(['Tier A', 'Tier God tier', 'Tier B', 'Tier C', 'Tier D']);
-    await expect(page.locator('.tier').nth(1).locator('.tier__label')).toHaveCSS('background-color', 'rgb(142, 214, 184)');
+    await expect(page.locator('.los-tier').nth(1).locator('.los-tier-label')).toHaveCSS('background-color', 'rgb(142, 214, 184)');
     await expect(page.getByRole('button', { name: 'Edit tier God tier' })).toBeFocused();
 
     // Un nom vide n'est jamais enregistré.
@@ -435,7 +447,7 @@ test.describe('layout', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const tops = await tierCards(page, 'S').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     const perRow = tops.filter((t) => t === tops[0]).length;
-    const box = await tierCards(page, 'S').first().boundingBox();
+    const box = await tierList(page, 'S').locator('.los-card-art').first().boundingBox();
     if (isMobile) {
       expect(perRow).toBe(3);
       expect([box?.width, box?.height]).toEqual([66, 84]);

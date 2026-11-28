@@ -1,32 +1,25 @@
 import { useSyncExternalStore } from 'react';
 import { getSaveStatus, subscribeSaveStatus } from '../data/storage.ts';
-import './SaveStatus.css';
 
 /**
- * État de sauvegarde de l'en-tête (T11, design.md : `role=status`).
- * Le texte annoncé ne change qu'entre « Saved » et l'erreur : un lecteur d'écran n'entend pas « Saved »
- * après chaque déplacement. Chaque écriture fait seulement pulser la pastille (décorative).
- * `editor` : visible dans l'éditeur ; ailleurs, seule l'erreur s'affiche.
+ * État de sauvegarde de la barre (T11, maquette : .los-save). Dans l'éditeur : « Saved on this device » dès
+ * la première écriture ; l'erreur s'affiche sur toutes les pages. Le texte long est visuel (masqué sous
+ * 700 px) ; la version courte, toujours présente, est celle que lisent les lecteurs d'écran.
  */
 export function SaveStatus({ editor }: { editor: boolean }) {
   const { state, saves } = useSyncExternalStore(subscribeSaveStatus, getSaveStatus, getSaveStatus);
   const error = state === 'error';
-  const visible = error || (editor && state === 'saved');
+  if (!error && !(editor && state === 'saved')) return null;
   return (
-    <p className="save-status" role="status" data-state={state} data-visible={visible || undefined}>
-      {visible && (
-        <>
-          <span className="save-status__dot" aria-hidden="true" key={error ? 'error' : saves} />
-          {error ? (
-            <span className="save-status__text">
-              <strong>Not saved</strong>
-              <span className="save-status__detail"> — browser storage is unavailable. Keep this tab open.</span>
-            </span>
-          ) : (
-            <span className="save-status__text">Saved</span>
-          )}
-        </>
-      )}
-    </p>
+    <span className={error ? 'los-save is-error' : 'los-save'} role="status" data-saves={saves}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d={error ? 'M12 7.5v5.5M12 16v.3' : 'M8 12.3l2.7 2.7L16 9.7'} />
+      </svg>
+      <span className="los-save-long" aria-hidden="true">
+        {error ? 'Not saved — browser storage is unavailable. Keep this tab open.' : 'Saved on this device'}
+      </span>
+      <span className="los-sr">{error ? 'Not saved: browser storage unavailable' : 'Saved on this device'}</span>
+    </span>
   );
 }

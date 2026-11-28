@@ -1,9 +1,8 @@
-import '@fontsource/cinzel/latin-700.css';
 import '@fontsource/barlow-semi-condensed/latin-600.css';
 import '@fontsource/barlow-semi-condensed/latin-700.css';
 import '@fontsource-variable/inter/wght.css';
-import './ui/tokens.css';
-import './ui/base.css';
+import './ui/los.css';
+import './ui/app.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

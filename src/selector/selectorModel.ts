@@ -31,7 +31,7 @@ export const isSelectorMode = (mode: string): mode is SelectorMode =>
 export interface SelectorRow {
   readonly id: SelectorId;
   readonly label: string;
-  /** « 39 skins · 27 champions », « 14 skins ». */
+  /** Maquette : « 27 champions · 39 skins » (gammes), « 3 skins · 3 champions » (raretés), « 14 skins » (champions). */
   readonly meta: string;
   /** Texte cherchable, normalisé (`norm`). */
   readonly hay: string;
@@ -62,9 +62,10 @@ export function familiesOfDrafts(keys: Iterable<string>): FamilyId[] {
 }
 
 /**
- * Lignes du sélecteur. Skin Lines : familles proposées (`listed`, au-dessus du seuil ou épinglées)
- * plus `extraFamilies` (brouillons existants, périmètre de l'URL), par nom. Champions : par nom.
- * Raretés : de Transcendent à Standard, avec leurs compteurs.
+ * Lignes du sélecteur (maquette : Skin Lines / Skin Rarity / Selected Champions selector). Skin Lines : familles
+ * proposées (`listed`, au-dessus du seuil ou épinglées) plus `extraFamilies` (brouillons existants, périmètre
+ * de l'URL), de la plus large (nombre de champions) à la plus étroite. Champions : par nom. Raretés : de
+ * Transcendent à Standard, sans celles qui n'ont aucun skin.
  */
 export function selectorRows(catalog: Catalog, mode: SelectorMode, extraFamilies: Iterable<FamilyId> = []): readonly SelectorRow[] {
   const extra = mode === 'lines' ? [...new Set(extraFamilies)].sort() : [];
@@ -84,11 +85,13 @@ export function selectorRows(catalog: Catalog, mode: SelectorMode, extraFamilies
         .map((f) => ({
           id: f.id,
           label: f.name,
-          meta: statsLabel(f.skinCount, f.championCount),
+          meta: `${plural(f.championCount, 'champion')} · ${plural(f.skinCount, 'skin')}`,
+          champions: f.championCount,
           hay: [norm(f.name), norm(f.id)].join(' '),
           ...(f.listed ? {} : { belowThreshold: true }),
         }))
-        .sort((a, b) => collator.compare(a.label, b.label) || (a.id < b.id ? -1 : 1));
+        .sort((a, b) => b.champions - a.champions || collator.compare(a.label, b.label) || (a.id < b.id ? -1 : 1))
+        .map(({ id, label, meta, hay, belowThreshold }) => ({ id, label, meta, hay, ...(belowThreshold ? { belowThreshold } : {}) }));
       break;
     }
     case 'single':
@@ -108,10 +111,9 @@ export function selectorRows(catalog: Catalog, mode: SelectorMode, extraFamilies
         .sort((a, b) => collator.compare(a.label, b.label) || a.id - b.id);
       break;
     case 'rarity':
-      rows = RARITIES.map((r) => {
-        const s = scopeStats(catalog, { mode: 'rarity', scope: [r.id] });
-        return { id: r.id, label: r.label, meta: statsLabel(s.cards, s.champions), hay: norm(r.label), rarity: r.id };
-      });
+      rows = RARITIES.map((r) => ({ r, s: scopeStats(catalog, { mode: 'rarity', scope: [r.id] }) }))
+        .filter(({ s }) => s.cards > 0)
+        .map(({ r, s }) => ({ id: r.id, label: r.label, meta: statsLabel(s.cards, s.champions), hay: norm(r.label), rarity: r.id }));
       break;
   }
   const frozen = Object.freeze(rows);
@@ -162,9 +164,9 @@ export function initialPick(catalog: Catalog, mode: SelectorMode, scopeParam: st
   return mode === 'single' ? ids.slice(0, 1) : ids;
 }
 
-/** Aperçu du sélecteur : les `n` premières cartes, des raretés les plus hautes aux bases (tri Rarity de la réserve). */
+/** Aperçu du sélecteur (maquette : 16 vignettes) : les `n` premières cartes, par champion puis par numéro de skin. */
 export function previewOf(catalog: Catalog, sel: Selection, n = 16): readonly CardView[] {
-  const view = pool(newDraft(catalog, sel.mode, sel.scope), catalog, { sort: 'rarity' });
+  const view = pool(newDraft(catalog, sel.mode, sel.scope), catalog, { sort: 'az' });
   const out: CardView[] = [];
   for (const g of view.groups) {
     for (const c of g.items) {

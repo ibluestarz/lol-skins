@@ -234,18 +234,18 @@ describe('memoization, stats and titles', () => {
   });
 
   it.each([
-    ['full', [], 'Full Collection'],
-    ['best', [], 'Best Skin per Champion'],
-    ['single', [NOCTURNE], 'Nocturne'],
-    ['multi', [FIZZ, SWAIN], 'Swain + Fizz'],
+    ['full', [], 'My Full Collection'],
+    ['best', [], 'My Best Skin per Champion'],
+    ['single', [NOCTURNE], 'Nocturne skins'],
+    ['multi', [FIZZ, SWAIN], 'Fizz + Swain'],
     ['lines', ['star-guardian', 'project'], 'PROJECT + Star Guardian'],
-    ['rarity', ['mythic', 'ultimate'], 'Ultimate + Mythic'],
+    ['rarity', ['mythic', 'ultimate'], 'Ultimate + Mythic skins'],
   ] as const)('default title of %s %j is %s', (mode, scope, title) => {
     expect(defaultTitle(catalog, canonicalize(catalog, mode, scope))).toBe(title);
   });
 
   it('falls back to the raw id for a title outside the catalogue', () => {
-    expect(defaultTitle(catalog, { mode: 'single', scope: [998] })).toBe('998');
+    expect(defaultTitle(catalog, { mode: 'single', scope: [998] })).toBe('998 skins');
     expect(defaultTitle(catalog, { mode: 'lines', scope: ['gone'] })).toBe('gone');
   });
 });

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnnounceContext, ToastContext, type ToastOptions } from './context.ts';
-import './Toast.css';
 
 const DEFAULT_DURATION = 8000;
 const EXIT_MS = 200;
@@ -49,10 +48,10 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     <AnnounceContext value={announce}>
       <ToastContext value={showToast}>
         {children}
-        <div className="visually-hidden" aria-live="polite" aria-atomic="true">
+        <div className="los-sr" aria-live="polite" aria-atomic="true">
           {announcement}
         </div>
-        <div className="toast-region" role="status" aria-live="polite">
+        <div role="status" aria-live="polite">
           {toast && <Toast key={toast.id ?? toast.key} toast={toast} onDismiss={dismiss} onGone={() => { setToast(null); }} />}
         </div>
       </ToastContext>
@@ -107,13 +106,12 @@ function Toast({ toast, onDismiss, onGone }: { toast: ActiveToast; onDismiss: ()
   }, [paused, toast.leaving, toast.key, onDismiss, onGone]);
 
   return (
-    <div ref={ref} className="toast" data-leaving={toast.leaving || undefined}>
-      <span className="toast__dot" aria-hidden="true" />
-      <p className="toast__message" key={toast.key}>{toast.message}</p>
+    <div ref={ref} className="los-toast" data-leaving={toast.leaving || undefined}>
+      <span key={toast.key}>{toast.message}</span>
       {toast.action && (
         <button
           type="button"
-          className="toast__action"
+          className="los-btn"
           onClick={() => {
             toast.action?.onAction();
             onDismiss();
@@ -122,9 +120,9 @@ function Toast({ toast, onDismiss, onGone }: { toast: ActiveToast; onDismiss: ()
           {toast.action.label}
         </button>
       )}
-      <button type="button" className="toast__close" aria-label="Dismiss notification" onClick={onDismiss}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <button type="button" className="los-clear" aria-label="Dismiss message" onClick={onDismiss}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
     </div>

@@ -95,3 +95,13 @@ Les maquettes canvas (Lines-Select, Lines-Editor, Multi-SwainFizz, Mobile-Select
 - **T12** : `selectorRows` et `previewOf` sont mémoïsés par catalogue ; précharger `loadCatalog()` depuis l'accueil profite aussi aux sélecteurs.
 - **T13** : E3, E4 et E9 sont dans `tests/e2e/selector.spec.ts`. À vérifier à la main : Espace pressé pendant un défilement doux (C13), barre de réserve non collante sous 700 px (C12), lecteurs d'écran sur le tri segmenté et le résumé du sélecteur.
 
+
+## Alignement sur la maquette (28/11/2026)
+
+Les vues « Skin Lines selector », « Skin Rarity selector », « Mobile — champion selector » et les éditeurs à périmètre remplacent la mise en page de T09 (`design/claude/LEAGUE OF SKINS.html`) :
+
+- **Sélecteurs** : lien « All tier lists », panneau « Find a skin line » (liste à cases, gammes de la plus large à la plus étroite, « 27 champions · 39 skins »), panneau « Your selection » (pastilles amovibles, « 72 skins across 2 skin lines », 16 vignettes avec badge de gamme ou de rareté, « + 56 more in this selection », bouton « Create tier list » ou « Open tier list », note sur les brouillons voisins). Raretés sans skin masquées.
+- **Barre de périmètre** : « Edit skin lines », « Edit champions », « Change champion », « Edit rarities ». « Add champions » est gardé pour Single Champion (C4).
+- **Réserve** : tri et filtre de rareté en listes déroulantes (C6 confirmé ; toutes les raretés, puis « Base skins »). « Group by champion » est masqué en mode Best et avec le tri Rarity. La barre colle en bas de l'écran au-dessus de 700 px et défile avec la page en dessous (C12 confirmé).
+- **Badge de gamme** : « Star Guardian · PROJECT » (toutes les gammes cochées), en tête du nom accessible (C8 revu : ordre visible = ordre du nom, même sans sous-titre sous 700 px).
+- E3, E4 et E9 gardent leurs assertions, adaptées aux nouveaux libellés.

@@ -4,26 +4,36 @@ import { type KeyboardEvent, memo, type MouseEvent, useContext, useState } from 
 import { imageUrl } from '../catalog/images.ts';
 import type { CardKey, CardView, ModeId, UnavailableCard } from '../domain/index.ts';
 import { CardBadgeContext } from './cardBadge.ts';
-import { cardLabel, cardText, initials } from './cardText.ts';
+import { cardLabel, cardText, cardTitle, initials } from './cardText.ts';
 import { cardDndId } from './dnd.ts';
 import { RarityIcon } from './RarityIcon.tsx';
-import './Card.css';
 
 interface CardFaceProps {
   mode: ModeId;
   view: CardView | UnavailableCard;
 }
 
-/** Illustration, nom et rareté. Sert aussi à la carte flottante pendant un glisser (DragOverlay). */
+/**
+ * Contenu d'une carte (maquette : .los-card-art, .los-card-name, .los-card-sub) : loading screen recadré,
+ * badge de gamme, gemme de rareté (ou masque des bases), nom sur deux lignes et sous-titre.
+ * Sert aussi à la carte flottante pendant un glisser (DragOverlay).
+ */
 export const CardFace = memo(function CardFace({ mode, view }: CardFaceProps) {
   const badgeOf = useContext(CardBadgeContext);
   if (!view.available) {
     return (
-      <span className="card__face card__face--missing">
-        <span className="card__caption">
-          <span className="card__name">Unavailable entry</span>
+      <>
+        <span className="los-card-art" aria-hidden="true">
+          <span className="los-ph" style={{ background: 'var(--surface2)', color: 'var(--muted)' }}>
+            <span className="los-ph-mono">?</span>
+            <span className="los-ph-note">Unavailable</span>
+          </span>
         </span>
-      </span>
+        <span className="los-card-name">Unavailable entry</span>{' '}
+        <span className="los-card-sub">
+          <span className="los-rar">No longer in the catalog</span>
+        </span>
+      </>
     );
   }
   const text = cardText(mode, view);
@@ -32,71 +42,70 @@ export const CardFace = memo(function CardFace({ mode, view }: CardFaceProps) {
   // Noms du catalogue (Riot) : noms propres, jamais traduits automatiquement (`translate="no"`).
   const subIsName = mode === 'best' && !view.skin.isBase;
   return (
-    <span className="card__face">
-      {/* `key` : un autre skin (mode best) repart d'un état « image chargée ». */}
-      <CardArt key={src} src={src} fallback={initials(view.champion.name)} />
-      <span className="card__caption">
-        <RarityIcon rarity={text.rarity} base={view.skin.isBase} className="card__rarity" />
-        <span className="card__name" translate="no">
-          {text.title}
-        </span>
-        {/* Espace entre nom et sous-titre : le texte visible « Aatrox Base skin » figure dans le nom accessible (WCAG 2.5.3). */}
-        {text.subtitle && (
-          <>
-            {' '}
-            <span className="card__sub" translate={subIsName ? 'no' : undefined}>
-              {text.subtitle}
-            </span>
-          </>
-        )}
+    <>
+      <span className="los-card-art" aria-hidden="true">
+        {/* `key` : un autre skin (mode best) repart d'un état « image chargée ». */}
+        <CardArt key={src} src={src} mono={initials(view.champion.name)} />
+        <RarityIcon rarity={text.rarity} base={view.skin.isBase} className="los-ri" />
       </span>
-      {/* Après la légende dans le DOM (affiché en haut par CSS) : le texte visible suit l'ordre du nom accessible (WCAG 2.5.3). */}
+      {/* Badge de gamme (en haut à gauche de l'illustration à l'écran) : en tête du texte, comme en tête du nom
+          accessible (WCAG 2.5.3 : le texte visible suit l'ordre du nom, y compris sous 700 px sans sous-titre). */}
       {badge && (
-        <>
-          {' '}
-          <span className="card__badge" translate="no">
-            {badge}
-          </span>
-        </>
+        <span className="los-badge" translate="no">
+          {badge}
+        </span>
       )}
-      <span className="card__grip" aria-hidden="true">
-        <svg viewBox="0 0 16 16" width="14" height="14" focusable="false">
-          <path d="M5 4.5 2 8l3 3.5M11 4.5 14 8l-3 3.5M2.5 8h11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+      {badge && ' '}
+      <span className="los-card-name" translate="no">
+        {text.title}
       </span>
-    </span>
+      {/* Espace entre nom et sous-titre : le texte visible « Aatrox Base skin » figure dans le nom accessible (WCAG 2.5.3). */}
+      {text.subtitle && ' '}
+      {text.subtitle && (
+        <span className="los-card-sub">
+          <span className="los-rar" translate={subIsName ? 'no' : undefined}>
+            {text.subtitle}
+          </span>
+        </span>
+      )}
+    </>
   );
 });
 
-function CardArt({ src, fallback }: { src: string; fallback: string }) {
-  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  if (state === 'failed') {
+/** Illustration ; si elle ne charge pas, initiales et « Image unavailable » (maquette : State — image unavailable). */
+function CardArt({ src, mono }: { src: string; mono: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
     return (
-      <span className="card__art card__art--missing" aria-hidden="true">
-        {fallback}
+      <span className="los-ph" style={{ background: 'var(--surface2)', color: 'var(--muted)' }}>
+        <span className="los-ph-mono">{mono}</span>
+        <span className="los-ph-note">Image unavailable</span>
       </span>
     );
   }
   return (
-    <span className="card__art" data-state={state}>
-      <img
-        src={src}
-        alt=""
-        width={308}
-        height={560}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        onLoad={() => {
-          setState('ready');
-        }}
-        onError={() => {
-          setState('failed');
-        }}
-      />
-    </span>
+    <img
+      className="los-img"
+      src={src}
+      alt=""
+      width={308}
+      height={560}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      style={{ objectPosition: '50% 12%' }}
+      onError={() => {
+        setFailed(true);
+      }}
+    />
   );
 }
+
+const MoveIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
+  </svg>
+);
 
 interface SortableCardProps {
   cardKey: CardKey;
@@ -108,16 +117,18 @@ interface SortableCardProps {
   dropped: boolean;
   /** Action principale (clic, tap, Entrée) : MoveDialog, ou en mode best le sélecteur de skin (T10). */
   onActivate: (key: CardKey) => void;
+  /** Bouton « Move to… » de la carte (maquette : .los-card-move). */
+  onMove: (key: CardKey) => void;
   /** Vrai juste après un glisser : le clic qui suit le dépôt n'ouvre rien. */
   suppressClick: () => boolean;
 }
 
 /**
- * Carte déplaçable : un seul vrai `<button>` (un arrêt de tabulation par carte).
- * Souris : glisser au-delà de 6 px, sinon clic. Tactile : appui de 200 ms, sinon défilement normal.
- * Clavier : Entrée ouvre l'action, Espace soulève la carte (flèches, puis Espace ou Entrée pour déposer, Échap pour annuler).
+ * Carte déplaçable (maquette : .los-card). Le bouton principal porte le glisser : souris au-delà de 6 px, sinon
+ * clic ; tactile après un appui de 200 ms ; clavier : Entrée ouvre l'action, Espace soulève la carte (flèches,
+ * puis Espace ou Entrée pour déposer, Échap pour annuler). Le second bouton ouvre « Move to… ».
  */
-export const SortableCard = memo(function SortableCard({ cardKey, mode, view, place, dropped, onActivate, suppressClick }: SortableCardProps) {
+export const SortableCard = memo(function SortableCard({ cardKey, mode, view, place, dropped, onActivate, onMove, suppressClick }: SortableCardProps) {
   const badgeOf = useContext(CardBadgeContext);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: cardDndId(cardKey),
@@ -135,20 +146,20 @@ export const SortableCard = memo(function SortableCard({ cardKey, mode, view, pl
   const onKeyUp = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === ' ') event.preventDefault();
   };
+  const name = view.available ? cardText(mode, view).title : 'unavailable entry';
 
   return (
     <li
       ref={setNodeRef}
-      className="card-slot"
-      data-ghost={isDragging || undefined}
+      className={`los-card${dropped ? ' is-dropped' : ''}${isDragging ? ' is-ghost' : ''}`}
+      title={cardTitle(mode, view)}
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
       <button
         ref={setActivatorNodeRef}
         type="button"
-        className="card"
+        className="los-card-main"
         data-card-key={cardKey}
-        data-dropped={dropped || undefined}
         {...attributes}
         {...listeners}
         aria-label={cardLabel(mode, view, place, view.available ? badgeOf(view) : null)}
@@ -156,6 +167,20 @@ export const SortableCard = memo(function SortableCard({ cardKey, mode, view, pl
         onKeyUp={onKeyUp}
       >
         <CardFace mode={mode} view={view} />
+      </button>
+      {/* Raccourci souris de la maquette (visible au survol) : hors tabulation et masqué aux lecteurs d'écran,
+          qui ont déjà « Move to… » par Entrée sur la carte (ou par le sélecteur de skin en mode Best). */}
+      <button
+        type="button"
+        className="los-card-move"
+        aria-hidden="true"
+        title={`Move ${name} to…`}
+        tabIndex={-1}
+        onClick={() => {
+          onMove(cardKey);
+        }}
+      >
+        <MoveIcon />
       </button>
     </li>
   );
