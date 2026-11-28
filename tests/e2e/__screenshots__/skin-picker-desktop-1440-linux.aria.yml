@@ -1,0 +1,29 @@
+- dialog "Choose a skin for Swain":
+  - heading "Choose a skin for Swain" [level=2]
+  - paragraph: "/\\d+ skins, base skin first · Current: Base skin/"
+  - button "Close"
+  - list "Swain skins":
+    - listitem:
+      - button "Swain — Base skin Base skin Current choice"
+    - listitem:
+      - button "Northern Front Swain Standard"
+    - listitem:
+      - button "Bilgewater Swain Standard"
+    - listitem:
+      - button "Tyrant Swain Epic"
+    - listitem:
+      - button "Dragon Master Swain Epic"
+    - listitem:
+      - button "Hextech Swain Mythic"
+    - listitem:
+      - button "Crystal Rose Swain Epic"
+    - listitem:
+      - button "Winterblessed Swain Epic"
+    - listitem:
+      - button "Chosen of the Wolf Swain Epic"
+    - listitem:
+      - button "Prestige Chosen of the Wolf Swain Mythic"
+    - listitem:
+      - button "Fried Chicken King Swain Epic"
+  - text: Unranked · drag the card or use Move to place it.
+  - button "Move Swain to…"

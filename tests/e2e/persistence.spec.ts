@@ -3,61 +3,30 @@
 // Les callbacks de page.evaluate et addInitScript s'exécutent dans le navigateur.
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import {
+  alertdialog,
+  axeBlocking,
+  cardOf,
+  dialog,
+  expect,
+  keysIn,
+  openEditor,
+  poolCards,
+  rankFirst,
+  saveStatus,
+  STORE_KEY,
+  storedDraft,
+  test,
+  tierCards,
+  toast,
+} from './support/index.ts';
 
-const STORE_KEY = 'league-of-skins:v1';
 const PRESTIGE_FUZZ = 105015;
 const NEW_SKIN = 105099;
-
-const tierList = (page: Page, label: string) => page.getByRole('list', { name: `Tier ${label}`, exact: true });
-const tierCards = (page: Page, label: string) => tierList(page, label).getByRole('button');
-const poolCards = (page: Page) => page.getByRole('list', { name: /^Unranked/ }).getByRole('button');
-const cardOf = (page: Page, key: number) => page.locator(`[data-card-key="${key}"]`);
-const dialog = (page: Page) => page.getByRole('dialog');
-const alertdialog = (page: Page) => page.getByRole('alertdialog');
-const toast = (page: Page) => page.locator('.los-toast');
-const saveStatus = (page: Page) => page.locator('.los-save');
-const keysIn = async (list: Locator) => list.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-card-key'))));
-
-async function openEditor(page: Page, path: string) {
-  await page.goto(path);
-  await expect(page.locator('[data-card-key]').first()).toBeVisible();
-}
-
-/** « Move to… » : la première carte de la réserve, en dernier dans `tier`. */
-async function rankFirst(page: Page, tier: string): Promise<number> {
-  const card = poolCards(page).first();
-  const key = Number(await card.getAttribute('data-card-key'));
-  await card.click();
-  await expect(dialog(page)).toBeVisible();
-  await dialog(page).getByRole('button', { name: new RegExp(`^${tier} \\d+ cards?$`) }).click();
-  await dialog(page).getByRole('button', { name: 'Move here' }).click();
-  await expect(dialog(page)).toBeHidden();
-  return key;
-}
-
-/** Brouillon stocké (via le débounce de 300 ms) pour `key`. */
-async function storedDraft(page: Page, key: string) {
-  return page.waitForFunction(
-    ([storeKey, draftKey]) => {
-      const raw = localStorage.getItem(storeKey as string);
-      return raw ? (JSON.parse(raw) as { drafts: Record<string, unknown> }).drafts[draftKey as string] : undefined;
-    },
-    [STORE_KEY, key],
-  );
-}
-
-async function axeBlocking(page: Page) {
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
-  );
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
-}
+const RENAMED = 105004;
 
 test.describe('E1 — reload', () => {
-  test('a ranking and the theme survive a reload; the draft is announced once and shown on the home page', async ({ page }) => {
+  test('a ranking and the theme survive a reload; the draft is announced once and shown on the home page @smoke', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await openEditor(page, '/edit/single/Fizz');
     const a = await rankFirst(page, 'S');
@@ -99,6 +68,21 @@ test.describe('E1 — reload', () => {
   });
 });
 
+test.describe('E6 — image unavailable', () => {
+  test('a 404 portrait becomes a named card with “Image unavailable”; the other cards keep their art', async ({ page }) => {
+    // Après le bouchon par défaut des images : cette route-ci passe en premier.
+    await page.route('**/cdn/img/champion/loading/Fizz_0.jpg', (route) => route.fulfill({ status: 404, body: '' }));
+    await openEditor(page, '/edit/single/Fizz');
+    const base = cardOf(page, 105000);
+    await expect(base.locator('.los-ph-note')).toHaveText('Image unavailable');
+    await expect(base.locator('img')).toHaveCount(0);
+    await expect(base).toHaveAccessibleName('Fizz, Base skin, Unranked');
+    await expect(base).toContainText('Fizz');
+    await expect(cardOf(page, 105001).locator('img')).toHaveCount(1);
+    await expect(cardOf(page, 105001).locator('.los-ph-note')).toHaveCount(0);
+  });
+});
+
 test.describe('E6 — storage unavailable', () => {
   test('setItem throws: the error state shows, the work stays in memory and editing goes on', async ({ page }) => {
     await page.addInitScript(() => {
@@ -127,7 +111,7 @@ test.describe('E6 — storage unavailable', () => {
 });
 
 test.describe('E7 — patch change', () => {
-  test('a draft saved on 16.23.1 opens on 16.24.1 with its positions and choices', async ({ page }) => {
+  test('a draft saved on 16.23.1 opens on 16.24.1: added in Unranked, renamed in place, removed as Unavailable, choices kept', async ({ page }) => {
     const manifest = JSON.parse(readFileSync(new URL('../../public/catalog/current.json', import.meta.url), 'utf8')) as Record<string, unknown>;
     const catalog = JSON.parse(readFileSync(new URL(`../../public/catalog/${String(manifest.version)}/catalog.json`, import.meta.url), 'utf8')) as {
       version: string;
@@ -137,7 +121,8 @@ test.describe('E7 — patch change', () => {
       ...catalog,
       version: '16.24.1',
       skins: [
-        ...catalog.skins.filter((s) => s.id !== PRESTIGE_FUZZ),
+        // Supprimé (PRESTIGE_FUZZ), renommé (RENAMED : même ID, nouveau nom), ajouté (NEW_SKIN).
+        ...catalog.skins.filter((s) => s.id !== PRESTIGE_FUZZ).map((s) => (s.id === RENAMED ? { ...s, name: 'Renamed Test Fizz' } : s)),
         { id: NEW_SKIN, championId: 105, num: 99, name: 'Brand New Fizz', isBase: false, rarityId: 'epic', familyIds: [] },
       ],
     };
@@ -180,6 +165,9 @@ test.describe('E7 — patch change', () => {
     await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([PRESTIGE_FUZZ, 105000]);
     await expect.poll(() => keysIn(tierCards(page, 'A'))).toEqual([105004]);
     await expect(cardOf(page, PRESTIGE_FUZZ)).toHaveAccessibleName(/^Unavailable entry, /);
+    // La clé est l'ID : le skin renommé garde sa place, sous son nouveau nom.
+    await expect(cardOf(page, RENAMED)).toHaveAccessibleName(/^Renamed Test Fizz, .*tier A, position 1 of 1$/);
+    await expect(cardOf(page, RENAMED)).toContainText('Renamed Test Fizz');
     await expect(toast(page)).toContainText('Draft restored — 3 cards ranked. 1 entry is no longer in patch 16.24.1.');
     // La nouvelle clé arrive en réserve.
     await expect(cardOf(page, NEW_SKIN)).toBeVisible();

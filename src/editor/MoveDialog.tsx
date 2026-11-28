@@ -81,7 +81,6 @@ function MoveForm({ titleId, cardKey, draft, catalog, onMove, onClose }: Omit<Mo
                 type="button"
                 className="los-tp"
                 aria-pressed={dest === t.id}
-                aria-label={`${t.label} ${count}`}
                 data-autofocus={dest === t.id || undefined}
                 onClick={() => {
                   choose(t.id);
@@ -90,6 +89,7 @@ function MoveForm({ titleId, cardKey, draft, catalog, onMove, onClose }: Omit<Mo
                 <span className="los-tp-sw" style={{ background: t.color, color: TIER_INK }}>
                   {t.label}
                 </span>
+                {/* Nom accessible = texte visible (WCAG 2.5.3) : « S 2 cards ». L'espace est sans effet dans la grille. */}{' '}
                 <span className="los-tp-n">{count}</span>
               </button>
             );

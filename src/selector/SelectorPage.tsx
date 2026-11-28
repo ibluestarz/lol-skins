@@ -267,7 +267,7 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
           </div>
           {pickedRows.length === 0 && <p className="los-note">Nothing selected yet.</p>}
           <p className="los-count" aria-live="polite" aria-atomic="true">
-            <strong>{cards.toLocaleString('en')}</strong>
+            <strong>{cards}</strong>
             {countLabel(m, cards, selection ? selection.scope.length : 0)}
           </p>
           {multiAsSingle && <p className="los-note">One champion opens a Single Champion list. Add another to compare.</p>}
@@ -289,7 +289,7 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
               })}
             </div>
           )}
-          {cards > PREVIEW_SIZE && <p className="los-note">+ {(cards - PREVIEW_SIZE).toLocaleString('en')} more in this selection</p>}
+          {cards > PREVIEW_SIZE && <p className="los-note">+ {cards - PREVIEW_SIZE} more in this selection</p>}
           <div className="los-cta-row">
             <button type="submit" className="los-btn los-btn-primary" aria-disabled={selection ? undefined : true} aria-describedby={`${uid}-cta`}>
               {exists ? 'Open tier list' : 'Create tier list'}

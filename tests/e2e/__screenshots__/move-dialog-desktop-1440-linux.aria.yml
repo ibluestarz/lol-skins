@@ -1,0 +1,20 @@
+- dialog "Move Fizz (base skin)":
+  - heading "Move Fizz (base skin)" [level=2]
+  - paragraph: Currently in Unranked
+  - button "Close"
+  - group "Tier":
+    - text: ""
+    - button "S 0 cards" [pressed]
+    - button "A 0 cards"
+    - button "B 0 cards"
+    - button "C 0 cards"
+    - button "D 0 cards"
+  - group "Position":
+    - button "First position" [disabled]
+    - button "One position earlier" [disabled]
+    - status: Position 1 of 1
+    - button "One position later" [disabled]
+    - button "Last position" [disabled]
+  - button "Move here"
+  - button "Back to Unranked" [disabled]
+  - button "Cancel"

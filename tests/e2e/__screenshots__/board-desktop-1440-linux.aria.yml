@@ -1,0 +1,30 @@
+- list "Tiers":
+  - listitem:
+    - heading "Tier S" [level=2]
+    - list "Tier S":
+      - listitem "Atlantean Fizz — Standard":
+        - button "Atlantean Fizz, Standard, tier S, position 1 of 2": Atlantean Fizz Standard
+      - listitem "Fizz — Base skin":
+        - button "Fizz, Base skin, tier S, position 2 of 2": Fizz Base skin
+    - text: 2 cards
+    - button "Edit tier S"
+  - listitem:
+    - heading "Tier A" [level=2]
+    - list "Tier A"
+    - text: Empty
+    - button "Edit tier A"
+  - listitem:
+    - heading "Tier B" [level=2]
+    - list "Tier B"
+    - text: Empty
+    - button "Edit tier B"
+  - listitem:
+    - heading "Tier C" [level=2]
+    - list "Tier C"
+    - text: Empty
+    - button "Edit tier C"
+  - listitem:
+    - heading "Tier D" [level=2]
+    - list "Tier D"
+    - text: Empty
+    - button "Edit tier D"

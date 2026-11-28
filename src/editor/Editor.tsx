@@ -55,7 +55,7 @@ import { CardFace } from './Card.tsx';
 import { CardBadgeContext } from './cardBadge.ts';
 import { cardText, familyBadge } from './cardText.ts';
 import { commitDrop, containerOf, describePlace, describePosition, parseDndId, previewOver } from './dnd.ts';
-import { takeRestoreNotice, useDraft, useHistory } from './draftStore.ts';
+import { takeCarryNotice, takeRestoreNotice, useDraft, useHistory } from './draftStore.ts';
 import { type DialogsHandle, EditorDialogs } from './EditorDialogs.tsx';
 import type { MoveTarget } from './MoveDialog.tsx';
 import { Pool, POOL_RESULTS_ID } from './Pool.tsx';
@@ -90,7 +90,15 @@ const dropAnimation: DropAnimation = {
   sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: '0.35' } } }),
 };
 
-const fmt = (n: number): string => n.toLocaleString('en');
+/** Champ où le joueur tape (hors dialogue) : un retour de focus différé ne doit pas l'interrompre. */
+function isTypingTarget(el: Element | null): boolean {
+  if (!(el instanceof HTMLElement) || el.closest('dialog')) return false;
+  if (el instanceof HTMLTextAreaElement || el.isContentEditable) return true;
+  return el instanceof HTMLInputElement && ['text', 'search', 'email', 'url', 'tel', 'number', 'password'].includes(el.type);
+}
+
+/** Nombres sans séparateur de milliers, comme la maquette (« 2140 cards »). */
+const fmt = (n: number): string => String(n);
 
 const sameRanking = (a: Draft, b: Draft): boolean =>
   a.tiers.length === b.tiers.length &&
@@ -167,8 +175,13 @@ export function Editor({ catalog, selection }: EditorProps) {
     [nameOf],
   );
 
-  // Toast « Draft restored » à la première ouverture d'un brouillon stocké (une fois par session).
+  // Toasts d'ouverture (une fois par session) : brouillon reporté d'une autre sélection, ou restauré du stockage.
   useEffect(() => {
+    // Sélection inédite : rangs et placements communs repris de la précédente (texte du prototype).
+    if (takeCarryNotice(key)) {
+      toast({ id: 'restore', message: 'New selection: your tiers and shared placements were carried over.' });
+      return;
+    }
     const report = takeRestoreNotice(key);
     if (!report) return;
     const n = report.unavailable;
@@ -192,24 +205,37 @@ export function Editor({ catalog, selection }: EditorProps) {
     };
   }, [dropped]);
 
-  /** Focus (et défilement doux) sur une carte, où qu'elle soit maintenant : l'id `data-card-key` est stable. */
-  const focusCard = useCallback((key: CardKey) => {
+  /**
+   * Focus (et défilement doux) sur un élément, à l'image suivante. Si entre-temps le joueur a pris un champ de
+   * saisie (recherche de la réserve, titre), on ne le lui reprend pas : T13 a vu, sur WebKit, le retour du focus
+   * après « Move to… » voler la recherche qu'on venait de commencer à taper.
+   */
+  const focusLater = useCallback((find: () => HTMLElement | null) => {
+    const before = document.activeElement;
     requestAnimationFrame(() => {
-      const el = document.querySelector<HTMLElement>(`[data-card-key="${key}"]`);
+      const el = find();
       if (!el) return;
+      const now = document.activeElement;
+      if (now !== before && now !== el && isTypingTarget(now)) return;
       el.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
       el.focus({ preventScroll: true });
     });
   }, []);
 
-  const focusSelector = useCallback((selector: string) => {
-    requestAnimationFrame(() => {
-      const el = document.querySelector<HTMLElement>(selector);
-      if (!el) return;
-      el.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
-      el.focus({ preventScroll: true });
-    });
-  }, []);
+  /** Focus sur une carte, où qu'elle soit maintenant : l'id `data-card-key` est stable. */
+  const focusCard = useCallback(
+    (key: CardKey) => {
+      focusLater(() => document.querySelector<HTMLElement>(`[data-card-key="${key}"]`));
+    },
+    [focusLater],
+  );
+
+  const focusSelector = useCallback(
+    (selector: string) => {
+      focusLater(() => document.querySelector<HTMLElement>(selector));
+    },
+    [focusLater],
+  );
 
   const suppressClick = useCallback(() => performance.now() - lastDragEnd.current < CLICK_GUARD_MS, []);
 

@@ -1,8 +1,6 @@
 // Les callbacks de page.evaluate s'exécutent dans le navigateur.
 /// <reference lib="dom" />
-import { expect, test } from '@playwright/test';
-
-const STORAGE_KEY = 'league-of-skins:theme';
+import { expect, test, THEME_KEY as STORAGE_KEY } from './support/index.ts';
 
 test.describe('theme', () => {
   test.describe('follows the system when nothing is stored', () => {
@@ -20,7 +18,7 @@ test.describe('theme', () => {
     }
   });
 
-  test('one click switches, persists, keeps focus and scroll, and gives feedback', async ({ page }) => {
+  test('one click switches, persists, keeps focus and scroll, and gives feedback @smoke', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     const toggle = page.getByRole('button', { name: 'Switch to dark mode' });

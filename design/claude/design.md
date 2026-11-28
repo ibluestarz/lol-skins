@@ -90,3 +90,6 @@ Le CSS de la maquette est repris tel quel dans `src/ui/los.css` (classes `.los-*
 | Single Champion | « Change champion » | « Change champion » et « Add champions » | T09 C4 : passer à la comparaison depuis un champion seul |
 | Cases à cocher | Natives, claires dans les deux thèmes (pas de `color-scheme`) | Identiques (`color-scheme: light` sur ces cases) | Rendu de la maquette |
 | Undo | Bouton, sans Redo | Bouton Undo ; Redo au clavier seulement (Ctrl+Shift+Z, Ctrl+Y) | Fonction gardée sans changer l'écran |
+| Galerie de skins sous 700 px (T13) | La vue « Mobile — skin picker sheet » garde l'aperçu et serre la grille (noms coupés mot par mot) | Panneau bas, deux colonnes, sans aperçu | Intention écrite plus haut (« Sur mobile : panneau bas, grille à deux colonnes, sans aperçu ») et T10 ; le rendu de la maquette y est cassé |
+| Étiquette « Current choice », thème clair (T13) | Cyan #007C80 sur `--cyan-soft` : 4,37:1 | #006B6F pour ce seul texte : 5,5:1 | Contraste AA (axe) ; teinte inchangée |
+| État de chargement de l'éditeur (T13) | « 0 / 173 ranked » | « Loading the skin catalog… » | Le total n'est connu qu'avec le catalogue ; afficher 0 serait faux |

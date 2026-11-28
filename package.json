@@ -25,7 +25,8 @@
     "catalog:validate": "node scripts/validate-catalog.ts",
     "catalog:check-families": "node scripts/check-families.ts",
     "perf": "playwright test -c playwright.perf.config.ts",
-    "perf:lighthouse": "node scripts/perf/lighthouse.ts"
+    "perf:lighthouse": "node scripts/perf/lighthouse.ts",
+    "recette:visual": "playwright test -c playwright.recette.config.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",

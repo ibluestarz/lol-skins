@@ -1,0 +1,13 @@
+- navigation "Tier list modes":
+  - link "Best Skin per Champion One card per champion. Pick your favourite splash art for each, then rank them all. Open editor":
+    - /url: /edit/best
+  - link "Full Collection Every skin in the game, base skins included, each on its own card. Open editor":
+    - /url: /edit/full
+  - link "Skin Lines Merge one or more skin lines, like Star Guardian or PROJECT, into one list. Choose skin lines":
+    - /url: /select/lines
+  - link "Single Champion Every skin of one champion, from base skin to Prestige. Choose a champion":
+    - /url: /select/single
+  - link "Selected Champions Pick a few champions and rank all of their skins together. Choose champions":
+    - /url: /select/multi
+  - link "Skin Rarity Rank every skin of a rarity — all Mythic, Ultimate or Legendary skins. Choose rarities":
+    - /url: /select/rarity

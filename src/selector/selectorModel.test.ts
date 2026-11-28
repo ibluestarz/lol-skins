@@ -85,7 +85,7 @@ describe('toggle and resolvePick', () => {
 
   it('formats singular counts', () => {
     expect(statsLabel(1, 1)).toBe('1 skin · 1 champion');
-    expect(statsLabel(1006, 2)).toBe('1,006 skins · 2 champions');
+    expect(statsLabel(1006, 2)).toBe('1006 skins · 2 champions');
   });
 });
 

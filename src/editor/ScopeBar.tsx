@@ -11,6 +11,8 @@ interface Chip {
   readonly label: string;
 }
 
+const NAME_ORDER = new Intl.Collator('en', { sensitivity: 'base' });
+
 function chipsOf(catalog: Catalog, sel: Selection): Chip[] {
   const index = indexCatalog(catalog);
   switch (sel.mode) {
@@ -19,7 +21,10 @@ function chipsOf(catalog: Catalog, sel: Selection): Chip[] {
       return [];
     case 'single':
     case 'multi':
-      return sel.scope.map((id) => ({ id, label: index.champions.get(id)?.name ?? String(id) }));
+      // Ordre du titre (« Fizz + Swain ») et de la maquette : par nom, pas par identifiant (T13).
+      return sel.scope
+        .map((id) => ({ id, label: index.champions.get(id)?.name ?? String(id) }))
+        .sort((a, b) => NAME_ORDER.compare(a.label, b.label));
     case 'lines':
       return sel.scope.map((id) => ({ id, label: index.families.get(id)?.name ?? id }));
     case 'rarity': {

@@ -1,7 +1,6 @@
 // Les callbacks de page.evaluate s'exécutent dans le navigateur.
 /// <reference lib="dom" />
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { axeBlocking, expect, type Page, test } from './support/index.ts';
 import { LEGAL_JIBBER_JABBER_NOTICE, RIOT_NOTICE, SOURCE_CREDITS } from '../../src/legal.ts';
 
 /** Ordre de lecture attendu (grande carte, 2 × 2, bandeau) et destination de chaque carte. */
@@ -18,13 +17,8 @@ function modeCards(page: Page) {
   return page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link');
 }
 
-async function axeBlocking(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-}
-
 test.describe('home', () => {
-  test('renders the brand, the prompt and six mode cards in reading order', async ({ page }) => {
+  test('renders the brand, the prompt and six mode cards in reading order @smoke', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');

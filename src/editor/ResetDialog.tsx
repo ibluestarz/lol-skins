@@ -20,7 +20,7 @@ export function ResetDialog({ open, draft, onConfirm, onClose }: ResetDialogProp
   const text =
     n === 1
       ? 'The 1 ranked card goes back to Unranked. Your tiers, title and skin choices are kept, and you can undo right after.'
-      : `All ${n.toLocaleString('en')} ranked cards go back to Unranked. Your tiers, title and skin choices are kept, and you can undo right after.`;
+      : `All ${n} ranked cards go back to Unranked. Your tiers, title and skin choices are kept, and you can undo right after.`;
   return (
     <Dialog open={open} onClose={onClose} labelledBy={titleId} describedBy={`${titleId}-text`} role="alertdialog">
       <h2 className="los-h3" id={titleId}>

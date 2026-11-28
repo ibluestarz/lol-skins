@@ -1,50 +1,23 @@
 // T08 (E5) — Tableau, édition des rangs et trois modes de déplacement (souris, tactile, clavier).
 // Les callbacks de page.evaluate s'exécutent dans le navigateur.
 /// <reference lib="dom" />
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, test } from '@playwright/test';
-
-const tierList = (page: Page, label: string) => page.getByRole('list', { name: `Tier ${label}`, exact: true });
-const tierCards = (page: Page, label: string) => tierList(page, label).getByRole('button');
-const poolCards = (page: Page) => page.getByRole('list', { name: /^Unranked/ }).getByRole('button');
-const dialog = (page: Page) => page.getByRole('dialog');
-const keyOf = async (card: Locator) => Number(await card.getAttribute('data-card-key'));
-/** Compteur de la réserve (pastille à côté du titre « Unranked »). */
-const unranked = (page: Page) => page.locator('.los-pool-title .los-count-pill');
-const keysIn = async (list: Locator) => list.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-card-key'))));
-
-async function openEditor(page: Page, path = '/edit/full') {
-  await page.goto(path);
-  await expect(poolCards(page).first()).toBeVisible();
-}
-
-/** « Move to… » au clic : rang (`Unranked` = « Back to Unranked »), puis position (`last` par défaut), puis validation. */
-async function moveWithDialog(page: Page, card: Locator, tier: string, position: 'first' | 'last' = 'last') {
-  await card.click();
-  await expect(dialog(page)).toBeVisible();
-  if (tier === 'Unranked') {
-    await dialog(page).getByRole('button', { name: 'Back to Unranked' }).click();
-  } else {
-    await dialog(page).getByRole('button', { name: new RegExp(`^${tier} \\d+ cards?$`) }).click();
-    // Un autre rang propose déjà la dernière place ; « First position » est désactivé (aria-disabled) quand on y est déjà.
-    const first = dialog(page).getByRole('button', { name: 'First position' });
-    if (position === 'first' && (await first.getAttribute('aria-disabled')) === null) await first.click();
-    await dialog(page).getByRole('button', { name: 'Move here' }).click();
-  }
-  await expect(dialog(page)).toBeHidden();
-}
-
-/** Classe les `n` premières cartes de la réserve dans `tier`, dans l'ordre. */
-async function rankFromPool(page: Page, tier: string, n: number): Promise<number[]> {
-  const keys: number[] = [];
-  for (let i = 0; i < n; i++) {
-    const card = poolCards(page).first();
-    keys.push(await keyOf(card));
-    await moveWithDialog(page, card, tier);
-  }
-  await expect(tierCards(page, tier)).toHaveCount(n);
-  return keys;
-}
+import {
+  axeBlocking,
+  dialog,
+  expect,
+  keyOf,
+  keysIn,
+  type Locator,
+  moveWithDialog,
+  openEditor,
+  type Page,
+  poolCards,
+  rankFromPool,
+  test,
+  tierCards,
+  tierList,
+  unranked,
+} from './support/index.ts';
 
 /**
  * Soulève une carte au clavier une fois la page immobile : le déplacement précédent fait défiler la page en
@@ -70,15 +43,6 @@ async function liftWithKeyboard(page: Page, card: Locator) {
       }),
   );
   await page.keyboard.press('Space');
-}
-
-async function axeBlocking(page: Page) {
-  // Les animations finies (toast, dialogue) d'abord : un toast à demi opaque fausserait le calcul de contraste.
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
-  );
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
 /** Relève si un glisser a démarré à un moment quelconque (l'éditeur porte data-dragging pendant un glisser). */
@@ -373,7 +337,7 @@ test.describe('keyboard', () => {
     await expect(moved).toHaveAccessibleName(/, tier D, position 4 of 4$/);
   });
 
-  test('Back to Unranked returns a ranked card to the pool', async ({ page }) => {
+  test('Back to Unranked returns a ranked card to the pool @smoke', async ({ page }) => {
     await openEditor(page);
     const [a] = await rankFromPool(page, 'B', 1);
     await moveWithDialog(page, tierCards(page, 'B').first(), 'Unranked');

@@ -46,6 +46,8 @@ const lastScope: Record<string, string> = {};
 const histories = new Map<string, History<Draft>>();
 /** Brouillons restaurés depuis le stockage, dont le toast « Draft restored » n'a pas encore été montré. */
 const restoreNotices = new Map<string, MigrateReport>();
+/** Brouillons créés par report (`carryOver`) depuis la dernière sélection du mode, dont le toast n'a pas été montré. */
+const carryNotices = new Set<string>();
 /** Brouillons repris d'un autre onglet : rouverts sans toast « Draft restored ». */
 const silent = new Set<string>();
 
@@ -183,6 +185,21 @@ export function lastScopeOf(mode: ModeId): string | undefined {
 
 // ------------------------------------------------------------------ ouverture
 
+/** Modes à périmètre : `best` et `full` n'ont qu'une clé chacun, rien à reporter. */
+const SCOPED_MODES: ReadonlySet<ModeId> = new Set<ModeId>(['lines', 'single', 'multi', 'rarity']);
+
+/** Dernier brouillon ouvert du même mode (autre clé), migré sans être enregistré, ou `null`. */
+function previousOfMode(catalog: Catalog, selection: Selection, key: string): Draft | null {
+  if (!SCOPED_MODES.has(selection.mode)) return null;
+  const prevKey = lastScopeOf(selection.mode);
+  if (prevKey === undefined || prevKey === key) return null;
+  const open = drafts.get(prevKey);
+  if (open) return open;
+  if (!Object.hasOwn(stored.drafts, prevKey)) return null;
+  const result = migrateDraft(prevKey, stored.drafts[prevKey], catalog);
+  return result.ok ? result.draft : null;
+}
+
 /**
  * Brouillon de la clé : déjà ouvert, sinon restauré (et migré) depuis le stockage, sinon créé vide.
  * Appelé pendant un rendu (getSnapshot) : pas de notification synchrone.
@@ -203,6 +220,17 @@ function ensure(catalog: Catalog, selection: Selection): Draft {
       // Illisible pour cette version : copié à part avant d'être remplacé par un brouillon neuf.
       quarantine.set(key, raw);
       scheduleSave();
+    }
+  }
+  if (!draft) {
+    // Sélection inédite (CLAUDE.md, hypothèse 1 ; prototype `openEditor`) : rangs et placements communs repris
+    // du dernier brouillon de ce mode. Le brouillon d'origine n'est jamais modifié.
+    const prev = previousOfMode(catalog, selection, key);
+    if (prev) {
+      draft = carryOver(prev, catalog, selection.mode, selection.scope);
+      carryNotices.add(key);
+      // Comme openNeighbour : un brouillon sans carte classée n'est écrit qu'à sa première modification.
+      if (rankedKeys(draft).length) markDirty(key);
     }
   }
   draft ??= newDraft(catalog, selection.mode, selection.scope);
@@ -226,6 +254,11 @@ export function openNeighbour(prev: Draft, catalog: Catalog, selection: Selectio
   if (rankedKeys(draft).length) markDirty(key);
   notify();
   return { draft, restored: false };
+}
+
+/** Toast « New selection… » : une seule fois, à la création d'un brouillon par report. */
+export function takeCarryNotice(key: string): boolean {
+  return carryNotices.delete(key);
 }
 
 /** Toast « Draft restored » : une seule fois par brouillon et par session. */

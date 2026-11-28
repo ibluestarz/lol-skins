@@ -43,7 +43,8 @@ export interface SelectorRow {
   readonly base?: Skin;
 }
 
-const fmt = (n: number): string => n.toLocaleString('en');
+/** Nombres sans séparateur de milliers, comme la maquette (« 1006 skins », « 2140 cards »). */
+const fmt = (n: number): string => String(n);
 const plural = (n: number, one: string, many = `${one}s`): string => `${fmt(n)} ${n === 1 ? one : many}`;
 /** « N skins · M champions » (T09 étape 2). */
 export const statsLabel = (skins: number, champions: number): string => `${plural(skins, 'skin')} · ${plural(champions, 'champion')}`;

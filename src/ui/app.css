@@ -352,6 +352,20 @@ ul.los-gal-grid > li > .los-pick {
     0 0 0 4px var(--cyan-soft);
 }
 
+/* T13 : le bouton d'effacement natif des champs `type=search` (Chrome, Safari) doublait le bouton ✕ de la
+   maquette (.los-clear). On ne garde que celui de la maquette, nommé et focalisable. */
+.los-search input[type='search']::-webkit-search-cancel-button,
+.los-search input[type='search']::-webkit-search-decoration {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* T13 (axe, thème clair) : l'étiquette « Current choice » de l'aperçu, cyan #007C80 sur --cyan-soft, donnait
+   4,37:1 (texte de 11 px, seuil 4,5:1). Le cyan est assombri pour ce seul texte (5,5:1), teinte inchangée. */
+[data-theme='light'] .los-current-tag {
+  color: #006b6f;
+}
+
 /* <dialog> galerie : en-tête, corps défilant et pied empilés (maquette : .los-pop.is-gallery en flex colonne). */
 dialog.los-pop.is-gallery[open] {
   display: flex;

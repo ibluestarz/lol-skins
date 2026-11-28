@@ -62,32 +62,59 @@ Après la refonte et les icônes de rareté (27/11) :
 | E11 | Catalogue réel du patch figé | `pnpm catalog:check-families` | Les 106 familles de `data/target-families.json` sont listées, ou chaque écart est justifié dans `reports/families-diff.md` |
 | E10 | CI simulée : patch N+1, puis gammes publiées en retard | Trois passages planifiés | Passage 1 : skin ajouté sans famille. Passage 2 : rattachement à la famille. Passage 3 : aucun changement, aucun déploiement |
 
-### Correspondance avec les tests existants (28/11/2026)
+### Correspondance avec les tests (T13, 28/11/2026)
 
-| # | Couvert aujourd'hui par | Reste à faire (T13) |
+Les titres des tests reprennent ces numéros. Outils partagés : `tests/e2e/support/` (sélecteurs, actions, audit axe, catalogues de test). Les illustrations distantes sont bouchonnées par défaut : la CI ne dépend plus du réseau.
+
+| # | Test | Notes |
 |---|---|---|
-| E1 | `tests/e2e/skin-picker.spec.ts` (choix, place inchangée, Undo) et `persistence.spec.ts` (rechargement) | Enchaîner Hextech puis Crystal Rose dans un seul parcours |
-| E2 | — | À écrire |
-| E3 | `selector.spec.ts` (E4 dans ce fichier : Swain + Fizz, retrait puis réajout, recherche) | Renuméroter selon ce document |
-| E4 | `selector.spec.ts` (Single Fizz, Skin Lines Star Guardian + PROJECT, 72 cartes) | Passer de Fizz à Swain puis revenir |
-| E5 | `editor.spec.ts` (Move to…, rang hors écran, focus, annonce, pas de défilement horizontal) | — |
-| E6 | `persistence.spec.ts` (`setItem` qui lève une erreur), `editor.spec.ts` (« No matching results »), image en échec gérée par `Card.tsx` | Image en 404 vérifiée ; bandeau des gammes en 503 : relève de T14 (le site lit des gammes figées dans le catalogue publié, sans source en direct) |
-| E7 | `persistence.spec.ts` (catalogue 16.24.1 : skin ajouté en réserve, skin retiré en « Unavailable entry », choix gardés) | Skin **renommé** qui garde sa place (la clé est l'ID : comportement acquis, test à ajouter) ; « une synchro invalide laisse v2 servie » relève de T14 |
-| E8 | `home.spec.ts`, `theme.spec.ts`, `persistence.spec.ts` (thème et brouillon après rechargement) | Parcours complet des 6 modes |
-| E9 | `selector.spec.ts` (Skin Rarity Mythic) et `scripts/catalog/families.test.ts` (seuil, K/DA épinglé) | Mini-catalogue décrit ci-dessus |
-| E11 | `pnpm catalog:check-families` (107 familles mesurées en T06, et non 106) | — |
-| E12, E13 | `selector.spec.ts` (tri Rarity, rangs intacts) | Ajout puis retrait d'Ultimate |
+| E1 | `journeys.spec.ts` « E1 — Best, chained » (Hextech depuis la réserve → S → Crystal Rose depuis S → rechargement) ; `skin-picker.spec.ts` (Undo, Échap, galerie) | |
+| E2 | `journeys.spec.ts` « E2 — Full Collection » | Classés + réserve = 2140 |
+| E3 | `selector.spec.ts` « E3 / E4 » (Swain + Fizz, recherche, retrait puis réajout) | |
+| E4 | `selector.spec.ts` « E4 — Single » (Fizz → Swain → Fizz) et « E4 — Skin Lines » (Star Guardian + PROJECT = 72, sans Program) | |
+| E5 | `editor.spec.ts` (clavier, Move to…, rang hors écran, focus, annonce, pas de défilement horizontal) | |
+| E6 | `persistence.spec.ts` « E6 — image unavailable » (404) et « E6 — storage unavailable » ; `editor.spec.ts` (« No matching results », catalogue en 503) | Bandeau des gammes en 503 : T14 (aucune source en direct côté site) |
+| E7 | `persistence.spec.ts` « E7 » : ajouté en réserve, **renommé à sa place sous son nouveau nom**, supprimé en « Unavailable entry », choix gardés | « Une synchro invalide laisse v2 servie » : T14 |
+| E8 | `journeys.spec.ts` « E8 » : les 6 modes, desktop et mobile, retour par le nom du site, Dark → Light en cours de classement, rechargement, réouverture de chaque sélecteur | |
+| E9 | `mini-catalog.spec.ts` : famille A (5 champions, 12 skins) masquée, B (6) visible, K/DA épinglé, un skin dans B et K/DA compté une fois, mêmes cartes, compteur et brouillon dans les deux ordres | Seuil calculé à la construction : `scripts/catalog/families.test.ts` |
+| E11 | `pnpm catalog:check-families` | 107 familles (et non 106) |
+| E12 | `selector.spec.ts` « E12 » : Mythic → + Ultimate (union de 180, carte classée reprise, toast « New selection… ») → − Ultimate (retour au brouillon Mythic) | |
+| E13 | `selector.spec.ts` « Full + Rarity sort » | |
 | E10 | — | T14 |
+
+Autres contrôles automatiques de T13 :
+
+| Contrôle | Test | Projets |
+|---|---|---|
+| axe (WCAG 2.2 A/AA), 23 vues et états, deux thèmes : aucune violation sérieuse ou critique | `a11y.spec.ts` (+ audits ciblés des autres specs) | desktop-1440, mobile-360 |
+| Régression visuelle des 22 vues du canvas (1440 ou 360, thème de la maquette) | `visual.spec.ts`, références `tests/e2e/__screenshots__/` | desktop-1440, mobile-360 |
+| Arbre d'accessibilité (ce que lit un lecteur d'écran) : tableau, « Move to… », galerie, accueil | `aria.spec.ts` | desktop-1440 |
+| Parcours essentiels sur le moteur de Safari (`@smoke`) | 8 tests marqués `@smoke` | webkit-mobile (iPhone 13) |
+| Conformité à la maquette, vue par vue (vraies illustrations) | `pnpm recette:visual`, verdicts dans `reports/recette-visuelle.md` | hors CI (réseau) |
 
 ## 2. Recette manuelle
 
-- Accueil : les 6 modes au clavier (Tab, Entrée) et au toucher. Le nom du site ramène à l'accueil sans perte.
-- Les deux thèmes : menus, dialogues, toasts, états vides et contrastes vérifiés à l'outil (axe + mesure manuelle des textes de 11–12 px).
-- Rang de 300+ cartes (mode Full, tout en S) : défilement fluide, « Show more » dans la réserve, mesures consignées (T12).
-- Lecteur d'écran : VoiceOver iOS et NVDA. Annonces des déplacements, nom des dialogues, état de sauvegarde.
+### 2.1 Faite le 28/11/2026 (Claude, Playwright)
+
+- **Accueil :** les 6 modes au clavier (Tab, Entrée : `home.spec.ts`) et au toucher (projet mobile-360, `hasTouch`). Le nom du site ramène à l'accueil sans perte (E8).
+- **Les deux thèmes :** menus, dialogues, toasts, états vides et d'erreur audités par axe, contraste compris (`a11y.spec.ts`). Les textes de 11–12 px sont dans le périmètre d'axe : un seul écart trouvé (« Current choice », thème clair), corrigé.
+- **Clavier seul :** déplacement Espace + flèches, « Move to… » au clavier, rang hors écran, retour du focus, Échap, Undo/Redo au clavier (`editor.spec.ts`, `persistence.spec.ts`).
+- **Rang de 300+ cartes :** mesuré en T12 (`reports/perf.md`, `pnpm perf`).
+- **Moteur WebKit :** parcours `@smoke` sur iPhone 13 émulé. Il a révélé un retour de focus qui volait la recherche, corrigé.
+
+### 2.2 À faire sur appareils réels (Tristan, avant T15)
+
+Ces passes ne s'automatisent pas. Elles sont **acceptées par écrit comme reste à faire** (voir le journal) et bloquent T15, pas T14.
+
+| Appareil | Contrôles |
+|---|---|
+| iPhone, Safari, VoiceOver | Accueil, puis Single Fizz : déplacer une carte par « Move to… » et entendre l'annonce (« … moved to tier S, position 1 of 2 »). Le nom des dialogues est lu (« Move Fizz… », « Choose a skin for Swain »). La galerie a un seul arrêt de balayage avec les flèches, et le choix actuel est annoncé « Current choice ». Le panneau bas reste au-dessus de la barre d'accueil (88dvh, zone sûre). Le glisser tactile fonctionne (appui de 200 ms), et un défilement sur les cartes ne démarre jamais de glisser. Le thème suit le réglage du système au premier accès |
+| Android, Chrome (TalkBack si possible) | Mêmes parcours ; pas de défilement horizontal à 360 px ; cibles ≥ 44 px ; « Move to… » avec 300+ cartes en mode Full |
+| Windows, Firefox ou Chrome, NVDA | Navigation par titres (h1 du titre de la tier list, h2 de chaque rang), annonces `aria-live` des déplacements et de l'Undo, état de sauvegarde (« Saved on this device » / « Not saved… »), dialogues nommés et Échap |
 
 ## 3. Journal
 
 | Date | Version | Testeur | Résultat | Écarts |
 |---|---|---|---|---|
 | 2026-11-27 | prototype canvas | Claude (Node) | §0 OK | Visuel et tactile non testés |
+| 2026-11-28 | 16.23.1, commit T13 | Claude (Playwright : Chromium 1440 et 360, WebKit iPhone 13) | E1–E9, E11–E13 automatisés et verts ; axe : 0 violation sérieuse ou critique sur 23 vues × 2 thèmes × 2 tailles ; 22 vues du canvas relues contre la maquette (`reports/recette-visuelle.md`) | 7 écarts corrigés (report des rangs à la première ouverture, contraste « Current choice », nom des rangs de « Move to… », focus volé sur WebKit, double bouton d'effacement, ordre des pastilles, séparateurs de milliers). 3 écarts visuels acceptés (design.md). **Reste à faire, accepté par écrit** : §2.2 sur appareils réels (Tristan, avant T15). E10, et la partie synchro de E6 et E7 : T14 |

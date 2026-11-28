@@ -15,3 +15,5 @@ blob-report/
 /playwright/.cache/
 # Caches locaux des sources figées (pnpm catalog:sync --cache, rules-examples --cache)
 .cache/
+# Planches maquette / application (pnpm recette:visual), régénérables
+reports/recette-visuelle/

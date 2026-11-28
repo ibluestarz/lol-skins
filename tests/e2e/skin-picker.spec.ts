@@ -1,18 +1,13 @@
 // T10 (E1) — Sélecteur du meilleur skin (mode Best) : choisir l'illustration sans jamais changer la place.
 // Les callbacks de page.evaluate s'exécutent dans le navigateur.
 /// <reference lib="dom" />
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { axeBlocking, cardOf, expect, keysIn, type Page, test, tierCards, tierList } from './support/index.ts';
 
 const SWAIN = 50;
 const FIZZ = 105;
 
-const tierList = (page: Page, label: string) => page.getByRole('list', { name: `Tier ${label}`, exact: true });
-const tierCards = (page: Page, label: string) => tierList(page, label).getByRole('button');
-const cardOf = (page: Page, key: number) => page.locator(`[data-card-key="${key}"]`);
 const picker = (page: Page) => page.getByRole('dialog', { name: /^Choose a skin for / });
 const options = (page: Page) => picker(page).getByRole('list', { name: / skins$/ }).getByRole('button');
-const keysIn = async (list: Locator) => list.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-card-key'))));
 
 /** Mode Best, réserve filtrée sur `search` (la réserve affiche 48 cartes à la fois). */
 async function openBest(page: Page, search?: string) {
@@ -37,14 +32,6 @@ async function rankViaPicker(page: Page, key: number, tier: string) {
   await move.getByRole('button', { name: 'Move here' }).click();
   await expect(move).toBeHidden();
   await expect(cardOf(page, key)).toBeFocused();
-}
-
-async function axeBlocking(page: Page) {
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
-  );
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
 test.describe('E1 — skin picker', () => {

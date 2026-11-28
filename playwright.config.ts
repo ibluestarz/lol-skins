@@ -14,6 +14,10 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   ...(isCI ? { workers: 2 } : {}),
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
+  // Régression visuelle (T13, visual.spec.ts) : références Linux, versionnées. Tolérance faible pour l'anticrénelage
+  // du texte d'une machine à l'autre ; un écart de mise en page dépasse largement 1 % des pixels.
+  snapshotPathTemplate: '{testDir}/__screenshots__/{arg}-{projectName}-{platform}{ext}',
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, threshold: 0.2 } },
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
@@ -33,6 +37,13 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
+    },
+    // T13 : moteur de Safari (WebKit) sur un iPhone 13, parcours essentiels seulement (`@smoke`). Il ne remplace
+    // pas un vrai iPhone (recette manuelle, docs/recette.md §2), mais attrape tôt un écart propre à WebKit.
+    {
+      name: 'webkit-mobile',
+      grep: /@smoke/,
+      use: { ...devices['iPhone 13'] },
     },
   ],
   webServer: {

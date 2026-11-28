@@ -1,48 +1,29 @@
 // T09 — Sélecteurs, périmètre dans l'URL, barre de la réserve.
-// E3 : Skin Lines (Star Guardian + PROJECT, sans doublon, badges de gamme).
-// E4 : Single et Selected Champions (recherche sans effet sur les rangs, retrait puis restauration d'un champion).
-// E9 : Skin Rarity (Mythic) et tri Rarity de la réserve.
+// Numérotation de docs/recette.md §1 :
+// E3 : Selected Champions (Swain + Fizz, recherche sans effet sur les rangs, retrait puis restauration).
+// E4 : Single Champion (Fizz → Swain → Fizz) et Skin Lines (Star Guardian + PROJECT, sans doublon, badges de gamme).
+// E12 : Skin Rarity (Mythic, ajout puis retrait d'Ultimate). E13 : tri Rarity de la réserve.
 /// <reference lib="dom" />
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import {
+  axeBlocking,
+  expect,
+  keysIn,
+  moveWithDialog as moveTo,
+  type Page,
+  pick,
+  poolCards,
+  scopeBar as scope,
+  selectorCounter as counter,
+  selectorCta as cta,
+  showAll,
+  test,
+  tierCards,
+  unranked,
+} from './support/index.ts';
 
-const tierCards = (page: Page, label: string) => page.getByRole('list', { name: `Tier ${label}`, exact: true }).getByRole('button');
-const poolCards = (page: Page) => page.getByRole('list', { name: /^Unranked/ }).getByRole('button');
-/** Compteur de la réserve (pastille à côté du titre « Unranked »). */
-const unranked = (page: Page) => page.locator('.los-pool-title .los-count-pill');
-const dialog = (page: Page) => page.getByRole('dialog');
-const counter = (page: Page) => page.locator('.los-count');
-const cta = (page: Page) => page.getByRole('button', { name: /^(Create|Open) tier list$/ });
-const scope = (page: Page) => page.getByRole('group', { name: 'Tier list scope' });
-const keysIn = async (list: Locator) => list.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-card-key'))));
 const groupHeadings = (page: Page) => page.locator('.los-group > span:not(.los-count-pill)');
 
-/** « Move to… » : rang puis dernière position. */
-async function moveTo(page: Page, card: Locator, tier: string) {
-  await card.click();
-  await expect(dialog(page)).toBeVisible();
-  await dialog(page).getByRole('button', { name: new RegExp(`^${tier} \\d+ cards?$`) }).click();
-  await dialog(page).getByRole('button', { name: 'Move here' }).click();
-  await expect(dialog(page)).toBeHidden();
-}
-
-/** Coche une option du sélecteur après l'avoir trouvée par la recherche (liste longue, résumé collant sur mobile). */
-async function pick(page: Page, search: string, name: RegExp) {
-  const box = page.getByRole('searchbox');
-  await box.fill(search);
-  await page.getByRole('checkbox', { name }).or(page.getByRole('radio', { name })).check();
-  await box.fill('');
-}
-
-async function axeBlocking(page: Page) {
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
-  );
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
-}
-
-test.describe('E3 — Skin Lines', () => {
+test.describe('E4 — Skin Lines', () => {
   test('Star Guardian + PROJECT: one list of 72 cards without duplicates, with line badges', async ({ page }) => {
     await page.goto('/select/lines');
     await expect(page.getByRole('heading', { level: 1, name: 'Skin Lines' })).toBeVisible();
@@ -113,7 +94,7 @@ test.describe('E3 — Skin Lines', () => {
   }
 });
 
-test.describe('E4 — Single and Selected Champions', () => {
+test.describe('E3 / E4 — Selected and Single Champions', () => {
   test('Single: radios, then Fizz opens 14 cards at /edit/single/Fizz', async ({ page }) => {
     await page.goto('/select/single');
     await pick(page, 'fizz', /^Fizz 14 skins/);
@@ -129,7 +110,32 @@ test.describe('E4 — Single and Selected Champions', () => {
     await expect(scope(page).getByRole('link', { name: 'Add champions' })).toHaveAttribute('href', '/select/multi?scope=Fizz');
   });
 
-  test('Swain + Fizz: search never moves ranked cards; removing Fizz then adding it back restores the draft', async ({ page }) => {
+  test('E4 — Single: work on Fizz survives a switch to Swain and back', async ({ page }) => {
+    await page.goto('/edit/single/Fizz');
+    await expect(poolCards(page).first()).toBeVisible();
+    await moveTo(page, poolCards(page).first(), 'S');
+    await moveTo(page, poolCards(page).first(), 'S');
+    const s = await keysIn(tierCards(page, 'S'));
+
+    await scope(page).getByRole('link', { name: 'Change champion' }).click();
+    await expect(page).toHaveURL('/select/single?scope=Fizz');
+    await pick(page, 'swain', /^Swain 11 skins/);
+    await cta(page).click();
+    await expect(page).toHaveURL('/edit/single/Swain');
+    await expect(unranked(page)).toHaveText('11 cards');
+    // Uniquement des skins de Swain, et aucun rang repris de Fizz.
+    for (const key of await keysIn(page.locator('[data-card-key]'))) expect(Math.floor(key / 1000)).toBe(50);
+
+    await scope(page).getByRole('link', { name: 'Change champion' }).click();
+    await pick(page, 'fizz', /^Fizz 14 skins/);
+    await expect(cta(page)).toHaveText('Open tier list');
+    await cta(page).click();
+    await expect(page).toHaveURL('/edit/single/Fizz');
+    await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual(s);
+    await expect(unranked(page)).toHaveText('12 cards');
+  });
+
+  test('Swain + Fizz: search never moves ranked cards; removing Fizz then adding it back restores the draft @smoke', async ({ page }) => {
     await page.goto('/select/multi');
     await pick(page, 'swain', /^Swain 11 skins/);
     await expect(page.getByText('One champion opens a Single Champion list. Add another to compare.')).toBeVisible();
@@ -156,13 +162,13 @@ test.describe('E4 — Single and Selected Champions', () => {
     await expect(poolCards(page)).toHaveCount(13);
     expect(await keysIn(tierCards(page, 'S'))).toEqual(s);
     await expect(page).toHaveURL('/edit/multi/Fizz+Swain');
-    await expect(scope(page).locator('.los-chip')).toHaveText(['Swain', 'Fizz']);
+    await expect(scope(page).locator('.los-chip')).toHaveText(['Fizz', 'Swain']);
 
     // Retirer Fizz : brouillon voisin Swain, rangs Swain repris.
     await scope(page).getByRole('button', { name: 'Remove Fizz from this tier list' }).click();
     await expect(page).toHaveURL('/edit/single/Swain');
     await expect(page.locator('.los-toast').filter({ hasText: 'Removed Fizz · 2 ranked cards kept' })).toBeVisible();
-    expect(await keysIn(tierCards(page, 'S'))).toEqual(s);
+    await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual(s);
     await expect(tierCards(page, 'A')).toHaveCount(0);
     // Filtres temporaires : la recherche repart de zéro dans un autre brouillon.
     await expect(page.getByRole('searchbox', { name: 'Search unranked cards' })).toHaveValue('');
@@ -175,8 +181,9 @@ test.describe('E4 — Single and Selected Champions', () => {
     await expect(cta(page)).toHaveText('Open tier list');
     await cta(page).click();
     await expect(page).toHaveURL('/edit/multi/Fizz+Swain');
-    expect(await keysIn(tierCards(page, 'S'))).toEqual(s);
-    expect(await keysIn(tierCards(page, 'A'))).toEqual(a);
+    // Après une transition de vue : on attend le nouveau tableau.
+    await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual(s);
+    await expect.poll(() => keysIn(tierCards(page, 'A'))).toEqual(a);
   });
 
   test('Group by champion, No matching results and Clear filters', async ({ page }) => {
@@ -205,7 +212,7 @@ test.describe('E4 — Single and Selected Champions', () => {
   });
 });
 
-test.describe('E9 — Skin Rarity and the Rarity sort', () => {
+test.describe('E12 / E13 — Skin Rarity and the Rarity sort', () => {
   test('Mythic: exactly the 173 Mythic skins, no base skin', async ({ page }) => {
     await page.goto('/select/rarity');
     await expect(page.getByRole('checkbox')).toHaveCount(8);
@@ -221,6 +228,37 @@ test.describe('E9 — Skin Rarity and the Rarity sort', () => {
     for (const name of await poolCards(page).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))) {
       expect(name).toMatch(/, Mythic, Unranked$/);
     }
+  });
+
+  test('E12 — Mythic, then + Ultimate (union), then − Ultimate (back to the Mythic draft) @smoke', async ({ page }) => {
+    await page.goto('/select/rarity');
+    await page.getByRole('checkbox', { name: /^Mythic/ }).check();
+    await cta(page).click();
+    await expect(page).toHaveURL('/edit/rarity/mythic');
+    await moveTo(page, poolCards(page).first(), 'S');
+    const s = await keysIn(tierCards(page, 'S'));
+    await expect(unranked(page)).toHaveText('172 cards');
+
+    await scope(page).getByRole('link', { name: 'Edit rarities' }).click();
+    await expect(page).toHaveURL('/select/rarity?scope=mythic');
+    await page.getByRole('checkbox', { name: /^Ultimate/ }).check();
+    await expect(counter(page)).toHaveText('180 skins across 2 rarities');
+    await cta(page).click();
+    await expect(page).toHaveURL('/edit/rarity/mythic+ultimate');
+    // Union : 173 + 7, la carte classée est reprise (première ouverture d'une sélection inédite).
+    await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual(s);
+    await expect(page.locator('.los-toast')).toContainText('New selection: your tiers and shared placements were carried over.');
+    await expect(unranked(page)).toHaveText('179 cards');
+    await showAll(page);
+    const names = await page.locator('[data-card-key]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
+    expect(names).toHaveLength(180);
+    for (const name of names) expect(name).toMatch(/, (Mythic|Ultimate), (Unranked|tier S, position 1 of 1)$/);
+
+    await scope(page).getByRole('button', { name: 'Remove Ultimate from this tier list' }).click();
+    await expect(page).toHaveURL('/edit/rarity/mythic');
+    await expect(page.locator('.los-toast').filter({ hasText: 'Removed Ultimate' })).toContainText('opened your');
+    await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual(s);
+    await expect(unranked(page)).toHaveText('172 cards');
   });
 
   test('Full + Rarity sort: Transcendent first, Base skins last, ranks untouched', async ({ page }) => {

@@ -8,8 +8,8 @@ Site de fans **en anglais** pour classer les illustrations des skins de League o
 
 | Élément | État |
 |---|---|
-| Maquettes et prototype | `design/claude/LEAGUE OF SKINS.html` (24 vues et prototype complet) : **le rendu fait foi**. Intention et écarts assumés dans `design/claude/design.md` (section « Mise en œuvre ») |
-| Dépôt React/TS/Vite | En place. T01 à T11 faits et vérifiés (`tasks/done/`), suite suivante : T12 |
+| Maquettes et prototype | `design/claude/LEAGUE OF SKINS.html` (24 vues et prototype complet) : **le rendu fait foi**. Intention et écarts assumés dans `design/claude/design.md` (section « Mise en œuvre ») ; conformité vue par vue dans `reports/recette-visuelle.md` (T13) |
+| Dépôt React/TS/Vite | En place. T01 à T13 faits et vérifiés (`tasks/done/`), suite suivante : T14 |
 | Catalogue | Publié dans `public/catalog/16.23.1/` depuis Data Dragon et CommunityDragon (T05, T06) : 173 champions, 2 140 entrées, 202 familles dont 107 proposées (`scripts/family-map.json`, `data/target-families.json`). Synchro automatique planifiée **pas faite** (T14) |
 | CI et Cloudflare | Workflow `.github/workflows/ci.yml` et `wrangler.jsonc` (staging, production) configurés. **Aucun déploiement** (T14, T15), enregistrement Riot pas fait (T15) |
 
@@ -23,7 +23,8 @@ pnpm check                  # lint + typecheck + test + catalog:validate + catal
 pnpm lint                   # ESLint, 0 avertissement
 pnpm typecheck              # tsc -b (strict)
 pnpm test                   # Vitest, couverture ≥ 90 % du domaine
-pnpm e2e                    # Playwright (desktop-1440, mobile-360) sur `pnpm preview`
+pnpm e2e                    # Playwright (desktop-1440, mobile-360, webkit-mobile @smoke) sur `pnpm preview`
+pnpm recette:visual         # planches maquette / application (reports/recette-visuelle/, réseau requis)
 pnpm catalog:sync           # scripts/sync-catalog.ts → public/catalog/<version>/
 pnpm catalog:validate       # schémas, unicité, une base par champion, écarts vs précédent
 pnpm catalog:check-families # 107 familles cibles (data/target-families.json)
