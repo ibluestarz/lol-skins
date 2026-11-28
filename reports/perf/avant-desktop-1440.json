@@ -1,0 +1,46 @@
+{
+  "label": "avant",
+  "project": "desktop-1440",
+  "date": "2026-11-28T12:47:51.801Z",
+  "results": {
+    "home": {
+      "fcp": 2056,
+      "lcp": 2056,
+      "interactive": 2056,
+      "tbt": 0,
+      "domContentLoaded": 1995.199999999255,
+      "load": 1995.199999999255,
+      "bytes": {
+        "script": 139296,
+        "other": 79785,
+        "catalog": 45507
+      },
+      "catalogRequests": [
+        "/catalog/current.json",
+        "/catalog/16.23.1/catalog.json"
+      ]
+    },
+    "full500": {
+      "renderMs": 413,
+      "longestLoadTask": 108,
+      "drag": {
+        "inp": 176,
+        "worstEvent": "pointerup",
+        "worstFrame": 221,
+        "framesOver50": 2
+      },
+      "moveTo": {
+        "inp": 152,
+        "worstEvent": "pointerdown",
+        "worstFrame": 124,
+        "framesOver50": 2
+      },
+      "scroll": {
+        "inp": 0,
+        "worstEvent": null,
+        "worstFrame": 0,
+        "framesOver50": 0
+      }
+    }
+  }
+}

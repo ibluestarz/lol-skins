@@ -48,7 +48,25 @@ export interface UnavailableCard {
   readonly available: false;
 }
 
+/**
+ * Vues de carte mises en cache par catalogue (T12) : une même carte (même clé et, en `best`, même choix) renvoie
+ * le même objet d'un rendu à l'autre, et `memo(SortableCard)` peut éviter de re-rendre les cartes inchangées.
+ * Les vues sont immuables, le partage est sans risque.
+ */
+const views = new WeakMap<Catalog, Map<string, CardView | UnavailableCard>>();
+
 export function resolveCard(catalog: Catalog, draft: Draft, key: CardKey): CardView | UnavailableCard {
+  let cache = views.get(catalog);
+  if (!cache) views.set(catalog, (cache = new Map<string, CardView | UnavailableCard>()));
+  const id = draft.mode === 'best' ? `b:${key}:${draft.choice[key] ?? ''}` : `s:${key}`;
+  const hit = cache.get(id);
+  if (hit) return hit;
+  const view = computeCard(catalog, draft, key);
+  cache.set(id, view);
+  return view;
+}
+
+function computeCard(catalog: Catalog, draft: Draft, key: CardKey): CardView | UnavailableCard {
   const index = indexCatalog(catalog);
   if (draft.mode === 'best') {
     const champion = index.champions.get(key);

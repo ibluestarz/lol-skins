@@ -109,7 +109,14 @@ export const CatalogSchema = z.strictObject({
 export type Catalog = z.infer<typeof CatalogSchema>;
 
 export const CATALOG_PATH_RE = /^\/catalog\/\d+\.\d+\.\d+\/catalog\.json$/;
+/** Copie canonique, par version (revalidée : enrichissable sans changer de version, T05). */
 export const catalogPath = (version: string): string => `/catalog/${version}/catalog.json`;
+/**
+ * Copie à empreinte servie à l'application (T12) : son nom dérive du contenu (`contentHash`), elle ne change
+ * jamais, donc elle est mise en cache `immutable`. Seul `current.json` (quelques centaines d'octets) est revalidé.
+ */
+export const catalogFilePath = (contentHash: string): string => `/catalog-files/${contentHash.slice('sha256-'.length, 'sha256-'.length + 16)}.json`;
+export const CATALOG_FILE_RE = /^\/catalog-files\/[0-9a-f]{16}\.json$/;
 
 /** `public/catalog/current.json` : le seul fichier non versionné. */
 export const ManifestSchema = z.strictObject({
@@ -119,11 +126,14 @@ export const ManifestSchema = z.strictObject({
   locale: LocaleSchema,
   syncedAt: z.iso.datetime(),
   contentHash: ContentHashSchema,
-  path: z.string().regex(CATALOG_PATH_RE),
+  /** Copie à empreinte que charge l'application (`catalogFilePath(contentHash)`, T12). */
+  path: z.string().regex(CATALOG_FILE_RE),
   totals: z.strictObject({
     champions: z.int().min(1),
     skins: z.int().min(1),
     bases: z.int().min(1),
+    /** Gammes proposées dans le sélecteur (`listed`) : l'accueil et le pied de page les affichent sans charger le catalogue (T12). */
+    lines: z.int().min(0),
   }),
   /** Fraîcheur et couverture des familles (T06 étape 5). */
   familiesCoverage: z.strictObject({

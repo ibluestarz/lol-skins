@@ -1,0 +1,45 @@
+{
+  "label": "final2",
+  "project": "mobile-360",
+  "date": "2026-11-28T13:53:36.305Z",
+  "results": {
+    "home": {
+      "fcp": 2396,
+      "lcp": 2396,
+      "interactive": 2396,
+      "tbt": 0,
+      "domContentLoaded": 2209.800000000745,
+      "load": 2210.900000002235,
+      "bytes": {
+        "catalog": 906,
+        "script": 141127,
+        "other": 79852
+      },
+      "catalogRequests": [
+        "/catalog/current.json"
+      ]
+    },
+    "full500": {
+      "renderMs": 1787,
+      "longestLoadTask": 288,
+      "drag": {
+        "inp": 24,
+        "worstEvent": "pointerdown",
+        "worstFrame": 847,
+        "framesOver50": 7
+      },
+      "moveTo": {
+        "inp": 536,
+        "worstEvent": "pointerdown",
+        "worstFrame": 487,
+        "framesOver50": 6
+      },
+      "scroll": {
+        "inp": 0,
+        "worstEvent": null,
+        "worstFrame": 160,
+        "framesOver50": 10
+      }
+    }
+  }
+}

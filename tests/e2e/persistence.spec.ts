@@ -142,9 +142,10 @@ test.describe('E7 — patch change', () => {
       ],
     };
     await page.route('**/catalog/current.json', (route) =>
-      route.fulfill({ json: { ...manifest, version: '16.24.1', path: '/catalog/16.24.1/catalog.json' } }),
+      // Copie à empreinte (T12) : `/catalog-files/<16 hex>.json`.
+      route.fulfill({ json: { ...manifest, version: '16.24.1', path: '/catalog-files/1624100000000000.json' } }),
     );
-    await page.route('**/catalog/16.24.1/catalog.json', (route) => route.fulfill({ json: v2 }));
+    await page.route('**/catalog-files/1624100000000000.json', (route) => route.fulfill({ json: v2 }));
 
     const tier = (id: string, label: string, color: string, items: number[]) => ({ id, label, color, items });
     const store = {

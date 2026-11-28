@@ -11,6 +11,8 @@ import { RarityIcon } from './RarityIcon.tsx';
 interface CardFaceProps {
   mode: ModeId;
   view: CardView | UnavailableCard;
+  /** Réserve : images chargées après celles des rangs (`fetchpriority="low"`, T12). */
+  lowPriority?: boolean;
 }
 
 /**
@@ -18,7 +20,7 @@ interface CardFaceProps {
  * badge de gamme, gemme de rareté (ou masque des bases), nom sur deux lignes et sous-titre.
  * Sert aussi à la carte flottante pendant un glisser (DragOverlay).
  */
-export const CardFace = memo(function CardFace({ mode, view }: CardFaceProps) {
+export const CardFace = memo(function CardFace({ mode, view, lowPriority = false }: CardFaceProps) {
   const badgeOf = useContext(CardBadgeContext);
   if (!view.available) {
     return (
@@ -45,7 +47,7 @@ export const CardFace = memo(function CardFace({ mode, view }: CardFaceProps) {
     <>
       <span className="los-card-art" aria-hidden="true">
         {/* `key` : un autre skin (mode best) repart d'un état « image chargée ». */}
-        <CardArt key={src} src={src} mono={initials(view.champion.name)} />
+        <CardArt key={src} src={src} mono={initials(view.champion.name)} lowPriority={lowPriority} />
         <RarityIcon rarity={text.rarity} base={view.skin.isBase} className="los-ri" />
       </span>
       {/* Badge de gamme (en haut à gauche de l'illustration à l'écran) : en tête du texte, comme en tête du nom
@@ -73,7 +75,7 @@ export const CardFace = memo(function CardFace({ mode, view }: CardFaceProps) {
 });
 
 /** Illustration ; si elle ne charge pas, initiales et « Image unavailable » (maquette : State — image unavailable). */
-function CardArt({ src, mono }: { src: string; mono: string }) {
+function CardArt({ src, mono, lowPriority }: { src: string; mono: string; lowPriority: boolean }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
@@ -92,6 +94,7 @@ function CardArt({ src, mono }: { src: string; mono: string }) {
       height={560}
       loading="lazy"
       decoding="async"
+      fetchPriority={lowPriority ? 'low' : 'auto'}
       draggable={false}
       style={{ objectPosition: '50% 12%' }}
       onError={() => {
@@ -121,6 +124,8 @@ interface SortableCardProps {
   onMove: (key: CardKey) => void;
   /** Vrai juste après un glisser : le clic qui suit le dépôt n'ouvre rien. */
   suppressClick: () => boolean;
+  /** Carte de la réserve : image en priorité basse. */
+  lowPriority?: boolean;
 }
 
 /**
@@ -128,7 +133,7 @@ interface SortableCardProps {
  * clic ; tactile après un appui de 200 ms ; clavier : Entrée ouvre l'action, Espace soulève la carte (flèches,
  * puis Espace ou Entrée pour déposer, Échap pour annuler). Le second bouton ouvre « Move to… ».
  */
-export const SortableCard = memo(function SortableCard({ cardKey, mode, view, place, dropped, onActivate, onMove, suppressClick }: SortableCardProps) {
+export const SortableCard = memo(function SortableCard({ cardKey, mode, view, place, dropped, onActivate, onMove, suppressClick, lowPriority = false }: SortableCardProps) {
   const badgeOf = useContext(CardBadgeContext);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: cardDndId(cardKey),
@@ -166,7 +171,7 @@ export const SortableCard = memo(function SortableCard({ cardKey, mode, view, pl
         onClick={onClick}
         onKeyUp={onKeyUp}
       >
-        <CardFace mode={mode} view={view} />
+        <CardFace mode={mode} view={view} lowPriority={lowPriority} />
       </button>
       {/* Raccourci souris de la maquette (visible au survol) : hors tabulation et masqué aux lecteurs d'écran,
           qui ont déjà « Move to… » par Entrée sur la carte (ou par le sélecteur de skin en mode Best). */}

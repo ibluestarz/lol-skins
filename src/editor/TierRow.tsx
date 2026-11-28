@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core';
 import { rectSortingStrategy, SortableContext } from '@dnd-kit/sortable';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { type Catalog, type CardKey, type Draft, type Tier, resolveCard } from '../domain/index.ts';
 import { SortableCard } from './Card.tsx';
 import { cardDndId, tierDndId } from './dnd.ts';
@@ -29,6 +29,7 @@ export const TierRow = memo(function TierRow({ tier, draft, catalog, targeted, d
   const { setNodeRef } = useDroppable({ id: tierDndId(tier.id) });
   const count = tier.items.length;
   const headingId = `tier-heading-${tier.id}`;
+  const ids = useMemo(() => tier.items.map(cardDndId), [tier.items]);
 
   return (
     <li className="los-tier" style={{ viewTransitionName: `tier-${tier.id}` }}>
@@ -38,7 +39,7 @@ export const TierRow = memo(function TierRow({ tier, draft, catalog, targeted, d
           <span>{tier.label}</span>
         </h2>
       </div>
-      <SortableContext id={tierDndId(tier.id)} items={tier.items.map(cardDndId)} strategy={rectSortingStrategy}>
+      <SortableContext id={tierDndId(tier.id)} items={ids} strategy={rectSortingStrategy}>
         <ul
           ref={setNodeRef}
           className={targeted ? 'los-tier-items is-drop-row' : 'los-tier-items'}

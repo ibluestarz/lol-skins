@@ -1,0 +1,45 @@
+{
+  "label": "final1",
+  "project": "desktop-1440",
+  "date": "2026-11-28T13:52:46.943Z",
+  "results": {
+    "home": {
+      "fcp": 2064,
+      "lcp": 2064,
+      "interactive": 2064,
+      "tbt": 0,
+      "domContentLoaded": 2001.300000000745,
+      "load": 2001.3999999985099,
+      "bytes": {
+        "catalog": 906,
+        "other": 79852,
+        "script": 141127
+      },
+      "catalogRequests": [
+        "/catalog/current.json"
+      ]
+    },
+    "full500": {
+      "renderMs": 463,
+      "longestLoadTask": 80,
+      "drag": {
+        "inp": 152,
+        "worstEvent": "pointerup",
+        "worstFrame": 286,
+        "framesOver50": 2
+      },
+      "moveTo": {
+        "inp": 120,
+        "worstEvent": "pointerdown",
+        "worstFrame": 106,
+        "framesOver50": 1
+      },
+      "scroll": {
+        "inp": 0,
+        "worstEvent": null,
+        "worstFrame": 0,
+        "framesOver50": 0
+      }
+    }
+  }
+}

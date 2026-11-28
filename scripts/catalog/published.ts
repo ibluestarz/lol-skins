@@ -17,6 +17,7 @@ import {
   type ImageKind,
   type Manifest,
   ManifestSchema,
+  catalogFilePath,
   catalogPath,
 } from '../../src/catalog/schema.ts';
 import { type FamiliesCheck, TargetFamiliesSchema, checkFamilies, renderFamiliesDiff } from './families-check.ts';
@@ -34,6 +35,8 @@ export const FIXTURE_PATH = 'reports/rules-examples.json';
 export const reportPath = (version: string): string => `reports/sync-${version}.json`;
 /** Chemin disque d'un catalogue versionné, relatif à la racine du dépôt. */
 export const catalogFile = (version: string): string => `${PUBLIC_DIR}${catalogPath(version)}`;
+/** Dossier des copies à empreinte (T12), servies `immutable`. */
+export const CATALOG_FILES_DIR = `${PUBLIC_DIR}/catalog-files`;
 
 const isMissing = (err: unknown): boolean => (err as NodeJS.ErrnoException | null)?.code === 'ENOENT';
 
@@ -100,11 +103,19 @@ export async function readPublished(root: string): Promise<PublishedState> {
   if (!c.success) return { state: 'invalid', errors: c.error.issues.slice(0, 20).map((i) => `${manifest.path} : ${i.path.join('.')} — ${i.message}`) };
   const catalog = c.data;
   const errors: string[] = [];
-  if (manifest.path !== catalogPath(catalog.version)) errors.push(`manifeste : path ${manifest.path} ≠ ${catalogPath(catalog.version)}`);
+  if (manifest.path !== catalogFilePath(catalog.contentHash)) errors.push(`manifeste : path ${manifest.path} ≠ ${catalogFilePath(catalog.contentHash)}`);
+  // La copie canonique par version et la copie à empreinte sont identiques, octet pour octet.
+  const canonicalText = await readTextOrNull(join(root, catalogFile(catalog.version)));
+  if (canonicalText !== catalogText) errors.push(`${catalogPath(catalog.version)} diffère de ${manifest.path} (ou manque)`);
   for (const k of ['version', 'cdragonPatch', 'locale', 'contentHash'] as const) {
     if (manifest[k] !== catalog[k]) errors.push(`manifeste : ${k} ${manifest[k]} ≠ catalogue ${catalog[k]}`);
   }
-  const totals = { champions: catalog.champions.length, skins: catalog.skins.length, bases: catalog.skins.filter((s) => s.isBase).length };
+  const totals = {
+    champions: catalog.champions.length,
+    skins: catalog.skins.length,
+    bases: catalog.skins.filter((s) => s.isBase).length,
+    lines: catalog.families.filter((f) => f.listed).length,
+  };
   if (JSON.stringify(manifest.totals) !== JSON.stringify(totals)) errors.push(`manifeste : totals ${JSON.stringify(manifest.totals)} ≠ catalogue ${JSON.stringify(totals)}`);
   if (manifest.previous?.version === manifest.version) errors.push('manifeste : previous désigne la version courante');
   return errors.length ? { state: 'invalid', errors } : { state: 'ok', manifest, catalog, catalogText };

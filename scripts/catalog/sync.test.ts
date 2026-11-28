@@ -1,7 +1,7 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CatalogSchema, ManifestSchema } from '../../src/catalog/schema.ts';
+import { CatalogSchema, catalogFilePath, ManifestSchema } from '../../src/catalog/schema.ts';
 import { CURRENT_PATH, catalogFile, readPublished, validatePublished } from './published.ts';
 import { DDRAGON, sourceUrls, syncCatalog } from './sync.ts';
 import { FIZZ_IDS, REPO_ROOT, SWAIN_IDS, fakeNet, fixture, routes, tempRoot } from './test-helpers.ts';
@@ -25,9 +25,12 @@ describe('syncCatalog', () => {
 
     const manifest = ManifestSchema.parse(JSON.parse(await read(root, CURRENT_PATH)));
     const catalog = CatalogSchema.parse(JSON.parse(await read(root, catalogFile('16.23.1'))));
-    expect(manifest).toMatchObject({ version: '16.23.1', cdragonPatch: '16.23', locale: 'en_US', syncedAt: '2026-11-27T12:00:00.000Z', path: '/catalog/16.23.1/catalog.json', previous: null });
+    expect(manifest).toMatchObject({ version: '16.23.1', cdragonPatch: '16.23', locale: 'en_US', syncedAt: '2026-11-27T12:00:00.000Z', previous: null });
     expect(manifest.contentHash).toBe(catalog.contentHash);
-    expect(manifest.totals).toEqual({ champions: 4, skins: 50, bases: 4 });
+    // T12 : l'application charge la copie à empreinte (immutable), identique à la copie canonique.
+    expect(manifest.path).toBe(catalogFilePath(catalog.contentHash));
+    expect(await read(root, `public${manifest.path}`)).toBe(await read(root, catalogFile('16.23.1')));
+    expect(manifest.totals).toEqual({ champions: 4, skins: 50, bases: 4, lines: catalog.families.filter((f) => f.listed).length });
     expect(catalog.skins.filter((s) => s.championId === 50).map((s) => s.id)).toEqual(SWAIN_IDS);
     expect(catalog.skins.filter((s) => s.championId === 105).map((s) => s.id)).toEqual(FIZZ_IDS);
 
@@ -192,7 +195,7 @@ describe('catalogue publié du dépôt', () => {
   it('est valide hors ligne : invariants, manifeste, fixture T01 (2 140 entrées, Swain et Fizz)', async () => {
     const r = await validatePublished(REPO_ROOT);
     expect(r.errors).toEqual([]);
-    expect(r.manifest?.totals).toEqual({ champions: 173, skins: 2140, bases: 173 });
+    expect(r.manifest?.totals).toEqual({ champions: 173, skins: 2140, bases: 173, lines: 107 });
     const c = r.catalog;
     expect(c?.skins.filter((s) => s.championId === 50).map((s) => s.id)).toEqual(SWAIN_IDS);
     expect(c?.skins.filter((s) => s.championId === 105).map((s) => s.id)).toEqual(FIZZ_IDS);

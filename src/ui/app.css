@@ -377,3 +377,42 @@ dialog.los-pop.is-gallery[open] {
 .los-pool-body section + section > .los-group {
   margin-top: 22px;
 }
+
+/* ---------------------------------------------------------------- performance (T12) */
+
+/* Rangs hors écran : ni mise en page ni peinture tant qu'ils ne sont pas visibles. La hauteur réservée est celle
+   d'un rang vide (164 px, 118 px sous 700 px) ; `auto` retient ensuite la hauteur réelle mesurée. Pendant un
+   glisser, tous les rangs sont rendus : dnd-kit mesure leurs cartes. */
+.los-tier {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 164px;
+}
+
+[data-dragging] .los-tier {
+  content-visibility: visible;
+}
+
+@container los (max-width: 700px) {
+  .los-tier {
+    contain-intrinsic-size: auto 118px;
+  }
+}
+
+/* Cartes hors écran (rang de plusieurs centaines de cartes), au-dessus de 700 px : style, mise en page et
+   peinture sautés. La taille réservée est la taille réelle mesurée d'une carte (96 × 173 : le nom réserve toujours
+   deux lignes), donc une carte qui entre à l'écran ne décale rien (reports/perf.md). Sous 700 px, le défilement
+   rapide d'un rang de 500 cartes devenait moins fluide (11 frames > 50 ms au lieu de 3) pour un gain modeste :
+   les cartes y restent rendues. */
+@container los (width > 700px) {
+  .los-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 96px auto 173px;
+  }
+
+  /* Pendant un glisser, toutes les cartes sont rendues : sinon, au défilement automatique, les cartes qui passent
+     de « sautée » à « rendue » changent de rectangle, la cible oscille et dnd-kit boucle (erreur React 185). */
+  .los-card.is-overlay,
+  [data-dragging] .los-card {
+    content-visibility: visible;
+  }
+}

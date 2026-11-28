@@ -1,0 +1,67 @@
+{
+  "label": "final3",
+  "date": "2026-11-28T13:35:05.134Z",
+  "lighthouse": "13.6.0",
+  "results": {
+    "mobile /": {
+      "performance": 89,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "first-contentful-paint": "0.8 s",
+      "largest-contentful-paint": "3.8 s",
+      "total-blocking-time": "30 ms",
+      "cumulative-layout-shift": "0",
+      "speed-index": "0.8 s"
+    },
+    "mobile /edit/full": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "first-contentful-paint": "0.8 s",
+      "largest-contentful-paint": "0.8 s",
+      "total-blocking-time": "40 ms",
+      "cumulative-layout-shift": "0",
+      "speed-index": "0.8 s"
+    },
+    "mobile /select/lines": {
+      "performance": 94,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "first-contentful-paint": "0.8 s",
+      "largest-contentful-paint": "3.0 s",
+      "total-blocking-time": "70 ms",
+      "cumulative-layout-shift": "0",
+      "speed-index": "0.8 s"
+    },
+    "desktop /": {
+      "performance": 94,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "first-contentful-paint": "0.2 s",
+      "largest-contentful-paint": "1.6 s",
+      "total-blocking-time": "0 ms",
+      "cumulative-layout-shift": "0.003",
+      "speed-index": "0.2 s"
+    },
+    "desktop /edit/full": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "first-contentful-paint": "0.2 s",
+      "largest-contentful-paint": "0.2 s",
+      "total-blocking-time": "0 ms",
+      "cumulative-layout-shift": "0",
+      "speed-index": "0.2 s"
+    },
+    "desktop /select/lines": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "first-contentful-paint": "0.2 s",
+      "largest-contentful-paint": "0.2 s",
+      "total-blocking-time": "0 ms",
+      "cumulative-layout-shift": "0",
+      "speed-index": "0.2 s"
+    }
+  }
+}

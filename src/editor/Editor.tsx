@@ -20,7 +20,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   addTier,
   type Catalog,
@@ -56,15 +56,14 @@ import { CardBadgeContext } from './cardBadge.ts';
 import { cardText, familyBadge } from './cardText.ts';
 import { commitDrop, containerOf, describePlace, describePosition, parseDndId, previewOver } from './dnd.ts';
 import { takeRestoreNotice, useDraft, useHistory } from './draftStore.ts';
-import { ResetDialog } from './ResetDialog.tsx';
-import { MoveDialog, type MoveTarget } from './MoveDialog.tsx';
+import { type DialogsHandle, EditorDialogs } from './EditorDialogs.tsx';
+import type { MoveTarget } from './MoveDialog.tsx';
 import { Pool, POOL_RESULTS_ID } from './Pool.tsx';
 import { DEFAULT_POOL_STATE, isFiltering, type PoolState } from './poolState.ts';
 import { PoolToolbar } from './PoolToolbar.tsx';
 import { ScopeBar } from './ScopeBar.tsx';
-import { SkinPicker } from './SkinPicker.tsx';
 import { choiceMessage, currentSkinId } from './skinPicker.ts';
-import { TierMenu, type TierMenuActions } from './TierMenu.tsx';
+import type { TierMenuActions } from './TierMenu.tsx';
 import { TierRow } from './TierRow.tsx';
 
 /** Le clic qui suit un dépôt (souris, tactile, Espace) n'ouvre pas l'action principale. */
@@ -73,6 +72,17 @@ const CLICK_GUARD_MS = 250;
 const DROP_MS = 420;
 /** Durée du retour de la carte flottante à sa place ; le rebond part ensuite, sinon il serait caché dessous. */
 const OVERLAY_DROP_MS = 220;
+
+/**
+ * Props de DndContext définies une fois (T12) : un objet recréé à chaque rendu changeait la valeur du contexte
+ * de dnd-kit, et les 500 cartes d'un rang très rempli (`useSortable`) se re-rendaient à chaque clic.
+ */
+/**
+ * Mesure des zones de dépôt avant, pendant et après le glisser (T08). T12 a essayé `WhileDragging` : la réserve
+ * était alors mesurée trop tôt au démarrage, et un glisser d'un rang vers la réserve la manquait une fois sur trois.
+ */
+const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
+const AUTO_SCROLL = { threshold: { x: 0, y: 0.15 }, acceleration: 14 };
 
 const dropAnimation: DropAnimation = {
   duration: OVERLAY_DROP_MS,
@@ -111,21 +121,13 @@ export function Editor({ catalog, selection }: EditorProps) {
   const announce = useAnnounce();
   const toast = useToast();
   const reduced = useReducedMotion();
-  const [resetFrom, setResetFrom] = useState<Draft | null>(null);
-  const [resetOpen, setResetOpen] = useState(false);
+  /** Dialogues (Move to…, galerie, TierMenu, Reset) : leur état vit dans EditorDialogs, hors du tableau (T12). */
+  const dialogs = useRef<DialogsHandle>(null);
 
   const [drag, setDrag] = useState<DragState | null>(null);
   const previewRef = useRef<Draft>(draft);
   const lastDragEnd = useRef(0);
   const [dropped, setDropped] = useState<CardKey | null>(null);
-  const [moveKey, setMoveKey] = useState<CardKey | null>(null);
-  const [moveOpen, setMoveOpen] = useState(false);
-  const [pickKey, setPickKey] = useState<CardKey | null>(null);
-  const [pickOpen, setPickOpen] = useState(false);
-  /** Le sélecteur passe la main à MoveDialog : pas de retour du focus sur la carte à sa fermeture. */
-  const pickHandoff = useRef(false);
-  const [menuTier, setMenuTier] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   /** Où poser le focus à la fermeture du TierMenu, si ce n'est pas son bouton ⋮ (rang supprimé). */
   const menuFocus = useRef<string | null>(null);
   const [reveal, setReveal] = useState<CardKey | null>(null);
@@ -299,8 +301,14 @@ export function Editor({ catalog, selection }: EditorProps) {
   };
 
   // Annonces du glisser (région vivante de dnd-kit), calculées sur l'aperçu : pures, donc justes
-  // quel que soit l'ordre entre ces rappels et les gestionnaires ci-dessus.
+  // quel que soit l'ordre entre ces rappels et les gestionnaires ci-dessus. Le brouillon est lu par une
+  // référence (T12) : l'objet reste le même d'un déplacement à l'autre, sans re-rendre toutes les cartes.
+  const draftRef = useRef(draft);
+  useLayoutEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
   const announcements = useMemo<Announcements>(() => {
+    const current = () => draftRef.current;
     const where = (activeId: string | number, overId: string | number | undefined): string | undefined => {
       const key = keyOf(activeId);
       if (key === null) return undefined;
@@ -310,45 +318,40 @@ export function Editor({ catalog, selection }: EditorProps) {
     return {
       onDragStart: ({ active }) => {
         const key = keyOf(active.id);
-        return key === null ? undefined : `Picked up ${nameOf(draft, key)}, ${describePlace(draft, key)}.`;
+        return key === null ? undefined : `Picked up ${nameOf(current(), key)}, ${describePlace(current(), key)}.`;
       },
       onDragOver: ({ active, over }) => {
         // Au départ, la carte « survole » sa propre place : rien de neuf à dire après « Picked up ».
         if (over?.id === active.id) return undefined;
         const key = keyOf(active.id);
         const place = over ? where(active.id, over.id) : undefined;
-        return key === null || !place ? undefined : `${nameOf(draft, key)} is over ${place}.`;
+        return key === null || !place ? undefined : `${nameOf(current(), key)} is over ${place}.`;
       },
       onDragEnd: ({ active, over }) => {
         const key = keyOf(active.id);
         if (key === null) return undefined;
-        if (!over) return `${nameOf(draft, key)} dropped where it was, ${describePlace(draft, key)}.`;
-        return `${nameOf(draft, key)} dropped in ${where(active.id, over.id) ?? 'place'}.`;
+        if (!over) return `${nameOf(current(), key)} dropped where it was, ${describePlace(current(), key)}.`;
+        return `${nameOf(current(), key)} dropped in ${where(active.id, over.id) ?? 'place'}.`;
       },
       onDragCancel: ({ active }) => {
         const key = keyOf(active.id);
-        return key === null ? undefined : `Move cancelled. ${nameOf(draft, key)} is back in ${describePlace(draft, key)}.`;
+        return key === null ? undefined : `Move cancelled. ${nameOf(current(), key)} is back in ${describePlace(current(), key)}.`;
       },
     };
-  }, [draft, nameOf]);
+  }, [nameOf]);
+
+  const instructions = `Press Enter to ${selection.mode === 'best' ? 'choose the skin shown on this card' : 'choose a tier and a position'}. To drag instead, press Space, use the arrow keys to move, then Space or Enter to drop, or Escape to cancel.`;
+  const accessibility = useMemo(() => ({ announcements, screenReaderInstructions: { draggable: instructions } }), [announcements, instructions]);
 
   // ------------------------------------------------------------ Move to…
 
   const openMove = useCallback((key: CardKey) => {
-    setMoveKey(key);
-    setMoveOpen(true);
+    dialogs.current?.openMove(key);
   }, []);
 
-  // Le focus revient explicitement à l'élément d'origine : la restauration native du <dialog> n'est pas
-  // garantie partout, et la carte a pu changer de nœud DOM (déplacée dans un autre conteneur).
-  const closeMove = useCallback(() => {
-    setMoveOpen(false);
-    if (moveKey !== null) focusCard(moveKey);
-  }, [moveKey, focusCard]);
-
+  /** Appelé par MoveDialog, une fois fermé. */
   const onMove = (key: CardKey, target: MoveTarget) => {
     const next = 'pool' in target ? unrank(draft, key) : place(draft, key, target.tierId, target.index);
-    setMoveOpen(false);
     if (next === draft) return;
     update(() => next, { label: movedLabel(next, key), card: key });
     if ('pool' in target) setReveal(key);
@@ -361,24 +364,12 @@ export function Editor({ catalog, selection }: EditorProps) {
   // ------------------------------------------------------------ sélecteur de skin (mode best, T10)
 
   const openPicker = useCallback((key: CardKey) => {
-    pickHandoff.current = false;
-    setPickKey(key);
-    setPickOpen(true);
+    dialogs.current?.openPicker(key);
   }, []);
 
-  const closePicker = useCallback(() => {
-    setPickOpen(false);
-    if (pickHandoff.current) {
-      pickHandoff.current = false;
-      return;
-    }
-    if (pickKey !== null) focusCard(pickKey);
-  }, [pickKey, focusCard]);
-
-  /** Le skin change, la clé de carte non : le rang et la position restent les mêmes (D5). */
+  /** Le skin change, la clé de carte non : le rang et la position restent les mêmes (D5). Appelé galerie fermée. */
   const onChoose = (key: CardKey, skinId: SkinId) => {
     const before = currentSkinId(catalog, draft, key);
-    setPickOpen(false);
     const next = chooseSkin(draft, catalog, key, skinId);
     if (next === draft || before === null) return;
     const view = resolveCard(catalog, next, key);
@@ -404,29 +395,13 @@ export function Editor({ catalog, selection }: EditorProps) {
     });
   };
 
-  const onPickerMove = (key: CardKey) => {
-    pickHandoff.current = true;
-    setPickOpen(false);
-    openMove(key);
-  };
-
   const onActivate = selection.mode === 'best' ? openPicker : openMove;
 
   // ------------------------------------------------------------ rangs
 
   const openMenu = useCallback((tierId: string) => {
-    setMenuTier(tierId);
-    setMenuOpen(true);
+    dialogs.current?.openMenu(tierId);
   }, []);
-
-  // Le focus est posé après l'événement `close` : la restauration native du <dialog> (vers un bouton
-  // peut-être supprimé) a déjà eu lieu et ne peut plus le reprendre.
-  const closeMenu = useCallback(() => {
-    setMenuOpen(false);
-    const target = menuFocus.current ?? (menuTier === null ? null : `[data-tier-menu="${menuTier}"]`);
-    menuFocus.current = null;
-    if (target) focusSelector(target);
-  }, [menuTier, focusSelector]);
 
   const menuActions: TierMenuActions = {
     rename: (tierId, label) => {
@@ -451,7 +426,7 @@ export function Editor({ catalog, selection }: EditorProps) {
       // Le focus ira au rang suivant (ou précédent), sinon au bouton d'ajout, à la fermeture du menu.
       const neighbour = next.tiers[Math.min(at, next.tiers.length - 1)];
       menuFocus.current = neighbour ? `[data-tier-menu="${neighbour.id}"]` : '#add-tier';
-      setMenuOpen(false);
+      dialogs.current?.closeMenu();
       let id: number | null = null;
       void withViewTransition(() => {
         id = update(() => next, { label: `Tier ${tier.label} deleted` });
@@ -545,19 +520,12 @@ export function Editor({ catalog, selection }: EditorProps) {
   }, []);
 
   const openReset = () => {
-    setResetFrom(draft);
-    setResetOpen(true);
+    dialogs.current?.openReset(draft);
   };
 
-  const closeReset = useCallback(() => {
-    setResetOpen(false);
-    focusSelector('#editor-reset');
-  }, [focusSelector]);
-
-  /** Reset (prototype `doReset`) : les cartes retournent en réserve ; rangs, titre et choix de skin restent. */
+  /** Reset (prototype `doReset`) : les cartes retournent en réserve ; rangs, titre et choix de skin restent. Dialogue fermé. */
   const confirmReset = () => {
     const before = draft;
-    setResetOpen(false);
     let id: number | null = null;
     void withViewTransition(() => {
       id = update(reset, { label: 'Tier list reset' });
@@ -657,14 +625,9 @@ export function Editor({ catalog, selection }: EditorProps) {
         <DndContext
           sensors={sensors}
           collisionDetection={collision}
-          measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
-          autoScroll={{ threshold: { x: 0, y: 0.15 }, acceleration: 14 }}
-          accessibility={{
-            announcements,
-            screenReaderInstructions: {
-              draggable: `Press Enter to ${selection.mode === 'best' ? 'choose the skin shown on this card' : 'choose a tier and a position'}. To drag instead, press Space, use the arrow keys to move, then Space or Enter to drop, or Escape to cancel.`,
-            },
-          }}
+          measuring={MEASURING}
+          autoScroll={AUTO_SCROLL}
+          accessibility={accessibility}
           onDragStart={onDragStart}
           onDragOver={onDragOver}
           onDragEnd={onDragEnd}
@@ -717,12 +680,18 @@ export function Editor({ catalog, selection }: EditorProps) {
           </DragOverlay>
         </DndContext>
 
-        {selection.mode === 'best' && (
-          <SkinPicker open={pickOpen} cardKey={pickKey} draft={draft} catalog={catalog} onChoose={onChoose} onMove={onPickerMove} onClose={closePicker} />
-        )}
-        <MoveDialog open={moveOpen} cardKey={moveKey} draft={draft} catalog={catalog} onMove={onMove} onClose={closeMove} />
-        <TierMenu open={menuOpen} tierId={menuTier} draft={draft} actions={menuActions} onClose={closeMenu} />
-        <ResetDialog open={resetOpen} draft={resetFrom ?? draft} onConfirm={confirmReset} onClose={closeReset} />
+        <EditorDialogs
+          ref={dialogs}
+          draft={draft}
+          catalog={catalog}
+          onMove={onMove}
+          onChoose={onChoose}
+          menuActions={menuActions}
+          onConfirmReset={confirmReset}
+          menuFocusRef={menuFocus}
+          focusCard={focusCard}
+          focusSelector={focusSelector}
+        />
       </section>
     </CardBadgeContext.Provider>
   );

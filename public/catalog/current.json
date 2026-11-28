@@ -5,11 +5,12 @@
   "locale": "en_US",
   "syncedAt": "2026-11-27T18:06:51.714Z",
   "contentHash": "sha256-0cf65bb38567506587e76fd51140e134a7fd0dd422be9aabde98768bd7c9e755",
-  "path": "/catalog/16.23.1/catalog.json",
+  "path": "/catalog-files/0cf65bb385675065.json",
   "totals": {
     "champions": 173,
     "skins": 2140,
-    "bases": 173
+    "bases": 173,
+    "lines": 107
   },
   "familiesCoverage": {
     "mapValidatedAt": "2026-11-27",

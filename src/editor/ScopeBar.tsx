@@ -4,6 +4,7 @@ import { RARITIES } from '../catalog/schema.ts';
 import { canonicalize, type Catalog, type Draft, indexCatalog, rankedKeys, type Selection } from '../domain/index.ts';
 import { useToast } from '../feedback/context.ts';
 import { openNeighbour } from './draftStore.ts';
+import { EDIT, NOUN } from './scopeLabels.ts';
 
 interface Chip {
   readonly id: string | number;
@@ -29,8 +30,7 @@ function chipsOf(catalog: Catalog, sel: Selection): Chip[] {
   }
 }
 
-const NOUN = { single: 'Champion', multi: 'Champions', lines: 'Skin lines', rarity: 'Rarities' } as const;
-const EDIT = { single: 'Change champion', multi: 'Edit champions', lines: 'Edit skin lines', rarity: 'Edit rarities' } as const;
+
 
 interface ScopeBarProps {
   catalog: Catalog;

@@ -9,7 +9,8 @@ Le schéma exécutable est `src/catalog/schema.ts` (zod), partagé par les scrip
 | Fichier | Rôle | Écrit par |
 |---|---|---|
 | `public/catalog/current.json` | Manifeste : la version publiée, son empreinte, le catalogue précédent. Le seul fichier non versionné | `pnpm catalog:sync`, en dernier |
-| `public/catalog/{version}/catalog.json` | Catalogue d'une version Data Dragon | `pnpm catalog:sync` |
+| `public/catalog/{version}/catalog.json` | Catalogue d'une version Data Dragon (copie canonique, lue par les scripts) | `pnpm catalog:sync` |
+| `public/catalog-files/{empreinte}.json` | Même contenu, octet pour octet, sous un nom dérivé de `contentHash` (16 premiers caractères hexadécimaux) : c'est la copie que charge l'application (T12). La copie courante et celle de `previous` sont gardées, les autres sont supprimées | `pnpm catalog:sync`, avant le manifeste |
 | `reports/sync-{version}.json` | Journal de la dernière synchro de cette version : statut, sources, totaux, exclusions, images, couverture des familles, durées, écarts | `pnpm catalog:sync`, à chaque passage, même en échec |
 | `reports/reconcile-{version}.json` | Rapprochement rareté et familles (T06, `docs/familles-cibles.md` §5) | `pnpm catalog:sync`, après la construction |
 | `scripts/overrides.json` | Correctifs sourcés (§6) | à la main, par PR |
@@ -19,7 +20,7 @@ Le schéma exécutable est `src/catalog/schema.ts` (zod), partagé par les scrip
 
 Les catalogues sont générés **et versionnés dans git** : la CI et le build n'appellent jamais le réseau. Les anciennes versions restent archivées pour le retour arrière (T14).
 
-Le serveur les sert avec `Cache-Control: public, max-age=0, must-revalidate` (`public/_headers`). Un catalogue versionné **n'est pas immuable** : T06 l'enrichit (gammes) sans changer de version, et T14 republie au même chemin quand `contentHash` change. Cela coûte une revalidation (304) par chargement : une fois T06 livré, ou dès que le chemin porte l'empreinte, T12 passe `/catalog/{version}/*` en `immutable` (seul `current.json` reste revalidé).
+Cache (`public/_headers`, T12) : `/catalog/*` (dont `current.json`) est servi avec `Cache-Control: public, max-age=0, must-revalidate`, car un catalogue versionné **n'est pas immuable** (T06 l'enrichit sans changer de version, T14 republie au même chemin quand `contentHash` change). `/catalog-files/*` est servi avec `public, max-age=31536000, immutable` : le nom change avec le contenu. Le préfixe est distinct exprès : deux règles qui se recoupent cumuleraient leurs `Cache-Control`. Une visite suivante ne coûte que la revalidation de `current.json` (quelques centaines d'octets).
 
 ## 2. Schéma
 
@@ -33,8 +34,8 @@ Le serveur les sert avec `Cache-Control: public, max-age=0, must-revalidate` (`p
 | `locale` | `"en_US"` | Locale Data Dragon (l'UI est en anglais) |
 | `syncedAt` | ISO 8601 | Date de publication. **Hors empreinte** |
 | `contentHash` | `sha256-…` | Empreinte du catalogue désigné (§4) |
-| `path` | `/catalog/16.23.1/catalog.json` | Chemin servi |
-| `totals` | `{ champions, skins, bases }` | Contrôle rapide ; `skins` compte toutes les entrées, bases comprises |
+| `path` | `/catalog-files/0cf65bb385675065.json` | Copie à empreinte servie à l'application (`catalogFilePath(contentHash)`, T12) |
+| `totals` | `{ champions, skins, bases, lines }` | Contrôle rapide ; `skins` compte toutes les entrées, bases comprises ; `lines` = gammes proposées (`listed`). L'accueil et le pied de page lisent ces chiffres sans charger le catalogue (T12) |
 | `familiesCoverage` | `{ mapValidatedAt, mapPatch, namesVerified, nonBaseSkins, mappedSkins, coverage, unknownLines }` | Fraîcheur de la table des familles et part des skins hors base dont toutes les lignes sont connues (`docs/familles-cibles.md` §5). **Hors empreinte** |
 | `previous` | `{ version, contentHash }` ou `null` | Dernier catalogue publié d'une **autre** version (retour arrière T14) |
 
@@ -186,5 +187,5 @@ Une base a `rarityId: null`. Une valeur inconnue donne `null` et une entrée de 
 
 - **T06** (fait) : `rarityId`, `familyIds`, `families[]` et `familiesCoverage`, schéma 2, catalogue régénéré (44 Ko en gzip).
 - **T07** : `Catalog`, `Champion` et `Skin` viennent de `src/catalog/schema.ts`.
-- **T12** : une requête `current.json`, puis une requête `catalog.json` (44 Ko en gzip en 16.23.1 depuis T06) ; `imageUrl` pour toutes les images ; `/catalog/{version}/*` en `immutable` après T06 ou avec un chemin à empreinte (§1).
+- **T12** (fait) : `current.json` (préchargé par `index.html`, et embarqué au build comme valeur initiale), puis la copie à empreinte `immutable` (44 Ko en gzip) seulement dans l'éditeur et les sélecteurs ; l'accueil n'en charge aucune. Mesures : `reports/perf.md`.
 - **T14** : `syncCatalog` est réutilisable tel quel. `status` vaut `unchanged` si rien n'a changé, et `previous` sert au retour arrière. Le journal se publie en artefact.

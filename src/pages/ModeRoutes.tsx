@@ -4,6 +4,7 @@ import { resolveEditRoute, resolveSelectRoute } from '../app/modeRoutes.ts';
 import { useDocumentTitle } from '../app/useDocumentTitle.ts';
 import type { ModeInfo } from '../home/modes.ts';
 import { NotFoundPage } from './NotFoundPage.tsx';
+import { EditorSkeleton, SelectorSkeleton } from './skeletons.tsx';
 
 /** L'éditeur (dnd-kit, catalogue) et les sélecteurs (catalogue) sont chargés à la demande : l'accueil reste léger. */
 const EditorPage = lazy(() => import('../editor/EditorPage.tsx'));
@@ -36,7 +37,7 @@ export function EditRoute() {
 function EditorRoute({ mode, scope }: { mode: ModeInfo; scope: string | undefined }) {
   useDocumentTitle(mode.title);
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<EditorSkeleton mode={mode} />}>
       <EditorPage mode={mode} scope={scope} />
     </Suspense>
   );
@@ -45,7 +46,7 @@ function EditorRoute({ mode, scope }: { mode: ModeInfo; scope: string | undefine
 function SelectorRoute({ mode }: { mode: ModeInfo }) {
   useDocumentTitle(mode.title);
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<SelectorSkeleton mode={mode} />}>
       <SelectorPage mode={mode} />
     </Suspense>
   );

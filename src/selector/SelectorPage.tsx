@@ -4,6 +4,7 @@ import { editPath, readScopeParam, scopeSegment } from '../app/scopeUrl.ts';
 import { imageUrl } from '../catalog/images.ts';
 import { RARITIES } from '../catalog/schema.ts';
 import { CatalogGate } from '../data/CatalogGate.tsx';
+import { SelectorSkeleton } from '../pages/skeletons.tsx';
 import { type Catalog, draftKey, parseDraftKey, scopeStats, tryCanonicalize } from '../domain/index.ts';
 import { initials } from '../editor/cardText.ts';
 import { lastScopeOf, useDraftKeys } from '../editor/draftStore.ts';
@@ -22,40 +23,7 @@ import {
   selectorRows,
   toggle,
 } from './selectorModel.ts';
-
-/** Textes de chaque sélecteur (maquette : Skin Lines / Skin Rarity / Selected Champions selector). */
-const COPY: Record<SelectorMode, { lead: string; searchLabel: string; placeholder: string; listLabel: string; nouns: string; note?: string }> = {
-  lines: {
-    lead: 'Tick one or more skin lines. Their skins are merged into one tier list, without duplicates.',
-    searchLabel: 'Find a skin line',
-    placeholder: 'Search skin lines',
-    listLabel: 'Skin lines',
-    nouns: 'skin lines',
-    note: 'Skin lines covering 6 or more different champions are listed, plus K/DA. Counts cover the whole catalog, base skins and chromas excluded. Seasons and sub-lines are merged.',
-  },
-  single: {
-    lead: 'Choose one champion to rank all of their skins, base skin included.',
-    searchLabel: 'Find a champion',
-    placeholder: 'Search champions',
-    listLabel: 'Champions',
-    nouns: 'champions',
-  },
-  multi: {
-    lead: 'Tick the champions you want. All their skins go into one tier list; add or remove champions later.',
-    searchLabel: 'Find champions',
-    placeholder: 'Search champions',
-    listLabel: 'Champions',
-    nouns: 'champions',
-  },
-  rarity: {
-    lead: 'Tick one or more rarities, for example Mythic, to rank every skin of that rarity. Base skins are not included.',
-    searchLabel: 'Find a rarity',
-    placeholder: 'Search rarities',
-    listLabel: 'Rarities',
-    nouns: 'rarities',
-    note: 'Rarity comes from the game client data. Skins without a rarity tier are listed as Standard. Base skins are not included; use Single or Selected Champions to rank them.',
-  },
-};
+import { COPY } from './selectorCopy.ts';
 
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 
@@ -366,29 +334,5 @@ function MiniArt({ src, mono }: { src: string; mono: string }) {
         setFailed(true);
       }}
     />
-  );
-}
-
-/** Squelette pendant le chargement du catalogue : même en-tête et mêmes panneaux, sans saut à l'arrivée. */
-function SelectorSkeleton({ mode }: { mode: ModeInfo }) {
-  return (
-    <section className="los-page" aria-busy="true" aria-labelledby="selector-loading-title">
-      <Link to="/" className="los-back">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-        All tier lists
-      </Link>
-      <h1 className="los-h2" id="selector-loading-title">
-        {mode.title}
-      </h1>
-      <p className="los-lede" role="status">
-        Loading the skin catalog…
-      </p>
-      <div className="los-select-grid" aria-hidden="true">
-        <div className="los-panel" style={{ minHeight: 480 }} />
-        <div className="los-panel" style={{ minHeight: 480 }} />
-      </div>
-    </section>
   );
 }

@@ -6,7 +6,7 @@
 // les images (HEAD de chaque URL) et la validation ne sont pas vertes. Le manifeste est
 // écrit en dernier, par renommage. Un échec laisse le catalogue publié intact.
 
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { imageUrl } from '../../src/catalog/images.ts';
 import {
@@ -15,7 +15,7 @@ import {
   type ImageKind,
   type Manifest,
   OverridesSchema,
-  catalogPath,
+  catalogFilePath,
 } from '../../src/catalog/schema.ts';
 import { buildCatalog, VersionsSchema } from './build.ts';
 import { FamilyMapSchema, reconcileWarnings } from './families.ts';
@@ -23,9 +23,11 @@ import type { BuildStats } from './build.ts';
 import { formatRecords } from './canonical-json.ts';
 import { type FetchLike, type NetOptions, getJson, headStatus, pool } from './net.ts';
 import {
+  CATALOG_FILES_DIR,
   CURRENT_PATH,
   FAMILY_MAP_PATH,
   OVERRIDES_PATH,
+  PUBLIC_DIR,
   catalogFile,
   readFixture,
   readPublished,
@@ -288,6 +290,7 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
       && prev.manifest.contentHash === catalog.contentHash
       && prev.catalogText === catalogText
       && JSON.stringify(prev.manifest.familiesCoverage) === JSON.stringify(built.coverage)
+      && (await readTextOrNull(join(opts.root, catalogFile(version)))) === catalogText
     ) {
       log(`inchangé : ${version} ${catalog.contentHash}`);
       phase('write');
@@ -300,14 +303,27 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
       locale,
       syncedAt: now().toISOString(),
       contentHash: catalog.contentHash,
-      path: catalogPath(version),
-      totals: { champions: catalog.champions.length, skins: catalog.skins.length, bases: stats.bases },
+      path: catalogFilePath(catalog.contentHash),
+      totals: {
+        champions: catalog.champions.length,
+        skins: catalog.skins.length,
+        bases: stats.bases,
+        lines: catalog.families.filter((f) => f.listed).length,
+      },
       familiesCoverage: built.coverage,
       previous,
     };
+    // Copie canonique par version, puis copie à empreinte (servie `immutable`), puis le manifeste en dernier.
+    const hashedFile = `${PUBLIC_DIR}${manifest.path}`;
     await writeAtomic(join(opts.root, catalogFile(version)), catalogText);
+    await writeAtomic(join(opts.root, hashedFile), catalogText);
     await writeAtomic(join(opts.root, CURRENT_PATH), `${JSON.stringify(manifest, null, 2)}\n`);
-    report.written.push(catalogFile(version), CURRENT_PATH);
+    report.written.push(catalogFile(version), hashedFile, CURRENT_PATH);
+    // On garde la copie courante et celle du catalogue précédent (retour arrière T14) ; les autres partent.
+    const keep = new Set([manifest.path, ...(previous ? [catalogFilePath(previous.contentHash)] : [])].map((p) => p.slice('/catalog-files/'.length)));
+    for (const name of await readdir(join(opts.root, CATALOG_FILES_DIR)).catch(() => [] as string[])) {
+      if (!keep.has(name)) await rm(join(opts.root, CATALOG_FILES_DIR, name), { force: true });
+    }
     phase('write');
     return await finish('published');
   } catch (err) {

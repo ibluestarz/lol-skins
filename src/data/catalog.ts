@@ -27,11 +27,11 @@ async function fetchJson(url: string): Promise<unknown> {
   return response.json();
 }
 
-/** Résumé affiché par l'en-tête (pastille du patch), l'accueil et le pied de page, une fois le catalogue chargé. */
+/** Résumé affiché par l'en-tête (pastille du patch), l'accueil et le pied de page : lu dans le seul manifeste. */
 export interface CatalogInfo {
   readonly version: string;
   readonly cdragonPatch: string;
-  /** Date de synchronisation du catalogue publié (manifeste). */
+  /** Date de synchronisation du catalogue publié. */
   readonly syncedAt: string;
   readonly champions: number;
   readonly skins: number;
@@ -39,44 +39,72 @@ export interface CatalogInfo {
   readonly listedLines: number;
 }
 
-let info: CatalogInfo | null = null;
-const infoListeners = new Set<() => void>();
+let manifestPending: Promise<Manifest> | null = null;
+
+/**
+ * Manifeste `current.json` (préchargé par index.html) : une seule requête par session. L'accueil s'en contente
+ * (T12 : il ne télécharge ni ne valide les 2 140 entrées du catalogue). En cas d'échec, la requête est rejouée.
+ */
+function loadManifest(): Promise<Manifest> {
+  manifestPending ??= fetchJson(MANIFEST_URL)
+    .then((raw) => {
+      const manifest = ManifestSchema.safeParse(raw);
+      if (!manifest.success) throw new CatalogLoadError('The skin catalog index is invalid.', { cause: manifest.error });
+      return manifest.data;
+    })
+    .catch((error: unknown) => {
+      manifestPending = null;
+      throw error;
+    });
+  return manifestPending;
+}
 
 async function load(): Promise<Catalog> {
-  const manifest = ManifestSchema.safeParse(await fetchJson(MANIFEST_URL));
-  if (!manifest.success) throw new CatalogLoadError('The skin catalog index is invalid.', { cause: manifest.error });
-  const catalog = CatalogSchema.safeParse(await fetchJson(manifest.data.path));
+  const manifest = await loadManifest();
+  // Copie à empreinte (`/catalog-files/…`), servie `immutable` : aucune revalidation aux visites suivantes.
+  const catalog = CatalogSchema.safeParse(await fetchJson(manifest.path));
   if (!catalog.success) throw new CatalogLoadError('The skin catalog is invalid.', { cause: catalog.error });
-  setInfo(manifest.data, catalog.data);
   return catalog.data;
 }
 
-function setInfo(manifest: Manifest, catalog: Catalog): void {
-  info = {
-    version: catalog.version,
-    cdragonPatch: catalog.cdragonPatch,
-    syncedAt: manifest.syncedAt,
-    champions: catalog.champions.length,
-    skins: catalog.skins.length,
-    listedLines: catalog.families.filter((f) => f.listed).length,
-  };
-  for (const l of infoListeners) l();
+const toInfo = (m: Manifest): CatalogInfo => ({
+  version: m.version,
+  cdragonPatch: m.cdragonPatch,
+  syncedAt: m.syncedAt,
+  champions: m.totals.champions,
+  skins: m.totals.skins,
+  listedLines: m.totals.lines,
+});
+
+/** Manifeste embarqué au build : la pastille, le pied de page et l'accueil s'affichent sans attendre le réseau. */
+function builtInfo(): CatalogInfo | null {
+  try {
+    const m = ManifestSchema.safeParse(JSON.parse(__CATALOG_MANIFEST__));
+    return m.success ? toInfo(m.data) : null;
+  } catch {
+    return null;
+  }
 }
 
+let info: CatalogInfo | null = builtInfo();
+
 /**
- * Résumé du catalogue pour l'en-tête, l'accueil et le pied de page. Lance le chargement s'il n'a pas eu lieu
- * (une seule requête par session) ; `null` tant qu'il n'est pas arrivé, ou s'il a échoué.
+ * Résumé du catalogue (en-tête, accueil, pied de page) : celui du build tout de suite, puis celui de `current.json`
+ * s'il diffère. `null` seulement si aucun des deux n'est lisible.
  */
 export function useCatalogInfo(): CatalogInfo | null {
   const [value, setValue] = useState(info);
   useEffect(() => {
-    const update = () => {
-      setValue(info);
-    };
-    infoListeners.add(update);
-    loadCatalog().then(update, () => undefined);
+    let live = true;
+    loadManifest().then(
+      (m) => {
+        info = toInfo(m);
+        if (live) setValue(info);
+      },
+      () => undefined,
+    );
     return () => {
-      infoListeners.delete(update);
+      live = false;
     };
   }, []);
   return value;
@@ -99,4 +127,5 @@ export function retryCatalog(): void {
   if (!failed) return;
   failed = false;
   pending = null;
+  manifestPending = null;
 }

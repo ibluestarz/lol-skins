@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, type SortingStrategy } from '@dnd-kit/sortable';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { RARITY_IDS } from '../catalog/schema.ts';
 import type { CardKey, CardView, ModeId, PoolGroup, PoolView, RarityId } from '../domain/index.ts';
 import { useReducedMotion } from '../ui/motion.ts';
@@ -81,11 +81,13 @@ export function Pool({ mode, view, targeted, droppedKey, reveal, onActivate, onM
     });
   }, [viewKey, reduced]);
 
-  const items = view.groups.flatMap((g) => g.items);
+  // Mémoïsé (T12) : un nouveau tableau d'ids à chaque rendu faisait re-mesurer dnd-kit et re-rendre toutes
+  // les cartes du tableau, y compris celles d'un rang de 500 cartes, au moindre clic.
+  const items = useMemo(() => view.groups.flatMap((g) => g.items), [view]);
   const revealAt = reveal === null ? -1 : items.findIndex((c) => c.key === reveal);
   const shown = Math.max(limit, revealAt + 1);
-  const visible = sliceGroups(view.groups, shown);
-  const visibleIds = visible.flatMap((v) => v.items.map((c) => cardDndId(c.key)));
+  const visible = useMemo(() => sliceGroups(view.groups, shown), [view, shown]);
+  const visibleIds = useMemo(() => visible.flatMap((v) => v.items.map((c) => cardDndId(c.key))), [visible]);
   const rest = items.length - visibleIds.length;
   const grouped = view.grouping !== 'none';
   const total = view.unranked;
@@ -104,6 +106,7 @@ export function Pool({ mode, view, targeted, droppedKey, reveal, onActivate, onM
           onActivate={onActivate}
           onMove={onMove}
           suppressClick={suppressClick}
+          lowPriority
         />
       ))}
     </ul>
