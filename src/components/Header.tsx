@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { PRODUCT_NAME } from '../legal.ts';
+import { SaveStatus } from './SaveStatus.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 import './Header.css';
 
@@ -14,7 +15,7 @@ interface HeaderProps {
 /**
  * En-tête commun. À l'accueil, le nom du produit est le titre de la page (dans <main>) :
  * l'en-tête n'affiche alors que la bascule. Ailleurs, le nom ramène à l'accueil
- * (sans effacer le brouillon) et le fil indique le mode.
+ * (sans effacer le brouillon) et le fil indique le mode. L'état de sauvegarde (T11) précède la bascule.
  */
 export function Header({ variant, current }: HeaderProps) {
   return (
@@ -46,6 +47,7 @@ export function Header({ variant, current }: HeaderProps) {
             </ol>
           </nav>
         )}
+        <SaveStatus editor={variant === 'editor'} />
         <div className="site-header__actions">
           <ThemeToggle />
         </div>

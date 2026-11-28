@@ -11,6 +11,7 @@
 
 .site-header__inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -31,6 +32,23 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+/* Le fil d'Ariane prend la place libre et passe à la ligne en lui-même : la bascule ne descend jamais
+   sous lui. Seule l'erreur de sauvegarde, sur mobile, occupe une seconde ligne (T11). */
+.site-header__inner > .crumbs {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* L'état de sauvegarde se place juste avant les actions (T11). */
+.site-header__inner > .save-status {
+  margin-inline-start: auto;
+}
+
+.site-header__inner > .save-status + .site-header__actions {
+  margin-inline-start: 0;
 }
 
 /* Nom du produit : Cinzel 700 en or, seul usage de cette police et de l'or. */

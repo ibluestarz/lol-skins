@@ -14,7 +14,7 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 | 6 | [T08](done/T08-tableau-deplacements.md) | Tableau, édition des rangs, trois modes de déplacement | T04, T07 | Fait (vérifié) | `src/editor/` (dnd-kit souris/tactile/clavier, MoveDialog, TierMenu, Undo) ; `/edit/full` et `/edit/best` ; E2E `editor.spec.ts` (E5) ; test sur appareils réels à faire |
 | 6 | [T09](done/T09-modes-selecteurs.md) | Relier les six modes, la réserve et les sélecteurs | T04, T07 | Fait (vérifié) | `/select/:mode`, `/edit/:mode/:scope` (alias, URL canonique) ; `src/selector/`, ScopeBar, PoolToolbar ; tri et filtre Rarity ; E2E `selector.spec.ts` (E3, E4, E9) |
 | 7 | [T10](done/T10-selecteur-skin.md) | Sélecteur du meilleur skin, en réserve et dans un rang | T08, T09 | Fait (vérifié) | `SkinPicker` (galerie 1120 px, panneau bas sous 700 px), toast « Position unchanged » avec Undo ; E2E `skin-picker.spec.ts` (E1) |
-| 8 | [T11](T11-persistance.md) | Sauvegarder, restaurer, annuler et migrer | T07–T10 | À faire | |
+| 8 | [T11](done/T11-persistance.md) | Sauvegarder, restaurer, annuler et migrer | T07–T10 | Fait (vérifié) | `league-of-skins:v1` (`src/data/storage.ts`), `src/domain/migrate.ts`, Undo/Redo/Reset, état de sauvegarde ; E2E `persistence.spec.ts` (E1, E6, E7) |
 | 9 | [T12](T12-performance.md) | Optimiser catalogue complet, images, tableau très rempli | T08–T11 | À faire | |
 | 10 | [T13](T13-recette.md) | Recette fonctionnelle, visuelle et accessible | T10–T12 | À faire | Voir `docs/recette.md` |
 | 11 | [T14](T14-automatisation-catalogue.md) | Détection de patch, validation, publication, reprise | T05, T06, T13 | À faire | Nouveaux skins automatiques ; nouvelles gammes par PR |

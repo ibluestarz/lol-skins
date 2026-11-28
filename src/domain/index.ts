@@ -3,3 +3,4 @@ export * from './model.ts';
 export * from './scope.ts';
 export * from './ranking.ts';
 export * from './search.ts';
+export * from './migrate.ts';

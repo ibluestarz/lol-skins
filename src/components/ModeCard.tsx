@@ -8,7 +8,7 @@ interface ModeCardProps {
   /** Première carte visible : image prioritaire (LCP). */
   priority?: boolean;
   /** Nombre de cartes classées dans le brouillon du mode (T11). Masqué tant qu'il est absent. */
-  draftCount?: number;
+  draftCount?: number | undefined;
 }
 
 /**

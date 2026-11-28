@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { editPath, readScopeParam, scopeSegment } from '../app/scopeUrl.ts';
 import { imageUrl } from '../catalog/images.ts';
 import { CatalogGate } from '../data/CatalogGate.tsx';
-import { type Catalog, draftKey, scopeStats } from '../domain/index.ts';
-import { useDraftKeys } from '../editor/draftStore.ts';
+import { type Catalog, draftKey, parseDraftKey, scopeStats, tryCanonicalize } from '../domain/index.ts';
+import { lastScopeOf, useDraftKeys } from '../editor/draftStore.ts';
 import { RarityIcon } from '../editor/RarityIcon.tsx';
 import type { ModeInfo } from '../home/modes.ts';
 import {
@@ -70,11 +70,23 @@ export default function SelectorPage({ mode }: { mode: ModeInfo }) {
   );
 }
 
+/**
+ * Sans `?scope=`, le sélecteur reprend le dernier périmètre ouvert dans ce mode (T11) : le CTA affiche alors
+ * « Open tier list » et l'on retrouve son brouillon. Un périmètre devenu inconnu est ignoré.
+ */
+function lastSegment(catalog: Catalog, mode: SelectorMode): string | undefined {
+  const key = lastScopeOf(mode);
+  const parsed = key === undefined ? null : parseDraftKey(key);
+  if (!parsed) return undefined;
+  const result = tryCanonicalize(catalog, parsed.mode, parsed.scope);
+  return result.ok ? scopeSegment(catalog, result.value) : undefined;
+}
+
 function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: ModeInfo; selectorMode: SelectorMode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const copy = COPY[m];
-  const [picked, setPicked] = useState<SelectorId[]>(() => initialPick(catalog, m, readScopeParam(location.search)));
+  const [picked, setPicked] = useState<SelectorId[]>(() => initialPick(catalog, m, readScopeParam(location.search) ?? lastSegment(catalog, m)));
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [refused, setRefused] = useState(false);

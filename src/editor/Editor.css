@@ -101,6 +101,81 @@
   white-space: nowrap;
 }
 
+/* Undo, Redo, Reset (T11) : barre compacte sous la consigne, alignée à droite. */
+.editor__aside {
+  display: grid;
+  justify-items: end;
+  gap: 0.75rem;
+  text-align: end;
+}
+
+.history-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.history-bar__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: 600 0.9375rem/1 var(--font-display);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.history-bar__button svg {
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.history-bar__button:not([aria-disabled]):hover {
+  background: var(--surface2);
+  color: var(--cyan);
+}
+
+#history-undo:not([aria-disabled]):active svg {
+  transform: rotate(-24deg);
+}
+
+#history-redo:not([aria-disabled]):active svg {
+  transform: rotate(24deg);
+}
+
+.history-bar__button--reset:not([aria-disabled]):hover {
+  color: var(--danger);
+}
+
+.history-bar__button--reset:not([aria-disabled]):active svg {
+  transform: rotate(-200deg);
+}
+
+.history-bar__button[aria-disabled] {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.history-bar__sep {
+  width: 1px;
+  height: 22px;
+  margin-inline: 2px;
+  background: var(--line);
+}
+
 /* ---------------------------------------------------------------- rangs */
 
 .board__tiers {
@@ -438,6 +513,18 @@
 
   .editor__hint {
     display: none;
+  }
+
+  /* Pleine largeur, trois cibles de 44 px de même largeur. */
+  .editor__aside,
+  .history-bar {
+    width: 100%;
+  }
+
+  .history-bar__button {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
   }
 
   /* La barre passe à la ligne : le séparateur resterait seul en fin de ligne. */

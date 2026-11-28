@@ -392,7 +392,7 @@ test.describe('tier menu', () => {
     await expect(toast).toBeVisible();
     await toast.getByRole('button', { name: 'Undo' }).click();
 
-    expect(await keysIn(tierCards(page, 'S'))).toEqual(keys);
+    await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual(keys);
     await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('Tier S');
     await expect(page.getByRole('button', { name: 'Edit tier S' })).toBeFocused();
   });

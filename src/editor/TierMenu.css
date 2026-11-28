@@ -103,28 +103,6 @@
   justify-content: space-between;
 }
 
-.button--danger {
-  border-color: var(--danger);
-  background: var(--danger);
-  color: var(--bg);
-}
-
-.button--danger:hover {
-  border-color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 86%, var(--text));
-}
-
-.button--danger-ghost {
-  border-color: transparent;
-  background: transparent;
-  color: var(--danger);
-}
-
-.button--danger-ghost:hover {
-  border-color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 10%, transparent);
-}
-
 @media (width < 380px) {
   .tier-menu__swatches {
     grid-template-columns: repeat(4, minmax(0, 1fr));

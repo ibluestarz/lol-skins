@@ -3,7 +3,7 @@
 
 export type Theme = 'dark' | 'light';
 
-/** Clé dédiée au thème. T11 pourra l'absorber dans `league-of-skins:v1` (migration). */
+/** Clé dédiée au thème, lue par le script inline avant le premier rendu. T11 D1 : elle reste séparée de `league-of-skins:v1`. */
 export const THEME_STORAGE_KEY = 'league-of-skins:theme';
 
 /** Couleur de la barre du navigateur mobile, alignée sur `--bg`. */

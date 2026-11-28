@@ -20,7 +20,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { RARITY_IDS } from '../catalog/schema.ts';
 import {
   addTier,
@@ -39,12 +39,15 @@ import {
   rankedKeys,
   recolorTier,
   renameTier,
+  reset,
   resolveCard,
   restoreTier,
   scopeStats,
   type Selection,
   type SkinId,
   unrank,
+  DEFAULT_TIERS,
+  draftKey,
 } from '../domain/index.ts';
 import { useAnnounce, useToast } from '../feedback/context.ts';
 import { scrollBehavior, useReducedMotion, withViewTransition } from '../ui/motion.ts';
@@ -52,7 +55,9 @@ import { CardFace } from './Card.tsx';
 import { CardBadgeContext } from './cardBadge.ts';
 import { cardText, familyBadge } from './cardText.ts';
 import { commitDrop, containerOf, describePlace, describePosition, parseDndId, previewOver } from './dnd.ts';
-import { useDraft } from './draftStore.ts';
+import { takeRestoreNotice, useDraft, useHistory } from './draftStore.ts';
+import { HistoryBar } from './HistoryBar.tsx';
+import { ResetDialog } from './ResetDialog.tsx';
 import { MoveDialog, type MoveTarget } from './MoveDialog.tsx';
 import { Pool, POOL_RESULTS_ID } from './Pool.tsx';
 import { DEFAULT_POOL_STATE, isFiltering, type PoolState } from './poolState.ts';
@@ -79,6 +84,15 @@ const dropAnimation: DropAnimation = {
 
 const fmt = (n: number): string => n.toLocaleString('en');
 
+/** Brouillon déjà dans l'état de « Reset » : rangs par défaut, vides, aucun choix. Le bouton est alors désactivé. */
+const isPristine = (d: Draft): boolean =>
+  Object.keys(d.choice).length === 0 &&
+  d.tiers.length === DEFAULT_TIERS.length &&
+  d.tiers.every((t, i) => {
+    const u = DEFAULT_TIERS[i];
+    return u?.id === t.id && u.label === t.label && u.color === t.color && t.items.length === 0;
+  });
+
 const sameRanking = (a: Draft, b: Draft): boolean =>
   a.tiers.length === b.tiers.length &&
   a.tiers.every((t, i) => {
@@ -103,9 +117,13 @@ interface EditorProps {
  */
 export function Editor({ catalog, selection }: EditorProps) {
   const [draft, update] = useDraft(catalog, selection);
+  const key = draftKey(selection);
+  const history = useHistory(key);
   const announce = useAnnounce();
   const toast = useToast();
   const reduced = useReducedMotion();
+  const [resetFrom, setResetFrom] = useState<Draft | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
 
   const [drag, setDrag] = useState<DragState | null>(null);
   const previewRef = useRef<Draft>(draft);
@@ -160,6 +178,26 @@ export function Editor({ catalog, selection }: EditorProps) {
     },
     [catalog],
   );
+
+  /** Libellé d'un déplacement, pour le toast et l'historique (« Ahri moved to S, 2 of 3 »). */
+  const movedLabel = useCallback(
+    (d: Draft, key: CardKey): string =>
+      containerOf(d, key).kind === 'pool' ? `${nameOf(d, key)} returned to Unranked` : `${nameOf(d, key)} moved to ${describePosition(d, key)}`,
+    [nameOf],
+  );
+
+  // Toast « Draft restored » à la première ouverture d'un brouillon stocké (une fois par session).
+  useEffect(() => {
+    const report = takeRestoreNotice(key);
+    if (!report) return;
+    const n = report.unavailable;
+    const patch = report.fromCatalog
+      ? n > 0
+        ? ` · ${n === 1 ? '1 entry is' : `${fmt(n)} entries are`} no longer in patch ${catalog.version}`
+        : ` · updated to patch ${catalog.version}`
+      : '';
+    toast({ id: 'restore', message: `Draft restored — ${fmt(report.ranked)} ${report.ranked === 1 ? 'card' : 'cards'} ranked${patch}` });
+  }, [key, catalog.version, toast]);
 
   // ------------------------------------------------------------ retours visuels
 
@@ -266,7 +304,7 @@ export function Editor({ catalog, selection }: EditorProps) {
     const final = commitDrop(previewRef.current, key, parseDndId(over.id));
     // Sortie puis retour au même endroit : nouvel objet, même contenu. Rien à enregistrer ni à faire rebondir.
     if (sameRanking(final, draft)) return;
-    update(() => final);
+    update(() => final, { label: movedLabel(final, key), card: key });
     if (containerOf(final, key).kind === 'pool') setReveal(key);
     if (reduced) setDropped(key);
     else
@@ -333,13 +371,13 @@ export function Editor({ catalog, selection }: EditorProps) {
     const next = 'pool' in target ? unrank(draft, key) : place(draft, key, target.tierId, target.index);
     setMoveOpen(false);
     if (next === draft) return;
-    update(() => next);
+    update(() => next, { label: movedLabel(next, key), card: key });
     if ('pool' in target) setReveal(key);
     setDropped(key);
     // Le toast (role=status) est l'annonce : pas de doublon dans la région invisible.
     toast({
       id: 'move',
-      message: 'pool' in target ? `${nameOf(next, key)} returned to Unranked` : `${nameOf(next, key)} moved to ${describePosition(next, key)}`,
+      message: movedLabel(next, key),
       duration: 4000,
     });
     focusCard(key);
@@ -368,9 +406,9 @@ export function Editor({ catalog, selection }: EditorProps) {
     setPickOpen(false);
     const next = chooseSkin(draft, catalog, key, skinId);
     if (next === draft || before === null) return;
-    update(() => next);
-    setDropped(key);
     const view = resolveCard(catalog, next, key);
+    const id = update(() => next, { label: view.available ? `${view.champion.name} shown as ${view.skin.isBase ? 'Base skin' : view.skin.name}` : 'Skin changed', card: key });
+    setDropped(key);
     if (!view.available) return;
     // Le toast (role=status) est l'annonce : pas de doublon dans la région invisible.
     toast({
@@ -379,7 +417,9 @@ export function Editor({ catalog, selection }: EditorProps) {
       action: {
         label: 'Undo',
         onAction: () => {
-          update((d) => chooseSkin(d, catalog, key, before));
+          if (id === null || !history.undoIfLast(id)) {
+            update((d) => chooseSkin(d, catalog, key, before), { label: `${view.champion.name} skin restored`, card: key });
+          }
           setDropped(key);
           const skin = indexCatalog(catalog).skins.get(before);
           announce(`${view.champion.name} back to ${!skin || skin.isBase ? 'Base skin' : skin.name}.`);
@@ -415,15 +455,16 @@ export function Editor({ catalog, selection }: EditorProps) {
 
   const menuActions: TierMenuActions = {
     rename: (tierId, label) => {
-      update((d) => renameTier(d, tierId, label));
+      update((d) => renameTier(d, tierId, label), { label: `Tier renamed to ${label.trim()}`, tag: `rename:${tierId}` });
     },
     recolor: (tierId, color) => {
-      update((d) => recolorTier(d, tierId, color));
+      const label = draft.tiers.find((t) => t.id === tierId)?.label ?? '';
+      update((d) => recolorTier(d, tierId, color), { label: `Tier ${label} recolored`, tag: `recolor:${tierId}` });
     },
     move: (tierId, toIndex) => {
       const label = draft.tiers.find((t) => t.id === tierId)?.label ?? '';
       void withViewTransition(() => {
-        update((d) => moveTier(d, tierId, toIndex));
+        update((d) => moveTier(d, tierId, toIndex), { label: `Tier ${label} moved` });
       });
       announce(`Tier ${label} moved to position ${Math.min(Math.max(toIndex, 0), draft.tiers.length - 1) + 1} of ${draft.tiers.length}.`);
     },
@@ -436,8 +477,9 @@ export function Editor({ catalog, selection }: EditorProps) {
       const neighbour = next.tiers[Math.min(at, next.tiers.length - 1)];
       menuFocus.current = neighbour ? `[data-tier-menu="${neighbour.id}"]` : '#add-tier';
       setMenuOpen(false);
+      let id: number | null = null;
       void withViewTransition(() => {
-        update(() => next);
+        id = update(() => next, { label: `Tier ${tier.label} deleted` });
       });
       const n = freed.length;
       toast({
@@ -448,11 +490,16 @@ export function Editor({ catalog, selection }: EditorProps) {
           onAction: () => {
             let restoredId = tier.id;
             void withViewTransition(() => {
-              update((d) => {
-                const r = restoreTier(d, tier, at, freed);
-                restoredId = r.tiers[Math.min(at, r.tiers.length - 1)]?.id ?? tier.id;
-                return r;
-              });
+              // Dernière action : Undo de la pile. Sinon, restauration ciblée qui garde ce qui a été fait depuis.
+              if (id !== null && history.undoIfLast(id)) return;
+              update(
+                (d) => {
+                  const r = restoreTier(d, tier, at, freed);
+                  restoredId = r.tiers[Math.min(at, r.tiers.length - 1)]?.id ?? tier.id;
+                  return r;
+                },
+                { label: `Tier ${tier.label} restored` },
+              );
             }).then(() => {
               focusSelector(`[data-tier-menu="${restoredId}"]`);
             });
@@ -468,18 +515,116 @@ export function Editor({ catalog, selection }: EditorProps) {
     const added = next.tiers.at(-1);
     if (!added) return;
     void withViewTransition(() => {
-      update(() => next);
+      update(() => next, { label: `Tier ${added.label} added` });
     }).then(() => {
       focusSelector(`[data-tier-menu="${added.id}"]`);
     });
     announce(`Tier ${added.label} added at the bottom.`);
   };
 
+  // ------------------------------------------------------------ historique et Reset (T11)
+
+  /** Undo / Redo : l'état revient, la carte touchée rebondit et reprend le focus, le toast propose l'inverse. */
+  const runHistory = (dir: 'undo' | 'redo', focus: boolean) => {
+    let done: ReturnType<typeof history.undo> = null;
+    void withViewTransition(() => {
+      done = dir === 'undo' ? history.undo() : history.redo();
+    }).then(() => {
+      const entry = done;
+      if (!entry) {
+        announce(dir === 'undo' ? 'Nothing to undo.' : 'Nothing to redo.');
+        return;
+      }
+      const card = entry.card;
+      if (card !== undefined) {
+        if (containerOf(entry.state, card).kind === 'pool') setReveal(card);
+        setDropped(card);
+        if (focus) focusCard(card);
+      }
+      const back = dir === 'undo' ? 'redo' : 'undo';
+      // Le toast (role=status) est l'annonce.
+      toast({
+        id: 'history',
+        message: `${dir === 'undo' ? 'Undone' : 'Redone'}: ${entry.label}`,
+        duration: 5000,
+        action: {
+          label: back === 'redo' ? 'Redo' : 'Undo',
+          onAction: () => {
+            runHistory(back, true);
+          },
+        },
+      });
+    });
+  };
+
+  // Ctrl/⌘+Z, Ctrl+Shift+Z / Ctrl+Y. Hors champs de saisie (leur propre annulation), dialogues et glisser.
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    const k = event.key.toLowerCase();
+    const dir = k === 'z' ? (event.shiftKey ? 'redo' : 'undo') : k === 'y' && !event.shiftKey ? 'redo' : null;
+    if (!dir) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable]')) return;
+    if (drag || document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    runHistory(dir, false);
+  });
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      onShortcut(event);
+    };
+    window.addEventListener('keydown', handler);
+    return () => {
+      window.removeEventListener('keydown', handler);
+    };
+  }, []);
+
+  const resetDone = useRef(false);
+
+  const openReset = () => {
+    resetDone.current = false;
+    setResetFrom(draft);
+    setResetOpen(true);
+  };
+
+  const closeReset = useCallback(() => {
+    setResetOpen(false);
+    // Après Reset, le bouton est désactivé : le focus va sur Undo, la suite logique.
+    focusSelector(resetDone.current ? '#history-undo' : '#history-reset');
+  }, [focusSelector]);
+
+  const confirmReset = () => {
+    const before = draft;
+    const n = rankedKeys(before).length;
+    resetDone.current = true;
+    setResetOpen(false);
+    let id: number | null = null;
+    void withViewTransition(() => {
+      id = update(reset, { label: 'Tier list reset' });
+    });
+    toast({
+      id: 'reset',
+      message: n === 0 ? 'Tier list reset' : `Tier list reset · ${n === 1 ? '1 card' : `${fmt(n)} cards`} back in Unranked`,
+      action: {
+        label: 'Undo',
+        onAction: () => {
+          void withViewTransition(() => {
+            if (id !== null && history.undoIfLast(id)) return;
+            update(() => before, { label: 'Tier list restored' });
+          });
+          announce('Tier list restored.');
+        },
+      },
+    });
+  };
+
   // ------------------------------------------------------------ rendu
 
   const targetContainer = drag ? containerOf(drag.preview, drag.key) : null;
   const fromPool = drag ? containerOf(draft, drag.key).kind === 'pool' : false;
-  const unit = selection.mode === 'best' ? 'champions' : 'skins';
+  const unit = selection.mode === 'best' ? 'champions' : stats.cards === 1 ? 'skin' : 'skins';
+  const champions = `${fmt(stats.champions)} ${stats.champions === 1 ? 'champion' : 'champions'}`;
 
   return (
     <CardBadgeContext.Provider value={badgeOf}>
@@ -489,7 +634,7 @@ export function Editor({ catalog, selection }: EditorProps) {
             <p className="editor__eyebrow">Tier list</p>
             <h1 className="editor__title">{draft.title}</h1>
             <p className="editor__meta">
-              <span>{selection.mode === 'best' ? `${fmt(stats.champions)} champions` : `${fmt(stats.cards)} ${unit} · ${fmt(stats.champions)} champions`}</span>
+              <span>{selection.mode === 'best' ? champions : `${fmt(stats.cards)} ${unit} · ${champions}`}</span>
               <span className="editor__sep" aria-hidden="true">
                 ·
               </span>
@@ -501,17 +646,30 @@ export function Editor({ catalog, selection }: EditorProps) {
               </span>
             </p>
           </div>
-          <p className="editor__hint">
-            {selection.mode === 'best' ? (
-              <>
-                Drag cards into tiers, or select a card to <strong>choose its skin</strong>
-              </>
-            ) : (
-              <>
-                Drag cards into tiers, or select a card to use <strong>Move to…</strong>
-              </>
-            )}
-          </p>
+          <div className="editor__aside">
+            <p className="editor__hint">
+              {selection.mode === 'best' ? (
+                <>
+                  Drag cards into tiers, or select a card to <strong>choose its skin</strong>
+                </>
+              ) : (
+                <>
+                  Drag cards into tiers, or select a card to use <strong>Move to…</strong>
+                </>
+              )}
+            </p>
+            <HistoryBar
+              history={history}
+              canReset={!isPristine(draft)}
+              onUndo={() => {
+                runHistory('undo', false);
+              }}
+              onRedo={() => {
+                runHistory('redo', false);
+              }}
+              onReset={openReset}
+            />
+          </div>
         </header>
 
         <ScopeBar catalog={catalog} selection={selection} draft={draft} />
@@ -588,6 +746,7 @@ export function Editor({ catalog, selection }: EditorProps) {
         )}
         <MoveDialog open={moveOpen} cardKey={moveKey} draft={draft} catalog={catalog} onMove={onMove} onClose={closeMove} />
         <TierMenu open={menuOpen} tierId={menuTier} draft={draft} actions={menuActions} onClose={closeMenu} />
+        <ResetDialog open={resetOpen} draft={resetFrom ?? draft} onConfirm={confirmReset} onClose={closeReset} />
       </div>
     </CardBadgeContext.Provider>
   );
