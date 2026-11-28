@@ -85,7 +85,7 @@ Les maquettes canvas (Picker-Swain, After-Replace, Mobile-Picker) et le prototyp
 Les vues « Skin picker open — Swain », « After ranking and replacing Swain's skin » et « Mobile — skin picker sheet » existent maintenant (`design/claude/LEAGUE OF SKINS.html`). Le sélecteur les suit :
 
 - Dialogue centré de 1120 px confirmé (la maquette n'a pas de popover ancré). En-tête « Choose a skin for Swain » et « 11 skins, base skin first · Current: Base skin ». Aperçu à gauche (masqué sous 1100 px). Grille de deux colonnes. Pied : « In tier S · changing the skin keeps its place. » et « Move Swain to… ».
-- Chaque option garde `aria-current`, un seul arrêt de tabulation et la navigation aux flèches ; elle porte aussi `aria-pressed` (style de la maquette) et le texte masqué « Current choice ».
+- Chaque option garde `aria-current` (et non `aria-pressed` du prototype : choisir n'est pas une bascule), un seul arrêt de tabulation, la navigation aux flèches et le texte masqué « Current choice ». Le contour cyan de la maquette est porté par `[aria-current]`.
 - L'aperçu ne cite que les gammes proposées, hors Legacy (prototype).
 - Toast : « Swain now shows Crystal Rose Swain. Position unchanged: S, 1 of 2. » avec Undo.
 - Ajustement des tests E2E (`skin-picker.spec.ts`) : 16/16.

@@ -116,7 +116,6 @@ function PickerBody({ titleId, cardKey, champion, draft, catalog, onChoose, onMo
                   type="button"
                   className="los-pick"
                   data-skin-id={id}
-                  aria-pressed={isCurrent}
                   aria-current={isCurrent || undefined}
                   tabIndex={id === (focused ?? current) ? 0 : -1}
                   data-autofocus={isCurrent || undefined}

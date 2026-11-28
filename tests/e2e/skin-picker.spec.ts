@@ -74,7 +74,7 @@ test.describe('E1 — skin picker', () => {
     // Rouvert : le choix actuel est marqué, et rechoisir la même chose ne change rien.
     await swain.click();
     await expect(picker(page).getByRole('button', { name: /^Crystal Rose Swain/ })).toHaveAttribute('aria-current', 'true');
-    await expect(picker(page).getByRole('button', { name: /^Crystal Rose Swain/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(picker(page).locator('[aria-pressed]')).toHaveCount(0);
     await expect(picker(page).getByRole('button', { name: /^Crystal Rose Swain/ })).toBeFocused();
     await expect(picker(page).getByRole('button', { name: /^Crystal Rose Swain/ })).toHaveAccessibleName(/Current choice$/);
     await page.keyboard.press('Escape');

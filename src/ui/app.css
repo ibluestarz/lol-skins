@@ -343,6 +343,15 @@ ul.los-gal-grid > li > .los-pick {
   min-width: 0;
 }
 
+/* Choix actuel : la maquette le marque par aria-pressed ; ici aria-current (choisir n'est pas une bascule),
+   avec le même rendu. */
+.los-pick[aria-current='true'] {
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 0 1px var(--cyan),
+    0 0 0 4px var(--cyan-soft);
+}
+
 /* <dialog> galerie : en-tête, corps défilant et pied empilés (maquette : .los-pop.is-gallery en flex colonne). */
 dialog.los-pop.is-gallery[open] {
   display: flex;
