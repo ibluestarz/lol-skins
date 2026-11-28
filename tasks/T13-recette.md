@@ -16,7 +16,9 @@ Prouver le produit avant l'automatisation et la mise en ligne.
 5. Corriger les écarts, puis compléter le journal.
 
 ## Scénarios
-Ceux de `docs/recette.md` §1.
+Ceux de `docs/recette.md` §1. La correspondance avec les tests existants et ce qui reste à écrire sont dans `docs/recette.md` (« Correspondance avec les tests existants »).
+
+> Note du 28/11 (après T11 et l'alignement sur la maquette) : restent à automatiser E2, E8 (parcours complet), E12, et pour E7 le skin **renommé** qui garde sa place. Les captures de référence de l'étape 3 peuvent partir de `design/claude/LEAGUE OF SKINS.html` (24 vues).
 
 ## Vérification
 `pnpm e2e` vert en CI, aucune violation axe sérieuse ou critique, journal signé.

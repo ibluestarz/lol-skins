@@ -25,6 +25,8 @@ Les nouveaux skins arrivent en production sans saisie, et un mauvais jeu de donn
 - **Liste de contrôle :** chaque passage régénère `reports/families-diff.md`. Les changements de nombre de champions (nouveaux skins dans une gamme) mettent à jour `target-families.json` dans la même PR, pour relecture.
 - **Garde-fous :** une famille attendue qui disparaît ou passe sous le seuil bloque la publication. Une PR non relue ne bloque pas les nouveaux skins : ils restent jouables dans les autres modes.
 
+> Note du 28/11 (recette) : deux exigences de `docs/recette.md` relèvent de ce ticket, car le site ne lit aucune source de gammes en direct (gammes figées dans le catalogue publié). **E6** : en cas d'échec de la source des gammes (503), publier avec le dernier mapping vérifié et afficher le bandeau de repli « Skin line source unavailable. Using the last verified mapping from <date>. » (vue « State — skin line source unavailable » de la maquette). **E7** : une synchro invalide laisse la version précédente servie.
+
 ## Scénarios
 - Étant donné un nouveau patch avec un skin de plus, quand le passage planifié tourne, alors le skin est en production sans intervention et arrive en réserve des brouillons existants.
 - Étant donné un catalogue invalide (une base manquante), alors rien n'est publié et une issue est créée.
