@@ -17,6 +17,7 @@ Checklist du ticket T15 (étapes 5 à 7). Chaque ligne porte son responsable, sa
 | 9 | Métadonnées | Claude | 29/11/2026 | ✔ Titre par page, description, Open Graph (sans logo Riot), `lang="en"` | `home.spec.ts` |
 | 10 | Mentions légales et crédits sur chaque page | Claude | 29/11/2026 | ✔ Pied de page sur toutes les routes, page `/about`, veille à chaque passage | `home.spec.ts`, `about.spec.ts`, `pnpm policy:check` |
 | 11 | Appareils réels (iPhone, Android) | Tristan | — | À faire (`docs/recette.md` §2.2) | — |
+| 12 | Installation comme application | Claude | 29/11/2026 | ✔ Manifeste (`public/manifest.webmanifest`, affichage `standalone`), icônes PNG 192, 512 et 512 « maskable », icône iPhone 180 ; Chrome ne relève aucune erreur. Pas de service worker (plus exigé par Chrome ; pas de mode hors ligne) | `install.spec.ts` ; retour d'un testeur Android le 29/11 |
 
 Observation : Cloudflare réécrit `+` en `%2B` dans les adresses de tier list partagées (`/edit/multi/Fizz+Swain` → 307 vers `…Fizz%2BSwain`). L'application gère les deux formes. Comportement d'origine de la plateforme, sans effet pour le joueur.
 
