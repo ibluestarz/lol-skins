@@ -7,12 +7,13 @@ Une fois la tier list terminée, la télécharger ou la copier en image (PNG ou 
 
 ## Réalisation
 - Bouton « Export » dans la barre d'outils de l'éditeur (icône seule sous 700 px), dialogue « Export tier list » : aperçu, « Download PNG », « Download PDF », « Copy image », « Share… » (iPhone : enregistrer dans Photos).
-- `src/export/model.ts` (pur) : titre, sous-titre (`scopeChips`, partagé avec la barre de périmètre), rangs et cartes comme dans l'éditeur (skin choisi en Best), avis Legal Jibber Jabber, adresse du site (`location.host`), nom de fichier.
+- `src/export/model.ts` (pur) : titre, sous-titre (`scopeChips`, partagé avec la barre de périmètre), rangs et cartes comme dans l'éditeur (skin choisi en Best), adresse du site (`location.host`), nom de fichier.
 - `src/export/layout.ts` (pur) : mise en page, largeur ajustée au rang le plus rempli (6 à 10 cartes par ligne), échelle ×2 réduite pour tenir dans la surface maximale d'un canvas iOS.
 - `src/export/render.ts` : rendu canvas, polices et couleurs du thème courant ; portraits Data Dragon chargés en CORS (`Access-Control-Allow-Origin: *`, vérifié le 29/11) : rien n'est copié ni hébergé (`docs/policy.md` Q1). Illustration introuvable : initiales, et le dialogue le dit.
 - `src/export/pdf.ts` (pur) : PDF d'une page avec l'image JPEG, écrit sans dépendance.
 - Rendu et PDF chargés à la demande (`import()`), hors du paquet de l'éditeur (T12).
-- Choix : la réserve n'est pas exportée ; l'image porte l'avis Legal Jibber Jabber en attendant la réponse de Riot (Q5).
+- Choix : la réserve n'est pas exportée. Pas de mention Riot sur l'image (décision de Tristan le 29/11, site non diffusé ; `docs/policy.md` Q5).
+- Recette iPhone (29/11) : le dialogue débordait (largeur desktop appliquée sur téléphone) et le doigt faisait défiler la tier list derrière. Corrigé : largeur desktop au-dessus de 700 px seulement, aperçu borné, actions en 2 × 2, page bloquée pendant un dialogue sur téléphone ; E2E dédié (mobile et WebKit).
 
 ## Vérification
 - Unitaires `src/export/export.test.ts` (modèle par mode, entrée indisponible, découpe du texte, largeur, échelle, PDF dont la table des références pointe sur chaque objet) ; couverture incluse dans le seuil de 90 %.

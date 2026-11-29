@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalize, newDraft, place } from '../domain/index.ts';
 import { catalog } from '../domain/__fixtures__/catalog.ts';
-import { LEGAL_JIBBER_JABBER_NOTICE } from '../legal.ts';
 import { CARD_W, ellipsize, layout, MAX_PER_ROW, MIN_PER_ROW, PAD, perRowFor, renderScale, widthFor, wrap } from './layout.ts';
 import { exportModel } from './model.ts';
 import { jpegToPdf } from './pdf.ts';
@@ -25,7 +24,8 @@ describe('exportModel (T16)', () => {
     expect(m.tiers[0]?.cards.map((c) => [c.title, c.subtitle])).toEqual([['Fizz', 'Base skin'], ['Hextech Swain', 'Mythic']]);
     expect(m.tiers[0]?.cards[0]?.image).toBe('https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Fizz_0.jpg');
     expect(m.site).toBe('lol-skins.bluestarz.workers.dev');
-    expect(m.notice).toBe(LEGAL_JIBBER_JABBER_NOTICE);
+    // Pas de mention Riot sur l'image (décision du 29/11, docs/policy.md Q5).
+    expect(m).not.toHaveProperty('notice');
     expect(m.fileStem).toBe('league-of-skins-fizz-swain');
   });
 
@@ -70,7 +70,7 @@ describe('layout', () => {
     expect(row?.cards[10]?.x).toBe(row?.cards[0]?.x);
     expect((row?.cards[10]?.y ?? 0) > (row?.cards[0]?.y ?? 0)).toBe(true);
     expect(Math.max(...(row?.cards.map((c) => c.x + CARD_W) ?? []))).toBeLessThanOrEqual(L.width - PAD);
-    expect(L.siteY).toBeGreaterThan(L.noticeY);
+    expect(L.siteY).toBeGreaterThan(Math.max(...L.rows.map((r) => r.y + r.h)));
     expect(L.height).toBeGreaterThan(L.siteY);
   });
 

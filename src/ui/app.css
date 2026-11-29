@@ -574,8 +574,12 @@ dialog.los-pop.is-gallery[open] {
 
 /* ---------------------------------------------------------------- export en image (T16, hors maquette) */
 
-dialog.los-pop.is-export {
-  width: 760px;
+/* Largeur desktop seulement : sous 700 px, le dialogue reste le panneau bas de la maquette (pleine largeur). Le recette
+   sur iPhone (29/11) a montré qu'une largeur fixe débordait du téléphone. */
+@media (width >= 700px) {
+  dialog.los-pop.is-export {
+    width: 760px;
+  }
 }
 
 /* Sous 700 px, la barre d'outils de la maquette tient sur une ligne (Undo, Add tier, Reset) : « Export » y devient une
@@ -611,6 +615,8 @@ dialog.los-pop.is-export {
   min-height: 220px;
   height: min(52vh, 520px);
   display: grid;
+  /* Pistes bornées : l'image (1 700 px et plus) ne peut pas élargir le cadre, elle s'y réduit. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   overflow: hidden;
   padding: 10px;
@@ -672,3 +678,27 @@ dialog.los-pop.is-export {
 .los-export-status.is-error {
   color: var(--danger);
 }
+
+/* Export sur téléphone : aperçu plus bas, actions en grille 2 × 2 pleine largeur. */
+@media (width < 700px) {
+  .los-export-preview {
+    height: min(42vh, 400px);
+    min-height: 160px;
+  }
+
+  dialog.los-pop.is-export .los-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  dialog.los-pop.is-export .los-actions .los-btn {
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  /* Dialogue ouvert : la page derrière ne défile plus au doigt (iOS passe sinon le geste à la tier list). */
+  html:has(dialog.los-pop[open]) {
+    overflow: hidden;
+  }
+}
+

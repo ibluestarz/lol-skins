@@ -156,7 +156,7 @@ Le pied de page du site affiche la même formule Legal Jibber Jabber :
 | Q2 | CommunityDragon (`skins.json`, `skinlines.json`) est-il acceptable pour la **rareté** et les **gammes**, qu'aucun service Riot n'expose ? | « Products should use supported services from Riot Games for data ingestion » | Oui, avec crédit. Sans cette source, les modes Skin Lines et Skin Rarity tombent. Repli prévu par T06 |
 | Q3 | Un classement personnel de skins (tier list) sur un site web compte-t-il comme « app » au sens de LJJ §3 ? | LJJ §3 interdit l'IP dans les « games and apps » sans clé d'API ni licence | Non, c'est un projet fan web, gratuit et sans store. L'enregistrement prévu en T15 couvre aussi ce cas |
 | Q4 | Faut-il une clé d'API (personnelle ou de production) alors que le produit n'appelle aucune API Riot ? | L'enregistrement passe par le portail, mais les cas d'usage décrits supposent une clé | Enregistrement sans clé, si le portail le permet |
-| Q5 | Le partage d'un classement en image doit-il porter les mentions ? | L'export en image existe depuis le 29/11/2026 (T16) : l'image circule hors du site | **Appliqué en attendant la réponse** : chaque image exportée porte l'avis Legal Jibber Jabber (§3.2) et l'adresse du site (`src/export/model.ts`). Question 6 envoyée avec l'enregistrement |
+| Q5 | Le partage d'un classement en image doit-il porter les mentions ? | L'export en image existe depuis le 29/11/2026 (T16) : l'image circule hors du site | **Décision de Tristan (29/11/2026)** : pas de mention sur l'image tant que le site n'est pas diffusé (seule l'adresse du site y figure). À revoir avec la réponse de Riot (question 6 envoyée avec l'enregistrement) et avant toute diffusion publique |
 
 ## 7. Ce que les tickets suivants reprennent
 

@@ -65,6 +65,32 @@ test.describe('Export (T16)', () => {
     expect(types).toContain('image/png');
   });
 
+  test('on a phone the export sheet fits the screen, shows the whole image and locks the page behind @smoke', async ({ page }, info) => {
+    test.skip(!info.project.name.includes('mobile'), 'phone layout');
+    await openEditor(page, '/edit/lines/project+spirit-blossom+world-champions');
+    await rankFromPool(page, 'A', 1);
+    await rankFromPool(page, 'B', 2);
+    await exportButton(page).click();
+    await expect(dialog(page).getByRole('status')).toHaveText('Image ready.', { timeout: 20_000 });
+    const m = await page.evaluate(() => {
+      const d = document.querySelector('dialog[open]') as HTMLDialogElement;
+      const box = (el: Element | null) => el?.getBoundingClientRect() ?? new DOMRect();
+      const frame = box(d.querySelector('.los-export-preview'));
+      const img = box(d.querySelector('.los-export-preview img'));
+      return {
+        vw: innerWidth,
+        dialog: box(d).width,
+        overflowX: d.scrollWidth - d.clientWidth,
+        imgInside: img.left >= frame.left - 1 && img.right <= frame.right + 1 && img.bottom <= frame.bottom + 1,
+        buttonsInside: [...d.querySelectorAll('.los-actions .los-btn')].every((b) => box(b).right <= innerWidth),
+        pageLocked: getComputedStyle(document.documentElement).overflow === 'hidden',
+      };
+    });
+    expect(m.dialog).toBeLessThanOrEqual(m.vw);
+    expect(m.overflowX).toBe(0);
+    expect(m).toMatchObject({ imgInside: true, buttonsInside: true, pageLocked: true });
+  });
+
   test('the export dialog passes axe in both themes', async ({ page }) => {
     for (const theme of ['dark', 'light'] as const) {
       await page.emulateMedia({ colorScheme: theme });

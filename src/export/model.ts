@@ -1,12 +1,12 @@
 // Export d'une tier list en image : ce qui est dessiné, calculé depuis le brouillon (pur, sans DOM).
 // Titre = nom du mode en capitales (« SKIN LINES »), sous-titre = éléments du périmètre (« Star Guardian · PROJECT »),
-// rangs dans l'ordre avec les cartes telles que l'éditeur les montre (skin choisi en Best), pied : mention Legal
-// Jibber Jabber (docs/policy.md §3.2, Q5) et adresse du site. La réserve (« Unranked ») n'est pas exportée.
+// rangs dans l'ordre avec les cartes telles que l'éditeur les montre (skin choisi en Best), pied : adresse du site.
+// La réserve (« Unranked ») n'est pas exportée. Pas de mention Riot sur l'image : décision du porteur du projet
+// (29/11/2026) tant que le site n'est pas diffusé, à revoir avec la réponse de Riot (docs/policy.md Q5).
 import { imageUrl } from '../catalog/images.ts';
 import { type CardKey, type Catalog, defaultTitle, type Draft, MODE_TITLES, resolveCard } from '../domain/index.ts';
 import { cardText, initials } from '../editor/cardText.ts';
 import { scopeChips } from '../editor/scopeLabels.ts';
-import { LEGAL_JIBBER_JABBER_NOTICE } from '../legal.ts';
 
 export interface ExportCard {
   readonly key: CardKey;
@@ -30,7 +30,6 @@ export interface ExportModel {
   readonly subheading: string | null;
   readonly tiers: readonly ExportTier[];
   readonly ranked: number;
-  readonly notice: string;
   /** Adresse du site, sans protocole : « lol-skins.bluestarz.workers.dev ». */
   readonly site: string;
   /** Nom de fichier sans extension : « league-of-skins-star-guardian-project ». */
@@ -66,7 +65,6 @@ export function exportModel(catalog: Catalog, draft: Draft, site: string): Expor
     subheading: chips.length ? chips.map((c) => c.label).join(' · ') : null,
     tiers,
     ranked: tiers.reduce((n, t) => n + t.cards.length, 0),
-    notice: LEGAL_JIBBER_JABBER_NOTICE,
     site: site.replace(/^https?:\/\//, '').replace(/\/+$/, ''),
     fileStem: `league-of-skins-${slug(name) || draft.mode}`,
   };

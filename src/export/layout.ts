@@ -19,7 +19,6 @@ export const FONTS = {
   cardTitle: '600 12px Inter, sans-serif',
   cardSub: '400 11px Inter, sans-serif',
   initials: '700 28px "Barlow Semi Condensed", Inter, sans-serif',
-  notice: '400 12px Inter, sans-serif',
   site: '600 14px Inter, sans-serif',
 } as const;
 
@@ -66,8 +65,6 @@ export interface Layout {
   readonly subLines: readonly string[];
   readonly subY: number;
   readonly rows: readonly RowLayout[];
-  readonly noticeLines: readonly string[];
-  readonly noticeY: number;
   readonly siteY: number;
 }
 
@@ -104,13 +101,10 @@ export function layout(model: ExportModel, measure: Measure): Layout {
     y += h + GAP;
     return row;
   });
-  y += 28 - GAP;
-  const noticeLines = wrap(model.notice, FONTS.notice, textW, measure);
-  const noticeY = y;
-  y += noticeLines.length * 17 + 10;
+  y += 24 - GAP;
   const siteY = y;
   y += 18 + PAD;
-  return { width: W, height: y, headingY, subLines, subY, rows, noticeLines, noticeY, siteY };
+  return { width: W, height: y, headingY, subLines, subY, rows, siteY };
 }
 
 /** Échelle de rendu : 2 (écrans haute densité), réduite pour tenir dans la surface maximale d'un canvas iOS. */

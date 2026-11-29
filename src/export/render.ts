@@ -171,12 +171,7 @@ export async function renderExport(
     });
   });
 
-  // Pied : mention Legal Jibber Jabber, puis l'adresse du site.
-  ctx.fillStyle = c.muted;
-  ctx.font = FONTS.notice;
-  L.noticeLines.forEach((line, i) => {
-    ctx.fillText(line, PAD, L.noticeY + i * 17);
-  });
+  // Pied : l'adresse du site, en petit.
   ctx.fillStyle = c.cyan;
   ctx.font = FONTS.site;
   ctx.fillText(model.site, PAD, L.siteY);
