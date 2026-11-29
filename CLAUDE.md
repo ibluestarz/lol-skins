@@ -9,9 +9,9 @@ Site de fans **en anglais** pour classer les illustrations des skins de League o
 | Élément | État |
 |---|---|
 | Maquettes et prototype | `design/claude/LEAGUE OF SKINS.html` (24 vues et prototype complet) : **le rendu fait foi**. Intention et écarts assumés dans `design/claude/design.md` (section « Mise en œuvre ») ; conformité vue par vue dans `reports/recette-visuelle.md` (T13) |
-| Dépôt React/TS/Vite | En place. T01 à T14 faits et vérifiés (`tasks/done/`), suite suivante : T15 |
+| Dépôt React/TS/Vite | En place. T01 à T14 et T16 (export en image) faits et vérifiés (`tasks/done/`). T15 en cours (réponse Riot, appareils réels) |
 | Catalogue | Publié dans `public/catalog/<version>/` depuis Data Dragon et CommunityDragon (T05, T06) : 16.23.1 = 173 champions, 2 140 entrées, 202 familles dont 107 proposées (`scripts/family-map.json`, `data/target-families.json`). **Synchro automatique** toutes les 6 h (`.github/workflows/catalog.yml`, T14, `docs/catalogue.md` §9) : `github-actions[bot]` commite les nouveaux catalogues sur `main` (faire `git pull`) et ouvre les PR de familles sur `bot/catalog-families`. Les tests servent une copie figée (`tests/fixtures/catalog-16.23.1.json`) : ne jamais écrire en dur les totaux du catalogue publié |
-| CI et Cloudflare | `.github/workflows/ci.yml` (contrôles) et `catalog.yml` (catalogue, T14). **Production en ligne** : Worker `lol-skins`, https://lol-skins.bluestarz.workers.dev (`noindex`), déployé par Cloudflare Workers Builds **à chaque push sur `main`**. Staging : `wrangler dev --env staging` (local). Enregistrement Riot pas fait (T15) |
+| CI et Cloudflare | `.github/workflows/ci.yml` (contrôles) et `catalog.yml` (catalogue, T14). **Production en ligne** : Worker `lol-skins`, https://lol-skins.bluestarz.workers.dev (`noindex`), déployé par Cloudflare Workers Builds **à chaque push sur `main`**. Staging : `wrangler dev --env staging` (local). Enregistrement Riot **soumis le 29/11**, en revue (`docs/policy.md` §1) |
 
 ## Commandes
 
@@ -60,6 +60,7 @@ src/
   editor/        # éditeur : Card, TierRow, Pool, PoolToolbar, ScopeBar, SkinPicker, MoveDialog, TierMenu, ResetDialog, draftStore, history
   selector/      # sélecteurs Skin Lines, Single, Selected, Rarity
   components/    # Header, Footer, ThemeToggle, SaveStatus, ModeCard, Dialog
+  export/        # export en image (T16) : model, layout, pdf (purs, testés) ; render (canvas, chargé à la demande)
   pages/, app/   # routes : /, /select/:mode, /edit/:mode/:scope?
   ui/
     los.css      # CSS de la maquette, repris tel quel (classes .los-*), jetons sur :root et [data-theme]

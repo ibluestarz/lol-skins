@@ -19,5 +19,6 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 | 10 | [T13](done/T13-recette.md) | Recette fonctionnelle, visuelle et accessible | T10–T12 | Fait (vérifié) | E1–E13 en E2E, axe (23 vues × 2 thèmes), régression visuelle des 22 vues du canvas, WebKit `@smoke`, `pnpm recette:visual` (`reports/recette-visuelle.md`) ; 7 écarts corrigés ; appareils réels à faire avant T15 (`docs/recette.md` §2.2) |
 | 11 | [T14](done/T14-automatisation-catalogue.md) | Détection de patch, validation, publication, reprise | T05, T06, T13 | Fait (vérifié) | `.github/workflows/catalog.yml` (6 h) ; production `lol-skins` par push sur main ; staging `wrangler dev` ; `pnpm catalog:rehearsal` 9/9 (`reports/catalog-rehearsal.md`) ; tests sur catalogue figé `tests/fixtures/` ; rejeu GitHub à faire (T15) |
 | 12 | [T15](T15-riot-livraison.md) | Enregistrement Riot, mentions, livraison, suivi | T02, T14 | À faire | Responsable : Tristan |
+| 13 | [T16](done/T16-export-image.md) | Exporter une tier list en image (PNG, PDF, copie, partage) | T08, T09, T15 | Fait (vérifié) | `src/export/` ; bouton « Export » de l'éditeur ; `export.spec.ts` |
 
 Chemin critique : T01 → T03 → T05 → T06 → T07 → T08/T09 → T10 → T11 → T12 → T13 → T14 → T15.

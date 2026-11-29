@@ -1,5 +1,6 @@
 import { type RefObject, useCallback, useImperativeHandle, useRef, useState } from 'react';
 import type { Catalog, CardKey, Draft, SkinId } from '../domain/index.ts';
+import { ExportDialog } from './ExportDialog.tsx';
 import { MoveDialog, type MoveTarget } from './MoveDialog.tsx';
 import { ResetDialog } from './ResetDialog.tsx';
 import { SkinPicker } from './SkinPicker.tsx';
@@ -12,6 +13,8 @@ export interface DialogsHandle {
   openMenu: (tierId: string) => void;
   closeMenu: () => void;
   openReset: (from: Draft) => void;
+  /** Export en image (T16), sur le brouillon au moment de l'ouverture. */
+  openExport: (from: Draft) => void;
 }
 
 interface EditorDialogsProps {
@@ -41,6 +44,7 @@ export function EditorDialogs({ ref, draft, catalog, onMove, onChoose, menuActio
   const pickHandoff = useRef(false);
   const [menu, setMenu] = useState<{ tierId: string | null; open: boolean }>({ tierId: null, open: false });
   const [reset, setReset] = useState<{ from: Draft | null; open: boolean }>({ from: null, open: false });
+  const [exporting, setExporting] = useState<{ from: Draft | null; open: boolean; n: number }>({ from: null, open: false, n: 0 });
 
   const openMove = useCallback((key: CardKey) => {
     setMove({ key, open: true });
@@ -62,6 +66,9 @@ export function EditorDialogs({ ref, draft, catalog, onMove, onChoose, menuActio
       },
       openReset: (from) => {
         setReset({ from, open: true });
+      },
+      openExport: (from) => {
+        setExporting((e) => ({ from, open: true, n: e.n + 1 }));
       },
     }),
     [openMove],
@@ -97,8 +104,14 @@ export function EditorDialogs({ ref, draft, catalog, onMove, onChoose, menuActio
     focusSelector('#editor-reset');
   }, [focusSelector]);
 
+  const closeExport = useCallback(() => {
+    setExporting((e) => ({ ...e, open: false }));
+    focusSelector('#editor-export');
+  }, [focusSelector]);
+
   return (
     <>
+      {exporting.from && <ExportDialog key={exporting.n} open={exporting.open} draft={exporting.from} catalog={catalog} onClose={closeExport} />}
       {draft.mode === 'best' && (
         <SkinPicker
           open={pick.open}

@@ -545,6 +545,14 @@ export function Editor({ catalog, selection }: EditorProps) {
     };
   }, []);
 
+  const openExport = () => {
+    if (rankedEligible === 0) {
+      toast({ id: 'export', message: 'Rank at least one card to export your tier list.' });
+      return;
+    }
+    dialogs.current?.openExport(draft);
+  };
+
   const openReset = () => {
     dialogs.current?.openReset(draft);
   };
@@ -639,6 +647,21 @@ export function Editor({ catalog, selection }: EditorProps) {
                 <path d="M12 5v14M5 12h14" />
               </svg>
               Add tier
+            </button>
+            <button
+              id="editor-export"
+              type="button"
+              className="los-btn"
+              aria-haspopup="dialog"
+              aria-disabled={rankedEligible === 0 || undefined}
+              title={rankedEligible === 0 ? 'Rank at least one card to export' : 'Download or copy this tier list as an image'}
+              onClick={openExport}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
+                <path d="M5 19.5h14" />
+              </svg>
+              <span className="los-btn-label">Export</span>
             </button>
             <button id="editor-reset" type="button" className="los-btn los-btn-quiet" aria-haspopup="dialog" onClick={openReset}>
               Reset

@@ -1,41 +1,9 @@
 import { Link, useNavigate } from 'react-router';
 import { editPath, selectPath } from '../app/scopeUrl.ts';
-import { RARITIES } from '../catalog/schema.ts';
-import { canonicalize, type Catalog, type Draft, indexCatalog, rankedKeys, type Selection } from '../domain/index.ts';
+import { canonicalize, type Catalog, type Draft, rankedKeys, type Selection } from '../domain/index.ts';
 import { useToast } from '../feedback/context.ts';
 import { openNeighbour } from './draftStore.ts';
-import { EDIT, NOUN } from './scopeLabels.ts';
-
-interface Chip {
-  readonly id: string | number;
-  readonly label: string;
-}
-
-const NAME_ORDER = new Intl.Collator('en', { sensitivity: 'base' });
-
-function chipsOf(catalog: Catalog, sel: Selection): Chip[] {
-  const index = indexCatalog(catalog);
-  switch (sel.mode) {
-    case 'full':
-    case 'best':
-      return [];
-    case 'single':
-    case 'multi':
-      // Ordre du titre (« Fizz + Swain ») et de la maquette : par nom, pas par identifiant (T13).
-      return sel.scope
-        .map((id) => ({ id, label: index.champions.get(id)?.name ?? String(id) }))
-        .sort((a, b) => NAME_ORDER.compare(a.label, b.label));
-    case 'lines':
-      return sel.scope.map((id) => ({ id, label: index.families.get(id)?.name ?? id }));
-    case 'rarity': {
-      // Ordre d'affichage du §4 (Transcendent → Standard), pas l'ordre de la clé.
-      const chosen = new Set<string>(sel.scope);
-      return RARITIES.filter((r) => chosen.has(r.id)).map((r) => ({ id: r.id, label: r.label }));
-    }
-  }
-}
-
-
+import { EDIT, NOUN, type ScopeChip, scopeChips } from './scopeLabels.ts';
 
 interface ScopeBarProps {
   catalog: Catalog;
@@ -54,11 +22,11 @@ export function ScopeBar({ catalog, selection, draft }: ScopeBarProps) {
   const toast = useToast();
   if (selection.mode === 'full' || selection.mode === 'best') return null;
 
-  const chips = chipsOf(catalog, selection);
+  const chips = scopeChips(catalog, selection);
   const removable = chips.length > 1;
   const here = editPath(catalog, selection);
 
-  const remove = (chip: Chip) => {
+  const remove = (chip: ScopeChip) => {
     const rest = (selection.scope as readonly (string | number)[]).filter((id) => id !== chip.id);
     const next = canonicalize(catalog, selection.mode, rest);
     const { draft: target, restored } = openNeighbour(draft, catalog, next);
