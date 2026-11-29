@@ -18,6 +18,7 @@ Historique (à compléter par T15, jamais présumé) :
 | Date | Statut | Preuve |
 |---|---|---|
 | 27/11/2026 | Non enregistré | Déclaration de Tristan pendant T02 |
+| 29/11/2026 | Enregistrement commencé par Tristan ; Riot demande la vérification du domaine `lol-skins.bluestarz.workers.dev` | Fichier `public/riot.txt` (code fourni par le portail), servi en `text/plain` à https://lol-skins.bluestarz.workers.dev/riot.txt ; statut de revue à reporter ici dès qu'il est affiché |
 
 ## 2. Sources et dates
 
