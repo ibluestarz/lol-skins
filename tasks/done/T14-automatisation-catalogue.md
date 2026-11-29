@@ -69,3 +69,7 @@ Catalog #1 (`rehearsal`) et Catalog #2 (`dry_run`) verts sur `4b26f0c`.
 
 Réglages du dépôt (`docs/catalogue.md` §9.6), puis `workflow_dispatch` Catalog avec `rehearsal`, puis avec `dry_run`, et archiver les deux runs. La répétition sur les runners GitHub remplace l'« exécution en staging » du ticket, faute de secrets Cloudflare.
 
+### Complément du 29/11 : veille des mentions Riot
+
+`docs/policy.md` §7 demandait à T14 de relancer `scripts/probe-sources.ts` à chaque patch, avec blocage en cas de dérive. Ce n'était pas fait. La sonde complète ne convient pas à un passage planifié : elle revérifie toutes les images et attend des IDs de gammes figés en 16.23, donc elle échouerait au premier nouveau patch. Sa partie politique est donc extraite dans `scripts/policy-watch.ts` (partagée avec la sonde, testée sans réseau) et lancée à chaque passage, avant la synchro (`pnpm policy:check`). Elle vérifie en plus que `src/legal.ts` affiche les deux mentions à l'identique. Premier passage : la page CommunityDragon citée (`/docs/assets`) répond 404, et le même texte est relu dans le dépôt de documentation officiel de CommunityDragon (`docs/policy.md` §2).
+

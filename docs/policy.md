@@ -2,7 +2,7 @@
 
 Livrable de T02, consommé par T04 (pied de page), T05 (sources et images), T14 (veille) et T15 (enregistrement, `/about`, mise en ligne). Les citations sont recopiées **mot pour mot** depuis les pages Riot et CommunityDragon. Seuls les passages utiles au produit sont repris, et chaque coupe est marquée `[…]`.
 
-**Relevé du 27/11/2026.** `scripts/probe-sources.ts` vérifie à chaque passage que les deux mentions du §3 figurent toujours telles quelles sur les pages en ligne, et que leurs dates de mise à jour n'ont pas changé. Toute dérive fait échouer le script (code 1), et ce document doit alors être relu.
+**Relevé du 27/11/2026.** `scripts/probe-sources.ts` et `pnpm policy:check` (T14, à chaque passage du workflow Catalog) vérifient que les deux mentions du §3 figurent toujours telles quelles sur les pages en ligne, et que leurs dates de mise à jour n'ont pas changé. Toute dérive fait échouer le script (code 1), et ce document doit alors être relu.
 
 ## 1. Statut d'enregistrement Riot
 
@@ -31,7 +31,7 @@ Historique (à compléter par T15, jamais présumé) :
 | Legal Jibber Jabber (EN) | https://www.riotgames.com/en/legal | Last Updated: August 2018 | Licence fan, avis à afficher, interdits (marques, applis, commerce) |
 | Jargon juridique (FR) | https://www.riotgames.com/fr/mentions-legales | Dernière mise à jour : août 2018 | Traduction française, **non contraignante pour l'UI**, qui est en anglais |
 | Data Dragon | https://developer.riotgames.com/docs/lol#data-dragon | (page de docs non datée) | Source officielle des données et images |
-| CommunityDragon, Asset paths | https://communitydragon.org/docs/assets | (non datée) | Source non officielle de la rareté et des gammes |
+| CommunityDragon, Asset paths | https://github.com/communitydragon/docs/blob/master/assets.md (lien de la page d'accueil de CommunityDragon ; l'ancienne adresse https://communitydragon.org/docs/assets répond 404 depuis le 29/11/2026, texte identique) | (non datée) | Source non officielle de la rareté et des gammes |
 
 ## 3. Textes à afficher (validés pour l'UI)
 
@@ -162,5 +162,5 @@ Le pied de page du site affiche la même formule Legal Jibber Jabber :
 
 - **T04** : pied de page avec les mentions 3.1 et 3.2, et les crédits 3.3, visibles sur tous les thèmes.
 - **T05** : Data Dragon comme seule source du catalogue. Images liées en direct (Q1), chaque URL vérifiée par HEAD, avec la casse corrigée seulement par `overrides.json` (gaps G11). Jamais de lecture de `data/*/mode/` (gaps G06).
-- **T14** : relancer `scripts/probe-sources.ts` à chaque patch. Une dérive des mentions ou des dates bloque la publication.
+- **T14** (fait) : la partie politique de `scripts/probe-sources.ts` est extraite dans `scripts/policy-watch.ts` (`pnpm policy:check`), lancée à **chaque** passage du workflow Catalog avant la synchro : une dérive des dates, des deux mentions (en ligne, ici, et dans `src/legal.ts`) ou des citations bloque la publication et ouvre l'issue `catalog-sync`. Le reste de la sonde (images, IDs de gammes figés en 16.23) n'y est pas : il échouerait par construction au premier nouveau patch.
 - **T15** : enregistrement, réponses R1 et Q1 à Q5 archivées au §6, historique du §1 tenu à jour, `/about`. Aucune mise en ligne publique avant un statut écrit.

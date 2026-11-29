@@ -22,6 +22,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildCatalog } from './rules-examples.mjs';
+import { checkPolicy } from './policy-watch.ts';
 
 // ------------------------------------------------------------------ types
 interface DdSkin { id: string | number; num: number; name: string; chromas?: boolean; parentSkin?: number }
@@ -75,28 +76,6 @@ const cdChampionUrl = (id: number): string => `${CD}/champions/${id}.json`;
 const loadingUrl = (alias: string, num: number): string => `${DD}/cdn/img/champion/loading/${alias}_${num}.jpg`;
 const splashUrl = (alias: string, num: number): string => `${DD}/cdn/img/champion/splash/${alias}_${num}.jpg`;
 
-/** Pages dont docs/policy.md cite des extraits, avec la date de mise à jour relevée en T02. */
-const POLICY_PAGES = [
-  { url: 'https://developer.riotgames.com/policies/general', updated: 'LAST UPDATED: MAY 29, 2025' },
-  { url: 'https://developer.riotgames.com/policies/game-specific', updated: 'LAST UPDATED: AUGUST 21, 2026' },
-  { url: 'https://developer.riotgames.com/docs/lol', updated: null },
-  { url: 'https://www.riotgames.com/en/legal', updated: 'Last Updated: August 2018' },
-  { url: 'https://communitydragon.org/docs/assets', updated: null },
-  { url: 'https://communitydragon.org/', updated: null },
-] as const;
-const PRODUCT = 'League of Skins';
-const NOTICES = [
-  {
-    name: 'mention General Policies',
-    template: "[Your product] isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
-    placeholder: '[Your product]',
-  },
-  {
-    name: 'avis Legal Jibber Jabber §6',
-    template: `[The title of your Project] was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.`,
-    placeholder: '[The title of your Project]',
-  },
-] as const;
 
 /**
  * Gammes de référence. Les IDs attendus viennent de docs/regles.md §6 (T01) ;
@@ -182,38 +161,7 @@ async function pool<T, R>(items: readonly T[], size: number, fn: (item: T) => Pr
   return out;
 }
 
-// ------------------------------------------------------- texte des pages
-const ENTITIES: Record<string, string> = {
-  amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', rsquo: '’', lsquo: '‘',
-  ldquo: '“', rdquo: '”', hellip: '…', mdash: '—', ndash: '–', middot: '·', laquo: '«', raquo: '»',
-};
-/** HTML → texte brut : balises retirées, entités décodées, blancs réduits à une espace. */
-function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
-    .replace(/&([a-z]+);/gi, (m, n: string) => ENTITIES[n.toLowerCase()] ?? m)
-    .replace(/\s+/g, ' ');
-}
-const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
-
-/**
- * Extraits cités dans docs/policy.md : chaque ligne `> …` hors gabarit, découpée
- * sur « […] » (coupe éditoriale). Chaque fragment doit exister tel quel en ligne.
- */
-function policyQuotes(md: string): string[] {
-  const out: string[] = [];
-  for (const line of md.split('\n')) {
-    if (!line.startsWith('> ')) continue;
-    for (const part of line.slice(2).split('[…]')) {
-      const frag = squash(part);
-      if (frag.length >= 12) out.push(frag);
-    }
-  }
-  return out;
-}
+// Texte des pages de politique : scripts/policy-watch.ts (htmlToText, policyQuotes).
 
 // --------------------------------------------------------------- rapports
 const byNum = (a: number, b: number): number => a - b;
@@ -418,21 +366,10 @@ async function main(): Promise<void> {
   }
 
   // 5. Politique : dérive des mentions et des citations --------------------
-  const policyMd = await readFile(join(ROOT, 'docs/policy.md'), 'utf8');
-  const pages = await Promise.all(POLICY_PAGES.map(async (p) => ({ ...p, text: htmlToText(await fetchText(p.url)) })));
-  const allText = pages.map((p) => p.text).join(' ');
-  const general = pages[0] as (typeof pages)[number];
-  const legal = pages[3] as (typeof pages)[number];
-  for (const p of pages) if (p.updated) check(`politique : « ${p.updated} » inchangé sur ${p.url}`, p.text.includes(p.updated) && policyMd.includes(p.updated));
-  for (const [n, page] of [[NOTICES[0], general], [NOTICES[1], legal]] as const) {
-    const ours = n.template.replace(n.placeholder, PRODUCT);
-    check(`politique : ${n.name} présente mot pour mot en ligne`, page.text.includes(n.template));
-    check(`politique : ${n.name} recopiée dans docs/policy.md (gabarit et texte UI)`, policyMd.includes(n.template) && policyMd.includes(ours));
-  }
-  const quotes = policyQuotes(policyMd);
-  const stale = quotes.filter((q) => !allText.includes(q));
-  for (const q of stale) console.error(`  citation introuvable en ligne : « ${q.slice(0, 90)}… »`);
-  check(`politique : ${quotes.length} citations de docs/policy.md présentes mot pour mot en ligne`, stale.length === 0);
+  // Même contrôle que `pnpm policy:check` (scripts/policy-watch.ts), qui garde aussi la publication du catalogue (T14).
+  const policy = await checkPolicy(await readFile(join(ROOT, 'docs/policy.md'), 'utf8'), fetchText);
+  for (const q of policy.staleQuotes) console.error(`  citation introuvable en ligne : « ${q.slice(0, 90)}… »`);
+  for (const [name, ok] of policy.checks) check(name, ok);
 
   // 6. Écarts et contrôles sans écart --------------------------------------
   const allDd = Object.values(full.data).flatMap((c) => c.skins);

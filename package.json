@@ -22,6 +22,7 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm catalog:validate && pnpm catalog:check-families && pnpm build && pnpm e2e",
     "rules:examples": "node scripts/rules-examples.mjs",
     "probe:sources": "node scripts/probe-sources.ts",
+    "policy:check": "node scripts/check-policy.ts",
     "catalog:sync": "node scripts/sync-catalog.ts",
     "catalog:validate": "node scripts/validate-catalog.ts",
     "catalog:check-families": "node scripts/check-families.ts",

@@ -34,6 +34,7 @@ pnpm cf:staging             # staging local : wrangler dev --env staging sur dis
 pnpm catalog:pipeline plan  # T14 : synchro + décision (publish | catch-up | none | fail), --prod-url, --cache
 pnpm catalog:smoke --url <site> [--expect-repo] [--wait 900]   # contrôle d'un site servi
 pnpm catalog:rollback --reason "…"                             # rebascule vers previous (historique git)
+pnpm policy:check          # veille des mentions Riot (réseau) : dates, mentions, citations de docs/policy.md
 pnpm catalog:rehearsal [--e2e]  # répétition complète sur staging local → reports/catalog-rehearsal.md
 ```
 

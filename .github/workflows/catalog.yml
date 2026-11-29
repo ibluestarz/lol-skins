@@ -92,6 +92,11 @@ jobs:
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
 
+      # Veille T02 : une dérive des mentions ou des politiques Riot bloque toute publication (et ouvre l'issue),
+      # jusqu'à ce que docs/policy.md et src/legal.ts soient relus. Quelques secondes, sans dépendre du patch.
+      - name: Watch Riot policies and notices
+        run: node scripts/check-policy.ts --summary-out "$RUNNER_TEMP/catalog-summary.md"
+
       # Lit current.json en production, puis versions[0] ; à version égale, recalcule l'empreinte et s'arrête
       # avant les images si rien ne change. Sorties : status, action (publish | catch-up | none | fail), proposals.
       - name: Plan (sync and compare with production)

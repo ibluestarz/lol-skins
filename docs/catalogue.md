@@ -203,6 +203,7 @@ Production = Worker `lol-skins` (https://lol-skins.bluestarz.workers.dev, `noind
 
 Déclencheurs : `schedule` toutes les 6 heures, `workflow_dispatch`, et un push sur `main` qui touche `scripts/family-map.json`, `scripts/overrides.json` ou `data/target-families.json` (fusion d'une PR de familles). `concurrency: catalog-publish`, jamais annulé en cours.
 
+0. **Veille Riot** (`pnpm policy:check`, `docs/policy.md` §7) : une dérive des mentions ou des politiques arrête le passage avant toute synchro, avec l'issue `catalog-sync`.
 1. **Plan** : synchro (§5) avec un cache propre au passage, lecture de `current.json` en production, décision `decide()` :
 
    | Synchro | Production | Action |
