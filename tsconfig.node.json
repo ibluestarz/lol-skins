@@ -19,6 +19,7 @@
     "tests",
     "src/domain",
     "src/catalog",
+    "src/contact.ts",
     "src/editor/dnd.ts",
     "src/editor/cardText.ts",
     "src/editor/skinPicker.ts",

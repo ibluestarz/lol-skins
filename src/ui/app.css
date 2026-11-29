@@ -442,3 +442,117 @@ dialog.los-pop.is-gallery[open] {
     content-visibility: visible;
   }
 }
+
+/* ---------------------------------------------------------------- page About (T15, hors maquette) */
+
+/* Mêmes panneaux que le sélecteur, en grille 2 × 2 (une colonne sous 860 px). */
+.los-about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+  align-items: start;
+}
+
+@container los (max-width: 860px) {
+  .los-about-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.los-about-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: los-about-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.los-about-card:nth-child(2) { animation-delay: 40ms; }
+.los-about-card:nth-child(3) { animation-delay: 80ms; }
+.los-about-card:nth-child(4) { animation-delay: 120ms; }
+
+@keyframes los-about-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.los-about-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.los-about-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.los-about-list li::marker {
+  color: var(--cyan);
+}
+
+.los-socials {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Bouton secondaire de la maquette (bordure --line2, rayon 8 px), cible ≥ 44 px, survol : soulèvement et contour cyan. */
+.los-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.los-social:hover {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+  background: var(--surface2);
+}
+
+.los-social:active {
+  transform: translateY(0);
+}
+
+.los-social:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.los-social-net {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+/* Pied de page : lien vers About, souligné comme un lien de texte. */
+.los-foot-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.los-foot-link:hover {
+  color: var(--cyan);
+}
+

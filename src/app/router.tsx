@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import { AboutPage } from '../pages/AboutPage.tsx';
 import { HomePage } from '../pages/HomePage.tsx';
 import { EditRoute, SelectRoute } from '../pages/ModeRoutes.tsx';
 import { NotFoundPage } from '../pages/NotFoundPage.tsx';
@@ -13,6 +14,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage />, handle: { header: 'home' } satisfies RouteHandle },
       { path: 'select/:mode', element: <SelectRoute />, handle: { header: 'selector' } satisfies RouteHandle },
       { path: 'edit/:mode/:scope?', element: <EditRoute />, handle: { header: 'editor' } satisfies RouteHandle },
+      { path: 'about', element: <AboutPage />, handle: { header: 'plain', crumb: 'About' } satisfies RouteHandle },
       { path: '*', element: <NotFoundPage />, handle: { header: 'plain' } satisfies RouteHandle },
     ],
   },

@@ -62,7 +62,7 @@ export const poolSearch = (page: Page) => page.getByRole('searchbox', { name: 'S
 export const scopeBar = (page: Page) => page.getByRole('group', { name: 'Tier list scope' });
 export const selectorCounter = (page: Page) => page.locator('.los-count');
 export const selectorCta = (page: Page) => page.getByRole('button', { name: /^(Create|Open) tier list$/ });
-export const brandLink = (page: Page) => page.getByRole('link', { name: 'League of Skins' });
+export const brandLink = (page: Page) => page.getByRole('link', { name: 'LEAGUE OF SKINS, back to home', exact: true });
 
 export const keyOf = async (card: Locator) => Number(await card.getAttribute('data-card-key'));
 export const keysIn = async (list: Locator) => list.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-card-key'))));

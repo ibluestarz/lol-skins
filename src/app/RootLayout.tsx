@@ -27,7 +27,7 @@ export function RootLayout() {
       ? resolveSelectRoute(mode)?.title
       : editRoute?.kind === 'ok'
         ? editRoute.mode.title
-        : undefined;
+        : handle?.crumb;
 
   useEffect(() => {
     if (firstRender.current) {

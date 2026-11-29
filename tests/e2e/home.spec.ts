@@ -135,7 +135,7 @@ test.describe('home', () => {
 });
 
 test.describe('every page', () => {
-  for (const path of ['/', '/select/lines', '/edit/full', '/does-not-exist']) {
+  for (const path of ['/', '/select/lines', '/edit/full', '/about', '/does-not-exist']) {
     test(`${path} shows the Riot notices and source credits verbatim`, async ({ page }) => {
       await page.goto(path);
       const footer = page.getByRole('contentinfo');

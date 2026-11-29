@@ -4,6 +4,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import {
+  brandLink,
   alertdialog,
   axeBlocking,
   cardOf,
@@ -47,7 +48,7 @@ test.describe('E1 — reload', () => {
     await expect(toast(page)).toHaveCount(0);
 
     // Accueil : badge du dernier brouillon du mode ; sélecteur : la sélection revient et le CTA rouvre le brouillon.
-    await page.getByRole('link', { name: 'League of Skins' }).click();
+    await brandLink(page).click();
     await expect(page.locator('[data-mode="single"] .los-mode-draft')).toHaveText('Draft: 3 ranked');
     await page.locator('a.los-mode[data-mode="single"]').click();
     await expect(page).toHaveURL('/select/single?scope=Fizz');
@@ -99,7 +100,7 @@ test.describe('E6 — storage unavailable', () => {
     await expect.poll(() => keysIn(tierCards(page, 'B'))).toEqual([b]);
 
     // Retour à l'accueil sans recharger : le brouillon est toujours là, l'erreur reste affichée.
-    await page.getByRole('link', { name: 'League of Skins' }).click();
+    await brandLink(page).click();
     await expect(saveStatus(page)).toContainText('Not saved');
     await page.goBack();
     await expect(tierCards(page, 'S')).toHaveCount(1);
