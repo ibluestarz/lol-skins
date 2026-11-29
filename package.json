@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "e2e:prod": "E2E_BASE_URL=${PRODUCTION_URL:-https://lol-skins.bluestarz.workers.dev} E2E_CATALOG=live playwright test --grep @smoke",
     "cf:dev": "wrangler dev",
     "cf:check": "wrangler deploy --dry-run && wrangler deploy --dry-run --env staging",
     "cf:staging": "wrangler dev --env staging --port 8787 --ip 127.0.0.1",

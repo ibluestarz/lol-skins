@@ -24,6 +24,7 @@ pnpm lint                   # ESLint, 0 avertissement
 pnpm typecheck              # tsc -b (strict)
 pnpm test                   # Vitest, couverture ≥ 90 % du domaine
 pnpm e2e                    # Playwright (desktop-1440, mobile-360, webkit-mobile @smoke) sur `pnpm preview`
+pnpm e2e:prod               # parcours @smoke sur la production (E2E_BASE_URL, catalogue publié)
 pnpm recette:visual         # planches maquette / application (reports/recette-visuelle/, réseau requis)
 pnpm catalog:sync           # scripts/sync-catalog.ts → public/catalog/<version>/
 pnpm catalog:validate       # schémas, unicité, une base par champion, écarts vs précédent
@@ -38,7 +39,7 @@ pnpm policy:check          # veille des mentions Riot (réseau) : dates, mention
 pnpm catalog:rehearsal [--e2e]  # répétition complète sur staging local → reports/catalog-rehearsal.md
 ```
 
-Déploiement : un push sur `main` **est** un déploiement de production (Workers Builds).
+Déploiement : un push sur `main` **est** un déploiement de production (Workers Builds). Checklist et contrôles après déploiement : `docs/mise-en-ligne.md`.
 
 Node LTS (22.x), pnpm, versions verrouillées dans `package.json` et `pnpm-lock.yaml`.
 
@@ -70,6 +71,8 @@ scripts/
 public/catalog/  # catalogues construits, versionnés, + current.json (pointeur)
 tests/e2e/       # Playwright (catalogue figé servi par défaut, E2E_CATALOG=live, E2E_BASE_URL)
 tests/fixtures/  # catalogue 16.23.1 figé (domaine, E2E, contrôles T06)
+worker/          # script des pages HTML : vrai 404 hors des routes de src/app/knownRoute.ts (T15) ; fichiers statiques servis sans lui
+public/          # _headers (noindex jusqu'à l'approbation Riot), robots.txt, sitemap.xml, riot.txt (vérification du domaine, à garder)
 ```
 
 Règles :

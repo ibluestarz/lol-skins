@@ -1,4 +1,4 @@
-// Cloudflare Workers Static Assets : Worker sans script, qui sert dist/.
+// Cloudflare Workers Static Assets : sert dist/, avec un petit script pour le statut des pages (T15).
 //
 // Production = environnement par défaut, Worker `lol-skins` (https://lol-skins.bluestarz.workers.dev). Cloudflare
 // Workers Builds (dépôt GitHub relié) le construit et le déploie à chaque push sur main, y compris les commits du
@@ -11,10 +11,24 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "lol-skins",
   "compatibility_date": "2026-11-27",
+  // T15 : script des pages HTML (vrai 404 pour une adresse inconnue, worker/index.ts). Il ne voit que les pages ;
+  // les fichiers statiques sont servis sans lui, avec leurs en-têtes `_headers`.
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
-    // Routes client (/edit/..., /select/:mode) : index.html au lieu d'un 404.
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    // Routes client (/edit/..., /select/:mode) : index.html, puis le script fixe le statut.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/catalog/*",
+      "!/catalog-files/*",
+      "!/favicon.svg",
+      "!/riot.txt",
+      "!/robots.txt",
+      "!/sitemap.xml"
+    ]
   },
   "workers_dev": true,
   "preview_urls": false,

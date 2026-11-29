@@ -12,9 +12,9 @@ Mettre en ligne publiquement en conformité avec les règles de Riot, puis suivr
 2. Mention légale : texte en vigueur recopié depuis la page Riot (le texte du prototype est à revérifier), visible sur toutes les pages.
 3. Enregistrer le produit sur le Developer Portal et documenter le statut réel (soumis, en revue, approuvé) avec la date dans `docs/policy.md`. **Aucune diffusion publique avant ce statut documenté.**
 4. En cas de doute sur les visuels ou les sources, poser la question à Riot et l'archiver.
-5. Checklist de mise en ligne : domaine, HTTPS, environnement production, catalogue sain, E2E sur prod, 404, robots et sitemap, métadonnées.
-6. Contrôle après déploiement : les six modes, Swain et Fizz, thèmes, mobile.
-7. Procédure du patch suivant : vérifier le passage planifié, le rapport de rapprochement et `reports/gaps.md`.
+5. Checklist de mise en ligne : domaine, HTTPS, environnement production, catalogue sain, E2E sur prod, 404, robots et sitemap, métadonnées. **En cours** : `docs/mise-en-ligne.md` §1 (404 réel, robots.txt et sitemap préparés, E2E sur la production, métadonnées ; restent le domaine et les appareils réels).
+6. Contrôle après déploiement : les six modes, Swain et Fizz, thèmes, mobile. **Écrit** : `docs/mise-en-ligne.md` §2 (`pnpm catalog:smoke`, `pnpm e2e:prod`), automatique à chaque publication du catalogue.
+7. Procédure du patch suivant : vérifier le passage planifié, le rapport de rapprochement et `reports/gaps.md`. **Écrite** : `docs/mise-en-ligne.md` §3.
 
 ## Scénarios
 - Étant donné la production, quand j'ouvre n'importe quelle page, alors la mention légale et les crédits sont visibles.

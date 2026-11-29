@@ -211,6 +211,14 @@ jobs:
         if: (steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up') && env.DRY_RUN != 'true'
         run: node scripts/catalog-pipeline.ts smoke --url "$PRODUCTION_URL" --expect-repo --wait 900
 
+      # T15 : les parcours @smoke (desktop, mobile, WebKit) joués sur la production, avec le catalogue publié.
+      - name: E2E @smoke against production
+        if: (steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up') && env.DRY_RUN != 'true'
+        env:
+          E2E_BASE_URL: ${{ env.PRODUCTION_URL }}
+          E2E_CATALOG: live
+        run: pnpm exec playwright test --grep @smoke
+
       - name: Close the failure issue
         if: success() && env.DRY_RUN != 'true'
         shell: bash

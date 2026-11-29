@@ -114,6 +114,9 @@ export async function smoke(siteUrl: string, expectedHash: string | null, fetch:
       check(`page ${path}`, p.status === 200 && p.text.includes('id="root"'), `HTTP ${p.status}`);
       if (path === '/') check('noindex', (p.headers.get('x-robots-tag') ?? '').includes('noindex'), p.headers.get('x-robots-tag') ?? 'absent');
     }
+    // T15 : une adresse inconnue reçoit la page de l'application avec un vrai statut 404 (worker/index.ts).
+    const missing = await getText(fetch, `${url}/this-page-does-not-exist`);
+    check('adresse inconnue → 404', missing.status === 404, `HTTP ${missing.status}`);
   } catch (err) {
     check('réseau', false, err instanceof Error ? err.message : String(err));
   }

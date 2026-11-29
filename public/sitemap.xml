@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- T15 — Pages publiques stables. Référencé dans robots.txt seulement après l'approbation Riot (docs/policy.md §1). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://lol-skins.bluestarz.workers.dev/</loc></url>
+  <url><loc>https://lol-skins.bluestarz.workers.dev/edit/best</loc></url>
+  <url><loc>https://lol-skins.bluestarz.workers.dev/edit/full</loc></url>
+  <url><loc>https://lol-skins.bluestarz.workers.dev/select/lines</loc></url>
+  <url><loc>https://lol-skins.bluestarz.workers.dev/select/single</loc></url>
+  <url><loc>https://lol-skins.bluestarz.workers.dev/select/multi</loc></url>
+  <url><loc>https://lol-skins.bluestarz.workers.dev/select/rarity</loc></url>
+  <url><loc>https://lol-skins.bluestarz.workers.dev/about</loc></url>
+</urlset>

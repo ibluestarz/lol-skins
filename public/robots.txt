@@ -1,0 +1,6 @@
+# League of Skins — robots.txt (T15).
+# Crawling stays allowed so that crawlers can read the "X-Robots-Tag: noindex" sent by every page until Riot
+# approves the product (docs/policy.md §1). On approval: drop noindex from public/_headers and add
+# "Sitemap: https://lol-skins.bluestarz.workers.dev/sitemap.xml" below.
+User-agent: *
+Allow: /
