@@ -70,3 +70,53 @@ test.describe('Skin Lines: Select all', () => {
     await expect(page).toHaveURL(/\/edit\/lines\//);
   });
 });
+
+test.describe('Sort and Rarity lists (site-styled, 29/11)', () => {
+  test('mouse: opens a themed list with gems, picks an option, closes; a click outside closes without change', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await openEditor(page, '/edit/full');
+    const rarity = page.getByRole('combobox', { name: 'Filter by rarity' });
+    await expect(rarity).toHaveAttribute('aria-expanded', 'false');
+    await rarity.click();
+    const list = page.getByRole('listbox', { name: 'Filter by rarity' });
+    await expect(list).toBeVisible();
+    await expect(list.getByRole('option', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+    await expect(list.locator('img.los-select-gem')).toHaveCount(6);
+    // Thème sombre : le panneau prend la surface du thème (#0F1C30), jamais la liste système blanche.
+    expect(await list.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(15, 28, 48)');
+    await list.getByRole('option', { name: 'Mythic' }).click();
+    await expect(list).toBeHidden();
+    await expect(rarity).toContainText('Mythic');
+    await expect(rarity).toBeFocused();
+
+    await page.getByRole('combobox', { name: 'Sort unranked cards' }).click();
+    await page.locator('.los-tier').first().click({ position: { x: 5, y: 5 }, force: true });
+    await expect(page.getByRole('listbox')).toBeHidden();
+    await expect(page.getByRole('combobox', { name: 'Sort unranked cards' })).toContainText('A → Z');
+  });
+
+  test('keyboard: arrows, Home/End, typeahead, Enter picks, Escape keeps the value; ARIA combobox pattern; axe', async ({ page }) => {
+    await openEditor(page, '/edit/full');
+    const sort = page.getByRole('combobox', { name: 'Sort unranked cards' });
+    await sort.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(sort).toHaveAttribute('aria-expanded', 'true');
+    const active = () => sort.evaluate((el) => document.getElementById(el.getAttribute('aria-activedescendant') ?? '')?.textContent.trim());
+    expect(await active()).toBe('A → Z');
+    await page.keyboard.press('ArrowDown');
+    expect(await active()).toBe('Z → A');
+    await page.keyboard.press('End');
+    expect(await active()).toBe('Rarity');
+    expect(await axeBlocking(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(sort).toHaveAttribute('aria-expanded', 'false');
+    await expect(sort).toContainText('A → Z');
+
+    // Saisie d'une lettre : « s » ouvre la liste sur la première option qui commence par « s ».
+    await page.keyboard.press('s');
+    expect(await active()).toBe('Skin name');
+    await page.keyboard.press('Enter');
+    await expect(sort).toContainText('Skin name');
+    await expect(sort).toHaveAttribute('aria-expanded', 'false');
+  });
+});

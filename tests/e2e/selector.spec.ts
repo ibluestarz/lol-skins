@@ -6,9 +6,11 @@
 /// <reference lib="dom" />
 import {
   axeBlocking,
+  choose,
   expect,
   keysIn,
   moveWithDialog as moveTo,
+  optionsOf,
   type Page,
   pick,
   poolCards,
@@ -95,7 +97,7 @@ test.describe('E4 — Skin Lines', () => {
       await expect(counter(page)).toHaveText('173 skins across 1 rarity');
       expect(await axeBlocking(page)).toEqual([]);
       await page.goto('/edit/lines/project+star-guardian');
-      await page.getByRole('combobox', { name: 'Sort unranked cards' }).selectOption('rarity');
+      await choose(page, 'Sort unranked cards', 'Rarity');
       await expect(groupHeadings(page).first()).toBeVisible();
       expect(await axeBlocking(page)).toEqual([]);
     });
@@ -233,7 +235,7 @@ test.describe('E3 / E4 — Selected and Single Champions', () => {
     await page.goto('/edit/multi/Fizz+Swain');
     await page.getByRole('checkbox', { name: 'Group by champion' }).check();
     await expect(groupHeadings(page)).toHaveText(['Fizz', 'Swain']);
-    await page.getByRole('combobox', { name: 'Sort unranked cards' }).selectOption('rarity');
+    await choose(page, 'Sort unranked cards', 'Rarity');
     // Le tri Rarity groupe déjà par rareté : « Group by champion » disparaît (maquette).
     await expect(page.getByRole('checkbox', { name: 'Group by champion' })).toHaveCount(0);
     await page.getByRole('searchbox', { name: 'Search unranked cards' }).fill('zzzz');
@@ -265,7 +267,7 @@ test.describe('E12 / E13 — Skin Rarity and the Rarity sort', () => {
     await expect(page).toHaveURL('/edit/rarity/mythic');
     await expect(unranked(page)).toHaveText('173 cards');
     // Filtre de rareté de la maquette : toutes les raretés, puis les bases.
-    await expect(page.getByRole('combobox', { name: 'Filter by rarity' }).locator('option')).toHaveText([
+    expect(await optionsOf(page, 'Filter by rarity')).toEqual([
       'All', 'Transcendent', 'Exalted', 'Ultimate', 'Mythic', 'Legendary', 'Epic', 'Rare', 'Standard', 'Base skins',
     ]);
     for (const name of await poolCards(page).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))) {
@@ -311,7 +313,7 @@ test.describe('E12 / E13 — Skin Rarity and the Rarity sort', () => {
     await moveTo(page, poolCards(page).nth(3), 'S');
     const s = await keysIn(tierCards(page, 'S'));
 
-    await page.getByRole('combobox', { name: 'Sort unranked cards' }).selectOption('rarity');
+    await choose(page, 'Sort unranked cards', 'Rarity');
     await expect(groupHeadings(page)).toHaveText(['Transcendent', 'Exalted', 'Ultimate', 'Mythic']);
     expect(await keysIn(tierCards(page, 'S'))).toEqual(s);
 
@@ -325,7 +327,7 @@ test.describe('E12 / E13 — Skin Rarity and the Rarity sort', () => {
 
     // Filtre de rareté (design.md).
     await page.getByRole('searchbox', { name: 'Search unranked cards' }).fill('');
-    await page.getByRole('combobox', { name: 'Filter by rarity' }).selectOption('base');
+    await choose(page, 'Filter by rarity', 'Base skins');
     await expect(groupHeadings(page)).toHaveText(['Base skins']);
     expect(await keysIn(tierCards(page, 'S'))).toEqual(s);
   });

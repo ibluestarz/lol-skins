@@ -7,7 +7,18 @@
 import type { Page } from '@playwright/test';
 import { chooseSkin, type Draft, draftKey, newDraft, place, toStored } from '../../../src/domain/index.ts';
 import { publishedCatalog, publishedManifest } from './catalog.ts';
-import { dialog, expect, openEditor, pick, poolCards, poolSearch, selectorCounter, STORE_KEY, toast } from './index.ts';
+import {
+  choose,
+  dialog,
+  expect,
+  openEditor,
+  pick,
+  poolCards,
+  poolSearch,
+  selectorCounter,
+  STORE_KEY,
+  toast,
+} from './index.ts';
 
 const catalog = publishedCatalog();
 
@@ -246,7 +257,7 @@ export const VIEWS: readonly View[] = [
       await seed(page, [draftOf('full', [], { S: [n('Hextech Swain'), n('Prestige Fuzz Fizz')], A: [n('Little Devil Fizz')] })]);
       await openEditor(page, '/edit/full');
       await dismissRestore(page);
-      await page.getByRole('combobox', { name: 'Sort unranked cards' }).selectOption('rarity');
+      await choose(page, 'Sort unranked cards', 'Rarity');
       await expect(page.locator('.los-group').first()).toBeVisible();
     },
   },

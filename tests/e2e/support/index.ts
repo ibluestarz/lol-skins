@@ -114,6 +114,26 @@ export async function showAll(page: Page) {
   while (await more.isVisible()) await more.click();
 }
 
+/**
+ * Choisit une option d'une liste « Sort » / « Rarity » (composant Select, motif ARIA combobox) comme un joueur : ouvrir,
+ * cliquer l'option, vérifier que la liste s'est refermée.
+ */
+export async function choose(page: Page, list: string, option: string) {
+  const box = page.getByRole('combobox', { name: list });
+  await box.click();
+  await page.getByRole('listbox', { name: list }).getByRole('option', { name: option, exact: true }).click();
+  await expect(page.getByRole('listbox', { name: list })).toBeHidden();
+  await expect(box).toContainText(option);
+}
+
+/** Libellés des options d'une liste (ouverte puis refermée par Échap). */
+export async function optionsOf(page: Page, list: string): Promise<string[]> {
+  await page.getByRole('combobox', { name: list }).click();
+  const labels = await page.getByRole('listbox', { name: list }).getByRole('option').allTextContents();
+  await page.keyboard.press('Escape');
+  return labels.map((l) => l.trim());
+}
+
 /** Coche une option d'un sélecteur après l'avoir trouvée par la recherche (liste longue, résumé collant sur mobile). */
 export async function pick(page: Page, search: string, name: RegExp) {
   const box = page.getByRole('searchbox');

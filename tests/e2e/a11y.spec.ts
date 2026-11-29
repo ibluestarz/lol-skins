@@ -6,6 +6,7 @@ import { publishedCatalog } from './support/catalog.ts';
 import {
   alertdialog,
   axeBlocking,
+  choose,
   dialog,
   expect,
   moveWithDialog,
@@ -128,7 +129,7 @@ const STATES: { name: string; setup: (page: Page) => Promise<void> }[] = [
     name: 'editor — Full, sorted by rarity',
     setup: async (page) => {
       await openEditor(page, '/edit/full');
-      await page.getByRole('combobox', { name: 'Sort unranked cards' }).selectOption('rarity');
+      await choose(page, 'Sort unranked cards', 'Rarity');
       await expect(page.locator('.los-group').first()).toBeVisible();
     },
   },

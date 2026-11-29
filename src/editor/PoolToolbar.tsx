@@ -1,8 +1,10 @@
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import type { ChampionGender } from '../catalog/genders.ts';
 import { RARITIES } from '../catalog/schema.ts';
+import { Select, type SelectOption } from '../components/Select.tsx';
 import type { ModeId, PoolRarityFilter, PoolSort } from '../domain/index.ts';
 import type { PoolState } from './poolState.ts';
+import { RarityIcon } from './RarityIcon.tsx';
 
 /** Tris de la réserve (maquette : liste « Sort »). */
 const SORTS: readonly { readonly id: PoolSort; readonly label: string }[] = [
@@ -13,17 +15,48 @@ const SORTS: readonly { readonly id: PoolSort; readonly label: string }[] = [
   { id: 'rarity', label: 'Rarity' },
 ];
 
-/** Filtre de rareté (maquette : liste « Rarity », toutes les raretés puis les bases). */
-const RARITY_FILTERS: readonly { readonly id: PoolRarityFilter; readonly label: string }[] = [
-  ...RARITIES.map((r) => ({ id: r.id, label: r.label })),
-  { id: 'base', label: 'Base skins' },
+/** Filtre de rareté (maquette : liste « Rarity » : All, les raretés, puis les bases), avec la gemme de chaque rareté. */
+const RARITY_OPTIONS: readonly SelectOption<PoolRarityFilter | 'all'>[] = [
+  { value: 'all', label: 'All' },
+  ...RARITIES.map((r) => ({ value: r.id, label: r.label, icon: <RarityIcon rarity={r.id} className="los-select-gem" /> })),
+  { value: 'base', label: 'Base skins', icon: <RarityIcon rarity={null} base className="los-select-gem" /> },
 ];
 
-/** Interrupteur à trois positions (demande du 29/11) : gauche Female, milieu Both, droite Male. */
-const GENDERS: readonly { readonly id: ChampionGender | null; readonly label: string; readonly key: string }[] = [
-  { id: 'female', label: 'Female', key: 'female' },
-  { id: null, label: 'Both', key: 'both' },
-  { id: 'male', label: 'Male', key: 'male' },
+/** Interrupteur à trois positions (demande du 29/11) : gauche Female, milieu Both, droite Male ; icônes (♀, mixte, ♂). */
+const GENDERS: readonly { readonly id: ChampionGender | null; readonly label: string; readonly key: string; readonly icon: ReactNode }[] = [
+  {
+    id: 'female',
+    label: 'Female',
+    key: 'female',
+    icon: (
+      <>
+        <circle cx="12" cy="9" r="5" />
+        <path d="M12 14v7M8.5 17.5h7" />
+      </>
+    ),
+  },
+  {
+    id: null,
+    label: 'Both',
+    key: 'both',
+    icon: (
+      <>
+        <circle cx="10.5" cy="12" r="4.5" />
+        <path d="M13.7 8.8 19 3.5M15.2 3.5H19v3.8M10.5 16.5V22M8 19.5h5" />
+      </>
+    ),
+  },
+  {
+    id: 'male',
+    label: 'Male',
+    key: 'male',
+    icon: (
+      <>
+        <circle cx="10" cy="14" r="5.5" />
+        <path d="M14 10 20 4M15 4h5v5" />
+      </>
+    ),
+  },
 ];
 
 function GenderSwitch({ value, onChange, controls }: { value: ChampionGender | null; onChange: (g: ChampionGender | null) => void; controls: string }) {
@@ -35,7 +68,7 @@ function GenderSwitch({ value, onChange, controls }: { value: ChampionGender | n
       <span className="los-gender-track">
         <span className="los-gender-thumb" aria-hidden="true" />
         {GENDERS.map((g) => (
-          <label key={g.key} className="los-gender-opt">
+          <label key={g.key} className="los-gender-opt" title={g.label}>
             <input
               type="radio"
               name={name}
@@ -45,7 +78,10 @@ function GenderSwitch({ value, onChange, controls }: { value: ChampionGender | n
                 onChange(g.id);
               }}
             />
-            <span>{g.label}</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              {g.icon}
+            </svg>
+            <span className="los-sr">{g.label}</span>
           </label>
         ))}
       </span>
@@ -115,42 +151,26 @@ export function PoolToolbar({ mode, state, onChange, controls }: PoolToolbarProp
           </button>
         )}
       </div>
-      <label className="los-field">
-        Sort
-        <select
-          aria-label="Sort unranked cards"
-          aria-controls={controls}
-          value={state.sort}
-          onChange={(e) => {
-            set({ sort: e.target.value as PoolSort });
-          }}
-        >
-          {SORTS.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="los-field">
-        Rarity
-        <select
-          aria-label="Filter by rarity"
-          aria-controls={controls}
-          value={state.rarity ?? 'all'}
-          onChange={(e) => {
-            const v = e.target.value;
-            set({ rarity: v === 'all' ? null : (v as PoolRarityFilter) });
-          }}
-        >
-          <option value="all">All</option>
-          {RARITY_FILTERS.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Select
+        label="Sort"
+        ariaLabel="Sort unranked cards"
+        controls={controls}
+        value={state.sort}
+        options={SORTS.map((o) => ({ value: o.id, label: o.label }))}
+        onChange={(sort) => {
+          set({ sort });
+        }}
+      />
+      <Select
+        label="Rarity"
+        ariaLabel="Filter by rarity"
+        controls={controls}
+        value={state.rarity ?? 'all'}
+        options={RARITY_OPTIONS}
+        onChange={(v) => {
+          set({ rarity: v === 'all' ? null : v });
+        }}
+      />
       <GenderSwitch
         value={state.gender}
         controls={controls}

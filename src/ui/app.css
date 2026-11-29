@@ -770,7 +770,7 @@ dialog.los-pop.is-gallery[open] {
   z-index: 1;
   display: grid;
   place-items: center;
-  padding: 0 10px;
+  width: 40px;
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
@@ -817,6 +817,10 @@ dialog.los-pop.is-gallery[open] {
   .los-gender-track {
     flex: 1;
     height: 44px;
+  }
+
+  .los-gender-opt {
+    width: auto;
   }
 }
 
@@ -882,5 +886,166 @@ dialog.los-pop.is-gallery[open] {
   .los-toolbar .los-search input {
     width: 0;
     min-width: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- listes « Sort » et « Rarity » (Select) */
+
+/* Fermée : le champ de la maquette (.los-field : libellé discret, valeur en gras, chevron). Ouverte : panneau aux
+   couleurs du thème (la liste native du navigateur s'ouvrait en blanc sur le thème sombre, retour du 29/11). */
+.los-select {
+  position: relative;
+}
+
+.los-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 4px 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.los-select-value {
+  display: inline-grid;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.los-select-sizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.los-select-sizer[data-current] {
+  visibility: visible;
+}
+
+/* Anneau de focus au clavier seulement : après un choix à la souris, le champ reprend son contour de repos. */
+.los-select.los-field:focus-within:not(.is-open):not(:has(.los-select-btn:focus-visible)) {
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.los-select-chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.los-select:hover .los-select-chevron,
+.los-select.is-open .los-select-chevron {
+  color: var(--text);
+}
+
+.los-select.is-open .los-select-chevron {
+  transform: rotate(180deg);
+}
+
+.los-select.is-open {
+  border-color: var(--cyan);
+}
+
+.los-select-list {
+  position: absolute;
+  left: -1px;
+  z-index: 30;
+  min-width: calc(100% + 2px);
+  max-height: 320px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  animation: los-select-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.los-select-list.is-below {
+  top: calc(100% + 6px);
+  transform-origin: top left;
+}
+
+.los-select-list.is-above {
+  bottom: calc(100% + 6px);
+  transform-origin: bottom left;
+}
+
+@keyframes los-select-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-2px);
+  }
+}
+
+.los-select-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.los-select-opt.is-active {
+  background: var(--surface2);
+}
+
+.los-select-opt[aria-selected='true'] {
+  font-weight: 700;
+}
+
+.los-select-check {
+  flex: none;
+  margin-left: auto;
+  padding-left: 12px;
+  box-sizing: content-box;
+  color: var(--cyan);
+}
+
+.los-select-gem {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.los-select-btn .los-select-gem {
+  width: 16px;
+  height: 16px;
+}
+
+@container los (max-width: 700px) {
+  .los-select-btn {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+
+  .los-select-chevron {
+    margin-left: auto;
+  }
+
+  .los-select-list {
+    right: -1px;
+  }
+
+  /* Cibles tactiles de 44 px. */
+  .los-select-opt {
+    min-height: 44px;
   }
 }

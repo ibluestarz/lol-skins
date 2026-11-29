@@ -18,3 +18,9 @@
 - Unitaires : `src/domain/gender.test.ts` (table, règle « les deux cas », filtre en Best et par skin), `src/export/export.test.ts` (titre modifié, vidé, long).
 - E2E : `filters.spec.ts` (Female / Both / Male, comptes, recherche sans résultat puis remise à zéro, clavier, axe ; Select all, Clear all, sélection pendant une recherche, création de la tier list), `export.spec.ts` (titre modifié dans l'aperçu et le nom de fichier).
 - Rendu relu à l'œil (desktop sombre et clair, 360 px) ; références visuelles mises à jour.
+
+## Retours du 29/11 (après mise en ligne)
+- Genres tranchés par Tristan : Fiddlesticks, Nocturne, Kog'Maw, Zaahen et Locke hommes ; Kindred et Naafiri femmes. Les 173 champions sont renseignés (69 / 104) ; seul un nouveau champion apparaît dans les deux cas.
+- Interrupteur en icônes (♀, mixte, ♂) au lieu des mots.
+- Listes « Sort » et « Rarity » : composant `Select` dans la DA (la liste native s'ouvrait en blanc sur le thème sombre). Clavier complet (flèches, Home/End, lettre, Entrée, Échap, Tab), axe sans violation, E2E `filters.spec.ts` ; aide de test `choose()`.
+
