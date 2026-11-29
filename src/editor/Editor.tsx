@@ -48,6 +48,8 @@ import {
   type SkinId,
   unrank,
   draftKey,
+  chosenSkinCount,
+  resetChoices,
 } from '../domain/index.ts';
 import { useAnnounce, useToast } from '../feedback/context.ts';
 import { scrollBehavior, useReducedMotion, withViewTransition } from '../ui/motion.ts';
@@ -587,6 +589,35 @@ export function Editor({ catalog, selection }: EditorProps) {
     });
   };
 
+  /** « Reset skins » (mode Best, 29/11) : confirmation d'abord ; sans skin choisi, on explique au lieu d'ouvrir. */
+  const openResetSkins = () => {
+    if (chosenSkinCount(draft) === 0) {
+      toast({ id: 'reset-skins', message: 'Every champion already shows its base skin.' });
+      return;
+    }
+    dialogs.current?.openResetSkins(draft);
+  };
+
+  const confirmResetSkins = () => {
+    const before = draft;
+    const n = chosenSkinCount(draft);
+    let id: number | null = null;
+    id = update(resetChoices, { label: 'Skins reset to base' });
+    announce(`Skins reset: ${n} ${n === 1 ? 'champion is' : 'champions are'} back to the base skin.`);
+    toast({
+      id: 'reset-skins',
+      message: `${n} ${n === 1 ? 'champion is' : 'champions are'} back to the base skin. Ranks are unchanged.`,
+      action: {
+        label: 'Undo',
+        onAction: () => {
+          if (id !== null && history.undoIfLast(id)) return;
+          update(() => before, { label: 'Skins restored' });
+          announce('Skins restored.');
+        },
+      },
+    });
+  };
+
   /** Titre de la tier list (champ de l'en-tête) : une seule entrée d'historique par saisie. */
   const onTitle = (value: string) => {
     update((d) => retitle(d, value), { label: 'Title changed', tag: 'title' });
@@ -721,7 +752,16 @@ export function Editor({ catalog, selection }: EditorProps) {
               setPoolState((st) => ({ ...st, search: '', rarity: null, gender: null }));
               focusSelector('#pool-search');
             }}
-            toolbar={<PoolToolbar mode={draft.mode} state={poolState} onChange={setPoolState} controls={POOL_RESULTS_ID} />}
+            toolbar={
+              <PoolToolbar
+                mode={draft.mode}
+                state={poolState}
+                onChange={setPoolState}
+                controls={POOL_RESULTS_ID}
+                chosenSkins={chosenSkinCount(draft)}
+                onResetSkins={openResetSkins}
+              />
+            }
           />
 
           <DragOverlay dropAnimation={reduced ? null : dropAnimation} zIndex={60}>
@@ -743,6 +783,7 @@ export function Editor({ catalog, selection }: EditorProps) {
           onChoose={onChoose}
           menuActions={menuActions}
           onConfirmReset={confirmReset}
+          onConfirmResetSkins={confirmResetSkins}
           menuFocusRef={menuFocus}
           focusCard={focusCard}
           focusSelector={focusSelector}

@@ -19,3 +19,9 @@
 
 ## Vérification
 `pnpm check` vert (387 unitaires, 339 E2E, axe compris) ; vue 10 régénérée (groupe Transcendent à 6) ; rendu relu (carte, galerie).
+
+## 4. « Reset skins » (ajout du 29/11)
+- Mode Best : bouton à côté du filtre « Gender » qui remet le skin de base à tous les champions, sans toucher aux rangs ni aux positions. Confirmation d'abord (`SkinsResetDialog`, nombre de champions concernés), puis toast avec Undo ; grisé sans skin choisi.
+- Domaine : `resetChoices` et `chosenSkinCount` (`src/domain/ranking.ts`), testés.
+- E2E `filters.spec.ts` : bouton grisé qui explique, Cancel sans effet et focus rendu, confirmation, Undo, absent hors mode Best, axe sur la confirmation.
+

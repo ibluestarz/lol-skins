@@ -154,6 +154,18 @@ export function unrank(draft: Draft, key: CardKey): Draft {
  * Mode `best` : choisit le skin affiché d'un champion (T10). La base supprime l'entrée.
  * La clé de carte ne change pas, donc le rang et la position non plus (D5).
  */
+/**
+ * Mode `best` : chaque champion revient à son skin de base (demande du 29/11). Rangs, positions, titre inchangés.
+ * Rien à faire (aucun choix, ou un autre mode) : le même brouillon.
+ */
+export function resetChoices(draft: Draft): Draft {
+  if (draft.mode !== 'best' || Object.keys(draft.choice).length === 0) return draft;
+  return { ...draft, choice: {} };
+}
+
+/** Nombre de champions qui montrent un skin choisi (autre que la base), en mode `best`. */
+export const chosenSkinCount = (draft: Draft): number => (draft.mode === 'best' ? Object.keys(draft.choice).length : 0);
+
 export function chooseSkin(draft: Draft, catalog: Catalog, championId: ChampionId, skinId: SkinId): Draft {
   if (draft.mode !== 'best') throw new TypeError(`chooseSkin is only for best drafts, not ${draft.mode}`);
   const skin = indexCatalog(catalog).skins.get(skinId);

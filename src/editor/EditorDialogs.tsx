@@ -3,6 +3,7 @@ import type { Catalog, CardKey, Draft, SkinId } from '../domain/index.ts';
 import { ExportDialog } from './ExportDialog.tsx';
 import { MoveDialog, type MoveTarget } from './MoveDialog.tsx';
 import { ResetDialog } from './ResetDialog.tsx';
+import { SkinsResetDialog } from './SkinsResetDialog.tsx';
 import { SkinPicker } from './SkinPicker.tsx';
 import { TierMenu, type TierMenuActions } from './TierMenu.tsx';
 
@@ -15,6 +16,8 @@ export interface DialogsHandle {
   openReset: (from: Draft) => void;
   /** Export en image (T16), sur le brouillon au moment de l'ouverture. */
   openExport: (from: Draft) => void;
+  /** Mode Best : confirmation avant de remettre tous les skins de base (29/11). */
+  openResetSkins: (from: Draft) => void;
 }
 
 interface EditorDialogsProps {
@@ -26,6 +29,7 @@ interface EditorDialogsProps {
   onChoose: (key: CardKey, skinId: SkinId) => void;
   menuActions: TierMenuActions;
   onConfirmReset: () => void;
+  onConfirmResetSkins: () => void;
   /** Où poser le focus à la fermeture du TierMenu, si ce n'est pas son bouton ⋮ (rang supprimé). */
   menuFocusRef: RefObject<string | null>;
   focusCard: (key: CardKey) => void;
@@ -37,13 +41,14 @@ interface EditorDialogsProps {
  * ouvrir ou fermer un dialogue ne re-rend plus le tableau. Avec un rang de 500 cartes, chaque rendu de
  * l'éditeur re-rendait toutes les cartes (contexte de dnd-kit).
  */
-export function EditorDialogs({ ref, draft, catalog, onMove, onChoose, menuActions, onConfirmReset, menuFocusRef, focusCard, focusSelector }: EditorDialogsProps) {
+export function EditorDialogs({ ref, draft, catalog, onMove, onChoose, menuActions, onConfirmReset, onConfirmResetSkins, menuFocusRef, focusCard, focusSelector }: EditorDialogsProps) {
   const [move, setMove] = useState<{ key: CardKey | null; open: boolean }>({ key: null, open: false });
   const [pick, setPick] = useState<{ key: CardKey | null; open: boolean }>({ key: null, open: false });
   /** Le sélecteur passe la main à MoveDialog : pas de retour du focus sur la carte à sa fermeture. */
   const pickHandoff = useRef(false);
   const [menu, setMenu] = useState<{ tierId: string | null; open: boolean }>({ tierId: null, open: false });
   const [reset, setReset] = useState<{ from: Draft | null; open: boolean }>({ from: null, open: false });
+  const [resetSkins, setResetSkins] = useState<{ from: Draft | null; open: boolean }>({ from: null, open: false });
   const [exporting, setExporting] = useState<{ from: Draft | null; open: boolean; n: number }>({ from: null, open: false, n: 0 });
 
   const openMove = useCallback((key: CardKey) => {
@@ -66,6 +71,9 @@ export function EditorDialogs({ ref, draft, catalog, onMove, onChoose, menuActio
       },
       openReset: (from) => {
         setReset({ from, open: true });
+      },
+      openResetSkins: (from) => {
+        setResetSkins({ from, open: true });
       },
       openExport: (from) => {
         setExporting((e) => ({ from, open: true, n: e.n + 1 }));
@@ -102,6 +110,11 @@ export function EditorDialogs({ ref, draft, catalog, onMove, onChoose, menuActio
   const closeReset = useCallback(() => {
     setReset((r) => ({ ...r, open: false }));
     focusSelector('#editor-reset');
+  }, [focusSelector]);
+
+  const closeResetSkins = useCallback(() => {
+    setResetSkins((r) => ({ ...r, open: false }));
+    focusSelector('#pool-reset-skins');
   }, [focusSelector]);
 
   const closeExport = useCallback(() => {
@@ -142,6 +155,17 @@ export function EditorDialogs({ ref, draft, catalog, onMove, onChoose, menuActio
         onClose={closeMove}
       />
       <TierMenu open={menu.open} tierId={menu.tierId} draft={draft} actions={menuActions} onClose={closeMenu} />
+      {draft.mode === 'best' && (
+        <SkinsResetDialog
+          open={resetSkins.open}
+          draft={resetSkins.from ?? draft}
+          onConfirm={() => {
+            setResetSkins((r) => ({ ...r, open: false }));
+            onConfirmResetSkins();
+          }}
+          onClose={closeResetSkins}
+        />
+      )}
       <ResetDialog
         open={reset.open}
         draft={reset.from ?? draft}

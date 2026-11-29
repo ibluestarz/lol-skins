@@ -134,3 +134,46 @@ test.describe('Reissue year (29/11)', () => {
     await expect(page.locator('[data-card-key="145015"] .los-card-year')).toHaveCount(0);
   });
 });
+
+test.describe('Best: Reset skins (29/11)', () => {
+  const SWAIN = 50;
+  const swain = (page: Page) => page.locator(`[data-card-key="${SWAIN}"]`);
+  const resetSkins = (page: Page) => page.getByRole('button', { name: 'Reset skins' });
+
+  test('asks first, puts every base skin back, keeps the ranks, and Undo restores @smoke', async ({ page }) => {
+    await openEditor(page, '/edit/best');
+    // Rien de choisi : le bouton explique au lieu d'ouvrir.
+    await expect(resetSkins(page)).toHaveAttribute('aria-disabled', 'true');
+    await resetSkins(page).click({ force: true });
+    await expect(page.locator('.los-toast')).toContainText('Every champion already shows its base skin.');
+
+    await page.getByRole('searchbox', { name: 'Search unranked cards' }).fill('swain');
+    await swain(page).click();
+    await page.getByRole('dialog').getByRole('button', { name: /^Hextech Swain/ }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(swain(page)).toHaveAccessibleName(/^Swain, Hextech Swain, Mythic/);
+
+    // Annuler : rien ne change.
+    await resetSkins(page).click();
+    const confirm = page.getByRole('alertdialog', { name: 'Reset every skin to base?' });
+    await expect(confirm).toContainText('1 champion shows a chosen skin.');
+    expect(await axeBlocking(page)).toEqual([]);
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm).toBeHidden();
+    await expect(resetSkins(page)).toBeFocused();
+    await expect(swain(page)).toHaveAccessibleName(/^Swain, Hextech Swain/);
+
+    // Confirmer : skin de base, toast avec Undo.
+    await resetSkins(page).click();
+    await confirm.getByRole('button', { name: 'Reset skins' }).click();
+    await expect(swain(page)).toHaveAccessibleName(/^Swain, Base skin/);
+    await expect(page.locator('.los-toast')).toContainText('1 champion is back to the base skin. Ranks are unchanged.');
+    await page.locator('.los-toast').getByRole('button', { name: 'Undo' }).click();
+    await expect(swain(page)).toHaveAccessibleName(/^Swain, Hextech Swain/);
+  });
+
+  test('only in Best Skin per Champion', async ({ page }) => {
+    await openEditor(page, '/edit/full');
+    await expect(resetSkins(page)).toHaveCount(0);
+  });
+});

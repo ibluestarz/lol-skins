@@ -95,6 +95,9 @@ interface PoolToolbarProps {
   onChange: (next: PoolState) => void;
   /** Id de la zone des cartes, pour `aria-controls`. */
   controls: string;
+  /** Mode Best : nombre de champions qui montrent un skin choisi, et « Reset skins » (29/11). */
+  chosenSkins?: number;
+  onResetSkins?: () => void;
 }
 
 /**
@@ -102,7 +105,7 @@ interface PoolToolbarProps {
  * (29/11, hors maquette : un champion sans genre connu apparaît dans les deux cas) et, hors mode
  * Best et hors tri par rareté (qui groupe déjà), « Group by champion ». Ne touche jamais les rangs.
  */
-export function PoolToolbar({ mode, state, onChange, controls }: PoolToolbarProps) {
+export function PoolToolbar({ mode, state, onChange, controls, chosenSkins = 0, onResetSkins }: PoolToolbarProps) {
   const set = (patch: Partial<PoolState>) => {
     onChange({ ...state, ...patch });
   };
@@ -178,6 +181,23 @@ export function PoolToolbar({ mode, state, onChange, controls }: PoolToolbarProp
           set({ gender });
         }}
       />
+      {mode === 'best' && onResetSkins && (
+        <button
+          id="pool-reset-skins"
+          type="button"
+          className="los-pool-action"
+          aria-haspopup="dialog"
+          aria-disabled={chosenSkins === 0 || undefined}
+          title={chosenSkins === 0 ? 'Every champion already shows its base skin' : `Put the base skin back on ${chosenSkins} ${chosenSkins === 1 ? 'champion' : 'champions'}`}
+          onClick={onResetSkins}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+            <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+            <path d="M4 4v4.5h4.5" />
+          </svg>
+          Reset skins
+        </button>
+      )}
       {canGroup && (
         <label className="los-toggle">
           <input

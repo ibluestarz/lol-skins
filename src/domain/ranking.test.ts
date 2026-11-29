@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { catalog, FIZZ, SWAIN } from './__fixtures__/catalog.ts';
 import { type CardKey, DEFAULT_TIERS, type Draft, DRAFT_SCHEMA_VERSION, TIER_COLORS, TIER_INK } from './model.ts';
 import {
+  chosenSkinCount,
+  resetChoices,
   addTier,
   carryOver,
   chooseSkin,
@@ -126,6 +128,27 @@ describe('unrank and locate', () => {
   it('is a no-op for an unranked card', () => {
     const d = withS();
     expect(unrank(d, 105000)).toBe(d);
+  });
+});
+
+describe('resetChoices (best, 29/11)', () => {
+  it('every champion goes back to the base skin; tiers, positions and title are unchanged', () => {
+    let d = place(place(newDraft(catalog, 'best'), SWAIN, 't1'), FIZZ, 't2');
+    d = chooseSkin(chooseSkin(d, catalog, SWAIN, 50012), catalog, FIZZ, 105025);
+    expect(chosenSkinCount(d)).toBe(2);
+    const r = resetChoices(d);
+    expect(r.choice).toEqual({});
+    expect(chosenSkinCount(r)).toBe(0);
+    expect(r.tiers).toBe(d.tiers);
+    expect(r.title).toBe(d.title);
+  });
+
+  it('nothing chosen, or another mode: the same draft', () => {
+    const best = newDraft(catalog, 'best');
+    expect(resetChoices(best)).toBe(best);
+    const full = newDraft(catalog, 'full');
+    expect(resetChoices(full)).toBe(full);
+    expect(chosenSkinCount(full)).toBe(0);
   });
 });
 

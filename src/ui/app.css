@@ -1094,3 +1094,57 @@ dialog.los-pop.is-gallery[open] {
   }
 }
 
+/* ---------------------------------------------------------------- « Reset skins » de la réserve (mode Best, 29/11) */
+
+/* Bouton au gabarit des champs voisins (.los-field, 40 px) : discret, contour rouge au survol (action à confirmer). */
+.los-pool-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.los-pool-action svg {
+  color: var(--muted);
+  transition: transform 0.3s ease, color 0.15s ease;
+}
+
+.los-pool-action:hover:not([aria-disabled='true']) {
+  border-color: var(--danger);
+  background: var(--surface2);
+}
+
+.los-pool-action:hover:not([aria-disabled='true']) svg {
+  color: var(--danger);
+  transform: rotate(-40deg);
+}
+
+.los-pool-action:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.los-pool-action[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@container los (max-width: 700px) {
+  .los-pool-action {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+
