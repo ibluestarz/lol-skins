@@ -107,9 +107,10 @@ async function stopServer(): Promise<void> {
 /** « Déploiement » en staging : build de production, puis (re)démarrage de wrangler dev sur ce build. */
 async function deploy(): Promise<void> {
   if (!server && (await fetch(`${URL_}/`).then(() => true, () => false))) throw new Error(`port ${PORT} déjà occupé par un autre serveur`);
-  await sh('pnpm', ['exec', 'vite', 'build', '--logLevel', 'error']);
+  // Binaires appelés directement : `pnpm exec` peut réinstaller, et la copie partage node_modules avec le dépôt.
+  await sh(join(work, 'node_modules/.bin/vite'), ['build', '--logLevel', 'error']);
   await stopServer();
-  server = spawn('pnpm', ['exec', 'wrangler', 'dev', '--env', 'staging', '--port', String(PORT), '--ip', '127.0.0.1'], {
+  server = spawn(join(work, 'node_modules/.bin/wrangler'), ['dev', '--env', 'staging', '--port', String(PORT), '--ip', '127.0.0.1'], {
     cwd: work, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, stdio: 'ignore', detached: true,
   });
   for (let i = 0; i < 60; i++) {

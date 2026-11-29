@@ -245,6 +245,7 @@ Déclencheurs : `schedule` toutes les 6 heures, `workflow_dispatch`, et un push 
 |---|---|---|
 | « Read and write permissions » et « Allow GitHub Actions to create and approve pull requests » | Settings → Actions → General → Workflow permissions | Oui (commit du catalogue, PR des familles, issues) |
 | Pas de protection de `main` qui refuse le push de `github-actions[bot]` | Settings → Branches / Rulesets | Oui |
+| Dépôt autorisé dans l'app GitHub « Cloudflare Workers and Pages », branche de production `main` | GitHub → Settings → Applications ; Cloudflare → lol-skins → Settings → Build | Oui : sans elle, un push ne déclenche aucun build (constaté le 29/11) |
 | Variable `PRODUCTION_URL` | Settings → Secrets and variables → Actions → Variables | Non (défaut : https://lol-skins.bluestarz.workers.dev) |
 | Secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts : Edit) et `CLOUDFLARE_ACCOUNT_ID`, variable `STAGING_URL` | idem | Non : staging distant et rattrapage direct |
 | Secret `CATALOG_BOT_TOKEN` (jeton à portée `contents` + `pull-requests`) | idem | Non : pour que les PR de familles déclenchent la CI |

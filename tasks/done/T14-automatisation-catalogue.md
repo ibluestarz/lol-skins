@@ -59,6 +59,7 @@ Livrables : `.github/workflows/catalog.yml` ; `scripts/catalog-pipeline.ts` (`pl
 - `pnpm catalog:rehearsal --e2e` : `reports/catalog-rehearsal.md`, 9 contrôles sur 9 (ajout, gammes en retard, rien = 0 déploiement, jeu invalide, 503, retour arrière, empreinte retirée).
 - Vue 23 relue côte à côte avec la maquette (`pnpm recette:visual`) : bandeau identique.
 - `actionlint` non disponible sur le poste : workflow relu à la main et analysé en YAML.
+- Production (29/11, 01:38) : après autorisation du dépôt dans l'app GitHub « Cloudflare Workers and Pages » (le push de `be011f6` n'avait déclenché aucun build), le push suivant a été construit et déployé par Workers Builds ; `pnpm catalog:smoke --url https://lol-skins.bluestarz.workers.dev --expect-repo` : 10 contrôles sur 10.
 
 ### Reste à faire (Tristan, préalable de T15)
 
