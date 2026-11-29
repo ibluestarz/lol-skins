@@ -8,17 +8,19 @@ Livrable de T02, consommé par T04 (pied de page), T05 (sources et images), T14 
 
 | Champ | Valeur |
 |---|---|
-| Statut | **Non enregistré** sur le Developer Portal au 27/11/2026 (déclaré par Tristan) |
+| Statut | **Soumis** sur le Developer Portal le 29/11/2026, domaine vérifié ; revue Riot en attente (déclaré par Tristan). Pas encore approuvé |
 | Responsable | Tristan (T15) |
 | Clé d'API | Aucune. Le produit n'appelle pas l'API Riot : il ne lit que des fichiers statiques Data Dragon et CommunityDragon |
-| Conséquence | **Aucune diffusion publique** tant que le statut réel (soumis, en revue, approuvé, reconnu) n'est pas écrit ici, avec sa date (T15, étape 3). Les environnements `staging` et la prévisualisation locale restent privés |
+| Conséquence | **Aucune diffusion publique et `noindex` maintenu tant que Riot n'a pas approuvé le produit.** Le site est en ligne mais non annoncé (https://lol-skins.bluestarz.workers.dev, `X-Robots-Tag: noindex, nofollow`). Les environnements `staging` et la prévisualisation locale restent privés |
 
 Historique (à compléter par T15, jamais présumé) :
 
 | Date | Statut | Preuve |
 |---|---|---|
 | 27/11/2026 | Non enregistré | Déclaration de Tristan pendant T02 |
-| 29/11/2026 | Enregistrement commencé par Tristan ; Riot demande la vérification du domaine `lol-skins.bluestarz.workers.dev` | Fichier `public/riot.txt` (code fourni par le portail), servi en `text/plain` à https://lol-skins.bluestarz.workers.dev/riot.txt ; statut de revue à reporter ici dès qu'il est affiché |
+| 29/11/2026 | Vérification du domaine `lol-skins.bluestarz.workers.dev` demandée par Riot | Fichier `public/riot.txt` (code fourni par le portail), servi en `text/plain` à https://lol-skins.bluestarz.workers.dev/riot.txt. À garder en place pendant la revue |
+| 29/11/2026 | Domaine vérifié | Portail : « Verification code found and validated! » (déclaré par Tristan) |
+| 29/11/2026 | **Enregistrement soumis**, revue en attente | Soumission du produit sur le Developer Portal (déclaré par Tristan) |
 
 ## 2. Sources et dates
 
