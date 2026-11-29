@@ -120,3 +120,17 @@ test.describe('Sort and Rarity lists (site-styled, 29/11)', () => {
     await expect(sort).toHaveAttribute('aria-expanded', 'false');
   });
 });
+
+test.describe('Reissue year (29/11)', () => {
+  test('a reissue shows its year on the art; the visible name drops it, the accessible name and the tooltip keep it', async ({ page }) => {
+    await openEditor(page, '/edit/single/Kaisa');
+    const card = page.locator('[data-card-key="145039"]');
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator('.los-card-year')).toHaveAttribute('data-year', '2022');
+    expect(await card.locator('.los-card-year').evaluate((el) => getComputedStyle(el, '::after').content)).toBe('"2022"');
+    await expect(card.locator('.los-card-name')).toHaveText("Prestige K/DA Kai'Sa");
+    await expect(card).toHaveAccessibleName(/^Prestige K\/DA Kai'Sa, Mythic, 2022 edition, /);
+    // L'original (2019) n'a pas de pastille.
+    await expect(page.locator('[data-card-key="145015"] .los-card-year')).toHaveCount(0);
+  });
+});

@@ -120,7 +120,8 @@ export function buildCatalog(input: BuildInput): BuildResult {
     errors.push(`championFull.json et champion.json divergent : seulement dans championFull [${fullKeys.filter((k) => !b.has(k)).join(', ')}], seulement dans l'index [${indexKeys.filter((k) => !a.has(k)).join(', ')}]`);
   }
 
-  // Paliers internes : IDs listés dans questSkinInfo.tiers d'un AUTRE skin (T01 D3).
+  // Paliers : IDs listés dans questSkinInfo.tiers d'un AUTRE skin (Risen → Immortalized Legend, K/DA ALL OUT Seraphine).
+  // T01 D3 révisée le 29/11/2026 : chaque palier a sa propre illustration et devient une entrée.
   const tierOf = new Map<number, number>();
   for (const s of Object.values(cdSkins)) {
     for (const t of s.questSkinInfo?.tiers ?? []) if (t.id !== s.id) tierOf.set(t.id, s.id);
@@ -142,10 +143,7 @@ export function buildCatalog(input: BuildInput): BuildResult {
         continue;
       }
       const of = tierOf.get(s.id);
-      if (of !== undefined) {
-        stats.tiers.push({ id: s.id, name: s.name, of });
-        continue;
-      }
+      if (of !== undefined) stats.tiers.push({ id: s.id, name: s.name, of });
       const isBase = s.num === 0;
       skins.push({ id: s.id, championId, num: s.num, name: isBase ? BASE_SKIN_NAME : s.name, isBase });
     }
@@ -176,11 +174,18 @@ export function buildCatalog(input: BuildInput): BuildResult {
 
   // T06 : rareté et familles, par ID de skin et ID de ligne, jamais par nom.
   errors.push(...checkFamilyMap(input.familyMap));
+  // Un palier absent de CommunityDragon (Immortalized Legend Ahri…) hérite de la rareté et des gammes de son palier de
+  // départ, comme dans la référence T01.
+  const withTiers: Record<string, unknown> = { ...input.cdSkins as Record<string, unknown> };
+  for (const [tier, start] of tierOf) {
+    const parent = cdSkins[String(start)];
+    if (withTiers[String(tier)] === undefined && parent) withTiers[String(tier)] = { ...(input.cdSkins as Record<string, Record<string, unknown>>)[String(start)], id: tier };
+  }
   const fam = computeFamilies({
     version: input.version,
     cdragonPatch: input.cdragonPatch,
     skins,
-    cdSkins,
+    cdSkins: withTiers,
     skinlines: input.skinlines,
     map: input.familyMap,
   });

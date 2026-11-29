@@ -2,7 +2,7 @@ import { type KeyboardEvent, useId, useMemo, useRef, useState } from 'react';
 import { imageUrl } from '../catalog/images.ts';
 import { CloseButton, Dialog } from '../components/Dialog.tsx';
 import { type Catalog, type CardKey, type Champion, type Draft, indexCatalog, type SkinId } from '../domain/index.ts';
-import { initials } from './cardText.ts';
+import { initials, splitYear } from './cardText.ts';
 import { positionOf } from './dnd.ts';
 import { RarityIcon } from './RarityIcon.tsx';
 import { currentSkinId, pickerOptions, type SkinOption } from './skinPicker.ts';
@@ -136,6 +136,7 @@ function PickerBody({ titleId, cardKey, champion, draft, catalog, onChoose, onMo
                   <span className="los-pick-art" aria-hidden="true">
                     <Splash champion={champion} option={option} />
                     <RarityIcon rarity={option.rarity} base={option.skin.isBase} className="los-ri" />
+                    {splitYear(option.label).year && <span className="los-card-year" data-year={splitYear(option.label).year} />}
                     {isCurrent && (
                       <span className="los-pick-check">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" focusable="false">
@@ -145,7 +146,7 @@ function PickerBody({ titleId, cardKey, champion, draft, catalog, onChoose, onMo
                     )}
                   </span>
                   <span className="los-pick-name" translate="no">
-                    {option.label}
+                    {splitYear(option.label).name}
                   </span>{' '}
                   <span className="los-pick-meta">
                     <span className="los-rar">
@@ -153,6 +154,8 @@ function PickerBody({ titleId, cardKey, champion, draft, catalog, onChoose, onMo
                       {option.rarityLabel}
                     </span>
                   </span>
+                  {/* L'année est sur l'illustration (masquée aux lecteurs d'écran) : lue après le texte visible (WCAG 2.5.3). */}
+                  {splitYear(option.label).year && <span className="los-sr">, {splitYear(option.label).year} edition</span>}
                   {isCurrent && <span className="los-sr"> Current choice</span>}
                 </button>
               </li>
@@ -183,10 +186,11 @@ function Preview({ option, champion, current }: { option: SkinOption; champion: 
     <div className="los-preview" aria-hidden="true">
       <div className="los-preview-art">
         <Splash key={option.skin.id} champion={champion} option={option} eager alt />
+        {splitYear(option.label).year && <span className="los-card-year is-large" data-year={splitYear(option.label).year} />}
       </div>
       <div>
         <p className="los-preview-name" translate="no">
-          {option.label}
+          {splitYear(option.label).name}
         </p>
         <div className="los-preview-meta" style={{ marginTop: 8 }}>
           <span className="los-rar">

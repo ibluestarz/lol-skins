@@ -67,6 +67,8 @@ import type { TierMenuActions } from './TierMenu.tsx';
 import { TierRow } from './TierRow.tsx';
 
 /** Le clic qui suit un dépôt (souris, tactile, Espace) n'ouvre pas l'action principale. */
+/** Appui long avant un glisser tactile (comme les applications natives). */
+const TOUCH_HOLD_MS = 500;
 const CLICK_GUARD_MS = 250;
 /** Durée du rebond de dépôt (design.md : 420 ms). */
 const DROP_MS = 420;
@@ -244,8 +246,10 @@ export function Editor({ catalog, selection }: EditorProps) {
   const sensors = useSensors(
     // Souris : 6 px avant de glisser, un clic reste un clic.
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    // Tactile : appui de 200 ms (tolérance 8 px), sinon la page défile normalement.
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
+    // Tactile : appui long de 500 ms, doigt immobile (tolérance 6 px) ; sinon la page défile. À 200 ms, poser le doigt un
+    // instant avant de balayer (geste courant pour défiler) démarrait un glisser vers le haut : le défilement
+    // automatique faisait remonter la page (retour du 29/11, iPhone et Android). « Move to… » reste le chemin garanti.
+    useSensor(TouchSensor, { activationConstraint: { delay: TOUCH_HOLD_MS, tolerance: 6 } }),
     // Clavier : Espace soulève (Entrée reste l'action principale), flèches, Espace/Entrée dépose, Échap annule.
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
@@ -283,9 +287,11 @@ export function Editor({ catalog, selection }: EditorProps) {
     return t?.kind === 'card' ? t.key : null;
   };
 
-  const onDragStart = ({ active }: DragStartEvent) => {
+  const onDragStart = ({ active, activatorEvent }: DragStartEvent) => {
     const key = keyOf(active.id);
     if (key === null) return;
+    // Retour haptique au toucher (Android) : la carte est soulevée, le glisser commence.
+    if (typeof TouchEvent !== 'undefined' && activatorEvent instanceof TouchEvent && 'vibrate' in navigator) navigator.vibrate(12);
     previewRef.current = draft;
     setDrag({ key, preview: draft });
     setReveal(null);

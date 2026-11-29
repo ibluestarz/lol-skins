@@ -106,7 +106,9 @@ const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 export function buildCatalog(ddChampions, cdSkins, cdSkinlines, familyMap = NO_FAMILIES) {
   const fam = familyIndex(familyMap);
   const cdById = new Map(Object.values(cdSkins).map((s) => [s.id, s]));
-  // Paliers internes : IDs listés dans questSkinInfo.tiers d'un AUTRE skin.
+  // Paliers : IDs listés dans questSkinInfo.tiers d'un AUTRE skin (Risen → Immortalized Legend, K/DA ALL OUT Seraphine).
+  // D3 révisée le 29/11/2026 : chaque palier a sa propre illustration et devient une entrée ; absent de CommunityDragon,
+  // il hérite de la rareté et des gammes de son palier de départ.
   const tierOf = new Map();
   for (const s of cdById.values()) {
     for (const t of s.questSkinInfo?.tiers ?? []) if (t.id !== s.id) tierOf.set(t.id, s.id);
@@ -115,7 +117,8 @@ export function buildCatalog(ddChampions, cdSkins, cdSkinlines, familyMap = NO_F
 
   const champions = [];
   const skins = [];
-  const excluded = { chroma: 0, tier: [], cdOnly: [] };
+  const excluded = { chroma: 0, cdOnly: [] };
+  const tiers = [];
   const gaps = [];
   const seen = new Set();
 
@@ -125,13 +128,13 @@ export function buildCatalog(ddChampions, cdSkins, cdSkinlines, familyMap = NO_F
     for (const s of c.skins) {
       const id = Number(s.id);
       if (s.parentSkin !== undefined) { excluded.chroma++; continue; }
-      if (tierOf.has(id)) { excluded.tier.push({ id, name: s.name, of: tierOf.get(id) }); continue; }
+      if (tierOf.has(id)) tiers.push({ id, name: s.name, of: tierOf.get(id) });
       if (id !== championId * 1000 + s.num) gaps.push({ id, issue: 'id ≠ championId × 1000 + num' });
       if (seen.has(id)) { gaps.push({ id, issue: 'skinId en double' }); continue; }
       seen.add(id);
 
       const isBase = s.num === 0;
-      const cd = cdById.get(id);
+      const cd = cdById.get(id) ?? (tierOf.has(id) ? cdById.get(tierOf.get(id)) : undefined);
       let rarityId = null;
       if (!cd) gaps.push({ id, name: s.name, issue: 'absent de CommunityDragon : rareté et gammes inconnues' });
       else if (!isBase) {
@@ -149,7 +152,7 @@ export function buildCatalog(ddChampions, cdSkins, cdSkinlines, familyMap = NO_F
       skins.push({ skinId: id, championId, num: s.num, name: isBase ? 'Base skin' : s.name, isBase, rarityId, lineIds, familyIds });
     }
   }
-  const ddIds = new Set(skins.map((s) => s.skinId).concat(excluded.tier.map((t) => t.id)));
+  const ddIds = new Set(skins.map((s) => s.skinId));
   for (const s of cdById.values()) if (!ddIds.has(s.id)) excluded.cdOnly.push({ id: s.id, name: s.name });
 
   champions.sort((a, b) => a.championId - b.championId);
@@ -161,7 +164,7 @@ export function buildCatalog(ddChampions, cdSkins, cdSkinlines, familyMap = NO_F
     const pinned = fam.pinned.has(fid);
     return { id: fid, skinCount: members.length, championCount, pinned, listed: championCount >= FAMILY_THRESHOLD || pinned };
   }).sort((a, b) => byCodePoint(a.id, b.id));
-  return { champions, skins, families, excluded, gaps };
+  return { champions, skins, families, excluded, tiers, gaps };
 }
 
 // ------------------------------------------------------------ règles §3–§5
@@ -266,7 +269,7 @@ async function main() {
     bases: catalog.skins.filter((s) => s.isBase).length,
     nonBase: catalog.skins.filter((s) => !s.isBase).length,
     excludedChromas: catalog.excluded.chroma,
-    excludedTiers: catalog.excluded.tier,
+    tierEntries: catalog.tiers,
     excludedCdOnly: catalog.excluded.cdOnly.length,
     byRarity: Object.fromEntries(RARITIES.map(([, id]) => [id, catalog.skins.filter((s) => s.rarityId === id).length])),
     gaps: catalog.gaps,
@@ -321,7 +324,7 @@ async function main() {
     })()],
     ['rarity : aucune base', ['mythic', 'ultimate', 'transcendent', 'exalted', 'standard'].every((r) => eligibleKeys(catalog, 'rarity', [r]).every((k) => k % 1000 !== 0))],
     ['rarity : partition des non-bases', RARITIES.reduce((n, [, id]) => n + eligibleKeys(catalog, 'rarity', [id]).length, 0) === totals.nonBase - catalog.gaps.filter((g) => g.issue.startsWith('rareté') || g.issue.startsWith('absent')).length],
-    ['aucun palier interne inclus', catalog.excluded.tier.every((t) => !catalog.skins.some((s) => s.skinId === t.id))],
+    ['chaque palier est une entrée (D3 révisée)', catalog.tiers.every((t) => catalog.skins.some((s) => s.skinId === t.id))],
     ['grammaire des clés de brouillon', examples.every((e) => DRAFT_KEY_RE.test(e.key))],
     ['tri numérique des champions (pas lexicographique)', mSF.key === `multi:${Math.min(SWAIN, FIZZ)}+${Math.max(SWAIN, FIZZ)}`],
     ['clé lines / rarity indépendante de l’ordre', draftKey(catalog, 'lines', ['star-guardian', 'project']) === draftKey(catalog, 'lines', ['project', 'star-guardian'])

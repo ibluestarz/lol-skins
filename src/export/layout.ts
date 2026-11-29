@@ -20,6 +20,7 @@ export const FONTS = {
   cardSub: '400 11px Inter, sans-serif',
   initials: '700 28px "Barlow Semi Condensed", Inter, sans-serif',
   site: '600 14px Inter, sans-serif',
+  year: '700 11px "Barlow Semi Condensed", Inter, sans-serif',
 } as const;
 
 export type Measure = (text: string, font: string) => number;

@@ -1,19 +1,19 @@
 {
   "generatedBy": "scripts/sync-catalog.ts",
-  "status": "unchanged",
+  "status": "published",
   "version": "16.23.1",
   "cdragonPatch": "16.23",
   "locale": "en_US",
-  "startedAt": "2026-11-27T18:07:07.575Z",
-  "finishedAt": "2026-11-27T18:08:08.887Z",
+  "startedAt": "2026-11-29T21:59:53.330Z",
+  "finishedAt": "2026-11-29T22:04:05.962Z",
   "durationsMs": {
-    "resolve": 93,
-    "fetch": 100,
-    "build": 169,
-    "images": 67398,
-    "validate": 58,
-    "write": 2,
-    "total": 67820
+    "resolve": 143,
+    "fetch": 275,
+    "build": 129,
+    "validate": 47,
+    "images": 252026,
+    "write": 10,
+    "total": 252631
   },
   "sources": {
     "versions": "https://ddragon.leagueoflegends.com/api/versions.json",
@@ -22,8 +22,11 @@
     "cdSkins": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
     "cdSkinlines": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skinlines.json"
   },
-  "contentHash": "sha256-0cf65bb38567506587e76fd51140e134a7fd0dd422be9aabde98768bd7c9e755",
-  "previous": null,
+  "contentHash": "sha256-530bbac3bb69e05317d75b80c3e8bfa3530c84e04992e978d01d308fd5c8b0e0",
+  "previous": {
+    "version": "16.23.1",
+    "contentHash": "sha256-0cf65bb38567506587e76fd51140e134a7fd0dd422be9aabde98768bd7c9e755"
+  },
   "totals": {
     "ddEntries": 9287,
     "chromas": 7142,
@@ -54,15 +57,15 @@
         "of": 147001
       }
     ],
-    "retained": 2140,
+    "retained": 2145,
     "bases": 173,
     "cdOnly": 41,
     "champions": 173,
-    "nonBase": 1967
+    "nonBase": 1972
   },
   "images": {
-    "checked": 4287,
-    "ok": 4280,
+    "checked": 4297,
+    "ok": 4290,
     "overridden": 7,
     "failed": 0,
     "staleOverrides": []
@@ -71,20 +74,29 @@
     "mapValidatedAt": "2026-11-27",
     "mapPatch": "16.23",
     "namesVerified": true,
-    "nonBaseSkins": 1967,
-    "mappedSkins": 1967,
+    "nonBaseSkins": 1972,
+    "mappedSkins": 1972,
     "coverage": 1,
     "unknownLines": []
   },
   "diff": {
     "championsAdded": [],
     "championsRemoved": [],
-    "skinsAdded": [],
+    "skinsAdded": [
+      18080,
+      103086,
+      145071,
+      147002,
+      147003
+    ],
     "skinsRemoved": [],
-    "skinDelta": 0
+    "skinDelta": 0.002336448598130841
   },
   "written": [
-    "reports/reconcile-16.23.1.json"
+    "reports/reconcile-16.23.1.json",
+    "public/catalog/16.23.1/catalog.json",
+    "public/catalog-files/530bbac3bb69e053.json",
+    "public/catalog/current.json"
   ],
   "warnings": [],
   "errors": []

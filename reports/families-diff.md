@@ -72,7 +72,7 @@ Aucun écart : chaque famille cible est présente et proposée, et aucune autre 
 | Immortal Journey | `immortal-journey` | 20 | 17 |  | ✔ |
 | Infernal | `infernal` | 26 | 26 |  | ✔ |
 | Inkshadow | `inkshadow` | 12 | 11 |  | ✔ |
-| K/DA | `kda` | 23 | 5 | oui | ✔ |
+| K/DA | `kda` | 25 | 5 | oui | ✔ |
 | La Ilusión | `la-ilusion` | 7 | 6 |  | ✔ |
 | Legacy | `legacy` | 422 | 141 |  | ✔ |
 | Lunar Beast | `lunar-beast` | 8 | 7 |  | ✔ |
@@ -98,7 +98,7 @@ Aucun écart : chaque famille cible est présente et proposée, et aucune autre 
 | Pulsefire | `pulsefire` | 13 | 10 |  | ✔ |
 | Rift Quest | `rift-quest` | 20 | 20 |  | ✔ |
 | Riot | `riot` | 6 | 6 |  | ✔ |
-| Risen Legends | `risen-legends` | 6 | 6 |  | ✔ |
+| Risen Legends | `risen-legends` | 9 | 6 |  | ✔ |
 | Road Warrior | `road-warrior` | 8 | 8 |  | ✔ |
 | Ruined | `ruined` | 9 | 8 |  | ✔ |
 | Sentinels of Light | `sentinels-of-light` | 8 | 8 |  | ✔ |

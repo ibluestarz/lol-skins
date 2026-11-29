@@ -22,7 +22,10 @@ import {
   tierCards,
   unranked,
 } from './support/index.ts';
-import { publishedCatalog, publishedManifest } from './support/catalog.ts';
+import { catalogTotals, publishedCatalog, publishedManifest } from './support/catalog.ts';
+
+/** Totaux du catalogue servi (jamais en dur, T14). */
+const TOTAL = catalogTotals();
 
 /** Comptes par rareté du catalogue servi (parcours @smoke : aussi contre le catalogue réel, T14). */
 const byRarity = (id: string) => publishedCatalog().skins.filter((x) => x.rarityId === id).length;
@@ -271,7 +274,8 @@ test.describe('E12 / E13 — Skin Rarity and the Rarity sort', () => {
       'All', 'Transcendent', 'Exalted', 'Ultimate', 'Mythic', 'Legendary', 'Epic', 'Rare', 'Standard', 'Base skins',
     ]);
     for (const name of await poolCards(page).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))) {
-      expect(name).toMatch(/, Mythic, Unranked$/);
+      // Une réédition ajoute « , 2022 edition » (année après le texte visible, WCAG 2.5.3).
+      expect(name).toMatch(/, Mythic, (\d{4} edition, )?Unranked$/);
     }
   });
 
@@ -297,7 +301,7 @@ test.describe('E12 / E13 — Skin Rarity and the Rarity sort', () => {
     await showAll(page);
     const names = await page.locator('[data-card-key]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
     expect(names).toHaveLength(MYTHIC + ULTIMATE);
-    for (const name of names) expect(name).toMatch(/, (Mythic|Ultimate), (Unranked|tier S, position 1 of 1)$/);
+    for (const name of names) expect(name).toMatch(/, (Mythic|Ultimate), (\d{4} edition, )?(Unranked|tier S, position 1 of 1)$/);
 
     await scope(page).getByRole('button', { name: 'Remove Ultimate from this tier list' }).click();
     await expect(page).toHaveURL('/edit/rarity/mythic');
@@ -323,7 +327,7 @@ test.describe('E12 / E13 — Skin Rarity and the Rarity sort', () => {
 
     // La rareté est cherchable (« mythic » : 173 Mythic + « Mythic Cassiopeia », Standard, par son nom).
     await page.getByRole('searchbox', { name: 'Search unranked cards' }).fill('mythic');
-    await expect(page.locator('.los-result')).toHaveText('174 of 2138 shown');
+    await expect(page.locator('.los-result')).toHaveText(`174 of ${TOTAL.skins - 2} shown`);
 
     // Filtre de rareté (design.md).
     await page.getByRole('searchbox', { name: 'Search unranked cards' }).fill('');

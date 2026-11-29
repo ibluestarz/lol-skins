@@ -54,11 +54,11 @@ Exemple chiffré par ligne (détail au §6) :
 | PBE, Wild Rift, TFT | absents du Data Dragon PC live, donc jamais lus | — |
 | Formes en jeu (Kayn, Gnar, Elementalist Lux…) | pas d'entrée `skins[]` distincte, donc rien à exclure | — |
 
-Entonnoir : 9 287 entrées `skins[]` = 7 142 chromas + 5 paliers + **2 140 entrées retenues** (173 bases + 1 967 skins).
+Entonnoir : 9 287 entrées `skins[]` = 7 142 chromas + **2 145 entrées retenues** (173 bases + 1 972 skins, dont 5 paliers). Avant la révision de D3 (29/11/2026), les 5 paliers étaient exclus : 2 140 entrées.
 
-Paliers exclus (le produit reste une seule carte, sous l'ID du palier de départ) :
+Paliers (D3 révisée le 29/11/2026 : chacun est une carte ; absent de CommunityDragon, il hérite de la rareté et des gammes de son palier de départ) :
 
-| ID exclu | Nom | Carte retenue |
+| ID du palier | Nom | Palier de départ |
 |---|---|---|
 | 18080 | Immortalized Legend Tristana | 18079 Risen Legend Tristana |
 | 103086 | Immortalized Legend Ahri | 103085 Risen Legend Ahri |
@@ -175,7 +175,7 @@ Les numéros ont des trous (Swain : 0–4, 11, 12, 21, 32, 33, 42), et ce sont e
 |---|---|---|
 | D1 | Les identifiants de champion dans le périmètre et la clé de brouillon sont les `key` numériques (`single:105`), pas les alias (`single:Fizz`) proposés par le ticket. | Ils sont immuables et servent à composer les `skinId`. Les alias diffèrent des noms (`MonkeyKing`) et sont des détails internes de Data Dragon. L'URL garde des alias lisibles (T09). |
 | D2 | `multi` avec un seul champion devient `single`. | Même périmètre, mêmes cartes : deux brouillons divergents pour le même ensemble surprendraient le joueur. Cela permet aussi le scénario « retirer puis réajouter » de T09. |
-| D3 | Un produit à paliers (Risen → Immortalized Legend, K/DA ALL OUT Seraphine) compte pour une seule carte, sous l'ID du palier de départ. | Ce sont des transformations du même achat. Le critère est structurel (`questSkinInfo.tiers`), pas une liste de noms, donc les futurs produits à paliers sont couverts. |
+| D3 | **Révisée le 29/11/2026 (demande de Tristan)** : chaque palier d'un produit à paliers (Risen → Immortalized Legend, K/DA ALL OUT Seraphine) est une carte. Un palier absent de CommunityDragon hérite de la rareté et des gammes de son palier de départ. Avant : une seule carte, sous l'ID du palier de départ. | Chaque palier a sa propre illustration, que les joueurs veulent classer (Immortalized Legend Ahri, Kai'Sa, Tristana). Le critère reste structurel (`questSkinInfo.tiers`), donc les futurs produits à paliers sont couverts. |
 | D4 | Le catalogue est la source Data Dragon. Les entrées présentes seulement dans CommunityDragon sont exclues. | Data Dragon est la source officielle du client PC (T02). Les 41 entrées en `60xxxxxx` (« Classic … ») ne figurent pas dans Data Dragon PC. |
 | D5 | En `best`, la clé est `championId`. Le choix du skin est un attribut (`choice`), pas une clé. | Changer de skin ne doit pas déclasser le champion. |
 | D6 | La rareté vient uniquement de CommunityDragon. Une base n'a pas de rareté. Une valeur inconnue donne `null` et un rapport, jamais une supposition. | Data Dragon n'expose pas la rareté. Le contrôle de partition garantit que rien n'est perdu ni compté deux fois. |
@@ -206,7 +206,7 @@ Les numéros ont des trous (Swain : 0–4, 11, 12, 21, 32, 33, 42), et ce sont e
 8. `lines` : union dédupliquée (Elderwood + Coven = 17 + 27 − 1) ;
 9. `rarity` : aucune base éligible ;
 10. `rarity` : les 8 raretés partitionnent les skins hors base ;
-11. aucun palier interne dans le catalogue ;
+11. chaque palier est une entrée du catalogue (D3 révisée) ;
 12. toutes les clés d'exemple respectent `DRAFT_KEY_RE` ;
 13. tri numérique des champions (`50+105`) ;
 14. clés `lines` et `rarity` indépendantes de l'ordre ;

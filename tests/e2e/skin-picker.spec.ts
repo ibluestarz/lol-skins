@@ -84,7 +84,7 @@ test.describe('E1 — skin picker', () => {
       const cdp = await page.context().newCDPSession(page);
       const at = (x: number, y: number) => [{ x: Math.round(x), y: Math.round(y) }];
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from.x + 30, from.y + 40) });
-      await page.waitForTimeout(320);
+      await page.waitForTimeout(650);
       for (let i = 1; i <= 14; i++) {
         const x = from.x + 30 + ((to.x + 40 - (from.x + 30)) * i) / 14;
         const y = from.y + 40 + ((to.y + to.height / 2 - (from.y + 40)) * i) / 14;

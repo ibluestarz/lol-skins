@@ -12,6 +12,8 @@ export interface ExportCard {
   readonly key: CardKey;
   readonly title: string;
   readonly subtitle: string | null;
+  /** Année d'une réédition (« 2022 »), en pastille sur l'illustration ; `null` sinon. */
+  readonly year: string | null;
   /** Portrait Data Dragon (`loading`), `null` pour une entrée indisponible. */
   readonly image: string | null;
   readonly initials: string;
@@ -60,10 +62,10 @@ export function exportModel(catalog: Catalog, draft: Draft, site: string): Expor
     color: t.color,
     cards: t.items.map((key): ExportCard => {
       const view = resolveCard(catalog, draft, key);
-      if (!view.available) return { key, title: 'Unavailable entry', subtitle: null, image: null, initials: '?' };
+      if (!view.available) return { key, title: 'Unavailable entry', subtitle: null, year: null, image: null, initials: '?' };
       const text = cardText(draft.mode, view);
       const champion = champions.get(view.champion.id) ?? view.champion;
-      return { key, title: text.title, subtitle: text.subtitle, image: imageUrl(champion, view.skin, 'loading'), initials: initials(text.title) };
+      return { key, title: text.title, subtitle: text.subtitle, year: text.year, image: imageUrl(champion, view.skin, 'loading'), initials: initials(text.title) };
     }),
   }));
   const chips = scopeChips(catalog, draft).map((c) => c.label);

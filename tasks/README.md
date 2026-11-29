@@ -21,5 +21,6 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 | 12 | [T15](T15-riot-livraison.md) | Enregistrement Riot, mentions, livraison, suivi | T02, T14 | À faire | Responsable : Tristan |
 | 13 | [T16](done/T16-export-image.md) | Exporter une tier list en image (PNG, PDF, copie, partage) | T08, T09, T15 | Fait (vérifié) | `src/export/` ; bouton « Export » de l'éditeur ; `export.spec.ts` |
 | 14 | [T17](done/T17-genre-select-all-titre.md) | Filtre par genre, « Select all » des Skin Lines, titre de l'image exportée | T09, T16 | Fait (vérifié) | `src/catalog/genders.ts` ; `filters.spec.ts` |
+| 15 | [T18](done/T18-defilement-paliers-annee.md) | Défilement au doigt, paliers Immortalized Legend, année des rééditions | T05, T08, T10 | Fait (vérifié) | Appui long 500 ms ; D3 révisée (2 145 entrées) ; pastille d'année |
 
 Chemin critique : T01 → T03 → T05 → T06 → T07 → T08/T09 → T10 → T11 → T12 → T13 → T14 → T15.

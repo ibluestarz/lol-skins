@@ -42,7 +42,9 @@ interface CatalogSkin {
 interface Catalog {
   champions: { championId: number; alias: string; name: string }[];
   skins: CatalogSkin[];
-  excluded: { chroma: number; tier: { id: number; name: string; of: number }[]; cdOnly: { id: number; name: string }[] };
+  excluded: { chroma: number; cdOnly: { id: number; name: string }[] };
+  /** Paliers retenus comme entrées (T01 D3 révisée le 29/11/2026). */
+  tiers: { id: number; name: string; of: number }[];
   gaps: { id: number; name?: string; issue: string }[];
 }
 type Check = [name: string, ok: boolean];
@@ -549,7 +551,7 @@ async function main(): Promise<void> {
   }
   G.push('## Contrôles sans écart', '', '| Contrôle | Écarts |', '|---|---:|');
   for (const [name, n] of noGap) G.push(`| ${name} | ${n} |`);
-  G.push('', `Exclusions du périmètre (T01 §2, rappel) : ${catalog.excluded.chroma} chromas, ${catalog.excluded.tier.length} paliers internes, ${catalog.excluded.cdOnly.length} entrées CommunityDragon seules.`, '');
+  G.push('', `Exclusions du périmètre (T01 §2, rappel) : ${catalog.excluded.chroma} chromas, ${catalog.excluded.cdOnly.length} entrées CommunityDragon seules ; ${catalog.tiers.length} paliers retenus comme entrées (D3 révisée).`, '');
   G.push('## Contrôles automatiques', '', '| Contrôle | Résultat |', '|---|---|');
   for (const [name, ok] of checks) G.push(`| ${md(name)} | ${ok ? '✔' : '✘'} |`);
   G.push('');

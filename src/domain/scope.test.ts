@@ -121,7 +121,8 @@ describe('scenarios and §9 checks', () => {
   it('full = every entry, best = one card per champion, sorted ascending', () => {
     const full = eligibleKeys(catalog, 'full');
     const best = eligibleKeys(catalog, 'best');
-    expect(full).toHaveLength(2140);
+    // 2 145 depuis la révision de D3 (29/11) : les 5 paliers sont des entrées.
+    expect(full).toHaveLength(2145);
     expect(best).toHaveLength(173);
     for (const keys of [full, best]) expect([...keys]).toEqual([...keys].sort((a, b) => a - b));
   });

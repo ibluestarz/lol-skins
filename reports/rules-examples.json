@@ -9,11 +9,11 @@
     "cdragonPatch": "16.23",
     "ddragonSkinEntries": 9287,
     "champions": 173,
-    "entries": 2140,
+    "entries": 2145,
     "bases": 173,
-    "nonBase": 1967,
+    "nonBase": 1972,
     "excludedChromas": 7142,
-    "excludedTiers": [
+    "tierEntries": [
       {
         "id": 103086,
         "name": "Immortalized Legend Ahri",
@@ -42,9 +42,9 @@
     ],
     "excludedCdOnly": 41,
     "byRarity": {
-      "transcendent": 3,
+      "transcendent": 6,
       "exalted": 5,
-      "ultimate": 7,
+      "ultimate": 9,
       "mythic": 173,
       "legendary": 129,
       "epic": 1006,
@@ -59,7 +59,7 @@
       "mode": "full",
       "input": [],
       "key": "full:all",
-      "cards": 2140,
+      "cards": 2145,
       "champions": 173,
       "bases": 173
     },
@@ -205,7 +205,7 @@
         "mythic"
       ],
       "key": "rarity:mythic+ultimate",
-      "cards": 180,
+      "cards": 182,
       "champions": 101,
       "bases": 0
     },
@@ -217,7 +217,7 @@
         "exalted"
       ],
       "key": "rarity:exalted+transcendent",
-      "cards": 8,
+      "cards": 11,
       "champions": 8,
       "bases": 0
     }
@@ -261,7 +261,7 @@
       "champions": 28
     },
     "kda": {
-      "skins": 23,
+      "skins": 25,
       "champions": 5,
       "pinned": true,
       "listed": true
@@ -317,7 +317,7 @@
       "ok": true
     },
     {
-      "name": "aucun palier interne inclus",
+      "name": "chaque palier est une entrée (D3 révisée)",
       "ok": true
     },
     {

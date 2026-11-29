@@ -154,6 +154,18 @@ export async function renderExport(
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
       }
+      // Année d'une réédition, en bas à droite de l'illustration, comme sur la carte.
+      if (card.year) {
+        ctx.font = FONTS.year;
+        const w = measure(card.year, FONTS.year) + 10;
+        ctx.fillStyle = 'rgba(10, 20, 40, 0.78)';
+        roundRect(ctx, at.x + CARD_W - w - 4, at.y + CARD_H - 19, w, 15, 4);
+        ctx.fill();
+        ctx.fillStyle = '#F5EFE3';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(card.year, at.x + CARD_W - w + 1, at.y + CARD_H - 11.5);
+        ctx.textBaseline = 'top';
+      }
       ctx.restore();
       roundRect(ctx, at.x + 0.5, at.y + 0.5, CARD_W - 1, CARD_H - 1, 8);
       ctx.strokeStyle = c.line;

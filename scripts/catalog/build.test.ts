@@ -42,7 +42,7 @@ describe('buildCatalog (fixture réelle 16.23.1)', () => {
     expect(catalog.champions.map((c) => c.id)).toEqual([9, 50, 105, 147]);
   });
 
-  it('exclut les chromas (parentSkin) et les paliers internes (T01 D3)', () => {
+  it('exclut les chromas (parentSkin) ; chaque palier devient une entrée (T01 D3 révisée le 29/11)', () => {
     const data = fixture();
     const { catalog, stats } = build(data);
     const all = Object.values(data.full.data).flatMap((c) => c.skins);
@@ -50,9 +50,12 @@ describe('buildCatalog (fixture réelle 16.23.1)', () => {
     expect(stats.chromas).toBe(all.filter((s) => s.parentSkin !== undefined).length);
     expect(stats.chromas).toBeGreaterThan(0);
     expect(stats.tiers.map((t) => [t.id, t.of])).toEqual([[147002, 147001], [147003, 147001]]);
-    expect(catalog.skins.some((s) => s.id === 147002 || s.id === 147003)).toBe(false);
-    expect(catalog.skins.some((s) => s.id === 147001)).toBe(true);
-    expect(stats.retained).toBe(stats.ddEntries - stats.chromas - stats.tiers.length);
+    expect([147001, 147002, 147003].every((id) => catalog.skins.some((s) => s.id === id))).toBe(true);
+    expect(stats.retained).toBe(stats.ddEntries - stats.chromas);
+    // Absents de CommunityDragon : rareté et gammes héritées du palier de départ.
+    const seraphine = (id: number) => catalog.skins.find((s) => s.id === id);
+    expect(seraphine(147002)).toMatchObject({ rarityId: seraphine(147001)?.rarityId, familyIds: ['kda'] });
+    expect(seraphine(147003)).toMatchObject({ rarityId: seraphine(147001)?.rarityId, familyIds: ['kda'] });
     expect(stats.cdOnly).toBe(1);
   });
 
@@ -109,7 +112,8 @@ describe('buildCatalog (fixture réelle 16.23.1)', () => {
     expect(s(50001).rarityId).toBe('standard');
     expect(s(50032).familyIds).toEqual(['chosen-of-the-wolf']);
     expect(s(147001).familyIds).toEqual(['kda']);
-    expect(catalog.families.find((f) => f.id === 'kda')).toEqual({ id: 'kda', name: 'K/DA', skinCount: 1, championCount: 1, pinned: true, listed: true });
+    // K/DA ALL OUT Seraphine : ses trois paliers comptent (D3 révisée), un seul champion.
+    expect(catalog.families.find((f) => f.id === 'kda')).toEqual({ id: 'kda', name: 'K/DA', skinCount: 3, championCount: 1, pinned: true, listed: true });
     expect(catalog.skins.filter((x) => x.isBase).every((x) => x.rarityId === null && x.familyIds.length === 0)).toBe(true);
     expect(catalog.families).toHaveLength(realFamilyMap().families.length);
     expect(reconcile).toMatchObject({ namesVerified: true, unknownLines: [], unknownRarities: [], missingFromCd: [], staleMapLines: [], nameDiffs: [], unmappedKnownLines: [] });

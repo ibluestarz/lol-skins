@@ -45,12 +45,13 @@ describe('pool', () => {
     const mythic = keys(pool(full, catalog, { search: 'MYTHIC' }));
     expect(mythic).toHaveLength(174);
     expect(mythic).toEqual(expect.arrayContaining([...eligibleKeys(catalog, 'rarity', ['mythic']), 69003]));
-    expect(pool(full, catalog, { search: 'kda' }).matched).toBe(23);
+    // 25 depuis la révision de D3 (29/11) : les paliers de K/DA ALL OUT Seraphine comptent.
+    expect(pool(full, catalog, { search: 'kda' }).matched).toBe(25);
     expect(pool(full, catalog, { search: 'ilusion' }).matched).toBeGreaterThanOrEqual(5);
     expect(pool(full, catalog, { search: 'kaisa' }).matched).toBe(index.skinsOf.get(145)?.length);
     expect(pool(full, catalog, { search: 'nunu willump' }).matched).toBe(index.skinsOf.get(20)?.length);
     expect(keys(pool(full, catalog, { search: 'swain crystal' }))).toEqual([50012]);
-    expect(pool(full, catalog, { search: 'zzzz' })).toMatchObject({ matched: 0, unranked: 2140, groups: [] });
+    expect(pool(full, catalog, { search: 'zzzz' })).toMatchObject({ matched: 0, unranked: 2145, groups: [] });
   });
 
   it('best mode searches the displayed skin', () => {
@@ -97,7 +98,8 @@ describe('pool', () => {
       expect(v.grouping).toBe('rarity');
       expect(v.groups.map((g) => g.id)).toEqual([...RARITIES.map((r) => r.id), 'base']);
       expect(v.groups.map((g) => g.label)).toEqual([...RARITIES.map((r) => r.label), 'Base skins']);
-      expect(v.groups.map((g) => g.items.length)).toEqual([3, 5, 7, 173, 129, 1006, 19, 625, 173]);
+      // Transcendent 6 et Ultimate 9 : paliers Immortalized Legend et K/DA ALL OUT Seraphine (D3 révisée).
+      expect(v.groups.map((g) => g.items.length)).toEqual([6, 5, 9, 173, 129, 1006, 19, 625, 173]);
     });
 
     it('Rarity in best mode uses the chosen skin', () => {
@@ -122,12 +124,12 @@ describe('pool', () => {
       const v = pool(full, catalog, { rarity: 'mythic' });
       expect(v.matched).toBe(173);
       expect(v.groups.flatMap((g) => g.items).every((c) => c.skin.rarityId === 'mythic' && !c.skin.isBase)).toBe(true);
-      expect(v).toMatchObject({ eligible: 2140, unranked: 2140 });
+      expect(v).toMatchObject({ eligible: 2145, unranked: 2145 });
     });
 
     it('"base" keeps only base skins; null is no filter', () => {
       expect(pool(full, catalog, { rarity: 'base' }).matched).toBe(173);
-      expect(pool(full, catalog, { rarity: null }).matched).toBe(2140);
+      expect(pool(full, catalog, { rarity: null }).matched).toBe(2145);
     });
 
     it('combines with search and sort, and in best mode uses the displayed skin', () => {

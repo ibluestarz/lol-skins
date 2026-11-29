@@ -244,7 +244,7 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
     if (ref.families.map(famKey).join(',') !== catalog.families.map(famKey).join(',')) {
       report.errors.push('compteurs de familles différents de la référence T01 (scripts/rules-examples.mjs)');
     }
-    log(`${catalog.champions.length} champions, ${catalog.skins.length} entrées (${stats.chromas} chromas et ${stats.tiers.length} paliers exclus)`);
+    log(`${catalog.champions.length} champions, ${catalog.skins.length} entrées (${stats.chromas} chromas exclus, ${stats.tiers.length} paliers retenus comme entrées)`);
     log(`${catalog.families.length} familles, ${catalog.families.filter((f) => f.listed).length} proposées, couverture ${(built.coverage.coverage * 100).toFixed(2)} %`);
     phase('build');
 

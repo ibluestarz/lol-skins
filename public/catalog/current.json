@@ -3,12 +3,12 @@
   "version": "16.23.1",
   "cdragonPatch": "16.23",
   "locale": "en_US",
-  "syncedAt": "2026-11-27T18:06:51.714Z",
-  "contentHash": "sha256-0cf65bb38567506587e76fd51140e134a7fd0dd422be9aabde98768bd7c9e755",
-  "path": "/catalog-files/0cf65bb385675065.json",
+  "syncedAt": "2026-11-29T22:04:05.952Z",
+  "contentHash": "sha256-530bbac3bb69e05317d75b80c3e8bfa3530c84e04992e978d01d308fd5c8b0e0",
+  "path": "/catalog-files/530bbac3bb69e053.json",
   "totals": {
     "champions": 173,
-    "skins": 2140,
+    "skins": 2145,
     "bases": 173,
     "lines": 107
   },
@@ -16,10 +16,13 @@
     "mapValidatedAt": "2026-11-27",
     "mapPatch": "16.23",
     "namesVerified": true,
-    "nonBaseSkins": 1967,
-    "mappedSkins": 1967,
+    "nonBaseSkins": 1972,
+    "mappedSkins": 1972,
     "coverage": 1,
     "unknownLines": []
   },
-  "previous": null
+  "previous": {
+    "version": "16.23.1",
+    "contentHash": "sha256-0cf65bb38567506587e76fd51140e134a7fd0dd422be9aabde98768bd7c9e755"
+  }
 }

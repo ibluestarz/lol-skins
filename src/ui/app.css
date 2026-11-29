@@ -560,7 +560,7 @@ dialog.los-pop.is-gallery[open] {
 /* ---------------------------------------------------------------- cartes : glisser tactile sur iPhone (T15) */
 
 /* Sur iOS, un appui long sélectionnait le texte de la carte ou ouvrait le menu système (« Enregistrer l'image ») ;
-   Safari annulait alors le toucher et le glisser (appui de 200 ms, dnd-kit) ne démarrait jamais. */
+   Safari annulait alors le toucher et le glisser (appui long, dnd-kit) ne démarrait jamais. */
 .los-card,
 .los-card * {
   -webkit-user-select: none;
@@ -1049,3 +1049,48 @@ dialog.los-pop.is-gallery[open] {
     min-height: 44px;
   }
 }
+
+/* ---------------------------------------------------------------- année d'une réédition (29/11) */
+
+/* « 2022 » en bas à droite de l'illustration, pendant de la gemme de rareté (en bas à gauche) : pastille sombre
+   translucide, lisible sur n'importe quel splash. */
+.los-card-year {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(10, 20, 40, 0.78);
+  color: #f5efe3;
+  font-family: "Barlow Semi Condensed", Inter, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.los-card-year::after {
+  content: attr(data-year);
+}
+
+/* Grand aperçu de la galerie : pastille à l'échelle de l'illustration. */
+.los-card-year.is-large {
+  right: 10px;
+  bottom: 10px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+@container los (max-width: 700px) {
+  .los-card-year:not(.is-large) {
+    right: 3px;
+    bottom: 3px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 13px;
+  }
+}
+

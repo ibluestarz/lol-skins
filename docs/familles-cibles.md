@@ -125,6 +125,6 @@ En 16.23, tout ce qui demanderait une action est vide. Restent des éléments ju
 | Star Guardian | 39 skins, 27 champions, proposée (4 saisons réunies, aucun skin commun) |
 | PROJECT / Program | 33 / 28 et 6 / 6 : deux familles proposées, distinctes |
 | Blood Moon | 25 skins, 23 champions, proposée |
-| K/DA | 23 skins, 5 champions, `pinned`, proposée |
+| K/DA | 23 skins, 5 champions, `pinned`, proposée (25 skins depuis la révision de D3 le 29/11 : paliers de K/DA ALL OUT Seraphine) |
 
 Ces chiffres sont figés dans le test « catalogue publié du dépôt » (`scripts/catalog/sync.test.ts`).

@@ -6,9 +6,20 @@ import type { CardView, ModeId, RarityId, UnavailableCard } from '../domain/inde
 
 const RARITY_LABEL = new Map<RarityId, string>(RARITIES.map((r) => [r.id, r.label]));
 
+/**
+ * Année d'une réédition, en fin de nom (« Prestige K/DA Kai'Sa (2022) ») : affichée en pastille sur l'illustration
+ * (demande du 29/11) ; le nom visible s'en passe, le nom accessible la garde.
+ */
+export function splitYear(name: string): { readonly name: string; readonly year: string | null } {
+  const m = /^(.*\S)\s*\(((?:19|20)\d\d)\)$/.exec(name);
+  return m ? { name: m[1] as string, year: m[2] as string } : { name, year: null };
+}
+
 export interface CardText {
-  /** Nom principal, sur deux lignes au plus. */
+  /** Nom principal, sur deux lignes au plus (sans l'année d'une réédition, voir `year`). */
   readonly title: string;
+  /** Année d'une réédition (« 2022 »), affichée en pastille sur l'illustration ; `null` sinon. */
+  readonly year: string | null;
   /** Ligne secondaire : « Base skin », en `best` le skin choisi, sinon la rareté du skin (T09 étape 6). */
   readonly subtitle: string | null;
   /** Rareté affichée (`null` pour une base ou une rareté inconnue). */
@@ -27,13 +38,14 @@ export interface CardText {
 export function cardText(mode: ModeId, card: CardView): CardText {
   const rarity = card.skin.isBase ? null : card.skin.rarityId;
   const rarityLabel = rarity ? (RARITY_LABEL.get(rarity) ?? null) : null;
+  const { name: skinName, year } = splitYear(card.skin.name);
   if (mode === 'best' || card.skin.isBase) {
     const subtitle = card.skin.isBase ? 'Base skin' : card.skin.name;
     const short = mode === 'best' ? card.champion.name : `${card.champion.name} (base skin)`;
-    return { title: card.champion.name, subtitle, rarity, rarityLabel, name: `${card.champion.name}, ${subtitle}`, short };
+    return { title: card.champion.name, year, subtitle: card.skin.isBase ? subtitle : skinName, rarity, rarityLabel, name: `${card.champion.name}, ${subtitle}`, short };
   }
   // Rare et Standard n'ont pas de gemme : le sous-titre textuel est leur seul repère visible.
-  return { title: card.skin.name, subtitle: rarityLabel, rarity, rarityLabel, name: card.skin.name, short: card.skin.name };
+  return { title: skinName, year, subtitle: rarityLabel, rarity, rarityLabel, name: card.skin.name, short: card.skin.name };
 }
 
 /**
@@ -58,6 +70,12 @@ export function initials(name: string): string {
 export function cardLabel(mode: ModeId, view: CardView | UnavailableCard, place: string, badge: string | null = null): string {
   if (!view.available) return `Unavailable entry, ${place}`;
   const t = cardText(mode, view);
+  // Réédition : l'année est sur l'illustration ; dans le nom, elle vient après le texte visible (nom, rareté), qui
+  // doit y figurer dans le même ordre (WCAG 2.5.3) : « Prestige K/DA Kai'Sa, Mythic, 2022 edition ».
+  if (t.year) {
+    const named = mode === 'best' ? `${t.title}, ${t.subtitle ?? ''}` : t.title;
+    return [badge, named, t.rarityLabel, `${t.year} edition`, place].filter(Boolean).join(', ');
+  }
   return [badge, t.name, t.rarityLabel, place].filter(Boolean).join(', ');
 }
 
@@ -65,5 +83,8 @@ export function cardLabel(mode: ModeId, view: CardView | UnavailableCard, place:
 export function cardTitle(mode: ModeId, view: CardView | UnavailableCard): string {
   if (!view.available) return 'Unavailable entry — No longer in the catalog';
   const t = cardText(mode, view);
-  return t.subtitle ? `${t.title} — ${t.subtitle}` : t.title;
+  // Infobulle : le nom complet, année comprise (« Prestige K/DA Kai'Sa (2022) — Mythic »).
+  const withYear = (s: string): string => (t.year ? `${s} (${t.year})` : s);
+  if (mode === 'best') return t.subtitle ? `${t.title} — ${view.skin.isBase ? t.subtitle : withYear(t.subtitle)}` : t.title;
+  return t.subtitle ? `${withYear(t.title)} — ${t.subtitle}` : withYear(t.title);
 }

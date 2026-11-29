@@ -33,12 +33,12 @@ describe('syncCatalog', () => {
     // T12 : l'application charge la copie à empreinte (immutable), identique à la copie canonique.
     expect(manifest.path).toBe(catalogFilePath(catalog.contentHash));
     expect(await read(root, `public${manifest.path}`)).toBe(await read(root, catalogFile('16.23.1')));
-    expect(manifest.totals).toEqual({ champions: 4, skins: 50, bases: 4, lines: catalog.families.filter((f) => f.listed).length });
+    expect(manifest.totals).toEqual({ champions: 4, skins: 52, bases: 4, lines: catalog.families.filter((f) => f.listed).length });
     expect(catalog.skins.filter((s) => s.championId === 50).map((s) => s.id)).toEqual(SWAIN_IDS);
     expect(catalog.skins.filter((s) => s.championId === 105).map((s) => s.id)).toEqual(FIZZ_IDS);
 
     const report = JSON.parse(await read(root, 'reports/sync-16.23.1.json')) as typeof r.report;
-    expect(report).toMatchObject({ status: 'published', version: '16.23.1', images: { checked: 107, ok: 100, overridden: 7, failed: 0, staleOverrides: [] } });
+    expect(report).toMatchObject({ status: 'published', version: '16.23.1', images: { checked: 111, ok: 104, overridden: 7, failed: 0, staleOverrides: [] } });
     // T14 : la validation et la comparaison au publié précèdent les images.
     expect(Object.keys(report.durationsMs)).toEqual(['resolve', 'fetch', 'build', 'validate', 'images', 'write', 'total']);
     expect((await readPublished(root)).state).toBe('ok');
@@ -78,10 +78,10 @@ describe('syncCatalog', () => {
     const before = [await read(root, CURRENT_PATH), await read(root, catalogFile('16.23.1'))];
     const data = fixture();
     const fizz = data.full.data.Fizz as (typeof data.full.data)[string];
-    fizz.skins = fizz.skins.filter((s) => !['105025', '105026', '105035'].includes(s.id)); // 3 sur 50 = 6 %
+    fizz.skins = fizz.skins.filter((s) => !['105025', '105026', '105035'].includes(s.id)); // 3 sur 52 = 5,77 %
     const r = await run(root, routes(data));
     expect(r.status).toBe('failed');
-    expect(r.report.errors.join('\n')).toMatch(/baisse de 6\.00 %/);
+    expect(r.report.errors.join('\n')).toMatch(/baisse de 5\.77 %/);
     expect([await read(root, CURRENT_PATH), await read(root, catalogFile('16.23.1'))]).toEqual(before);
     expect((await readdir(join(root, 'public/catalog/16.23.1'))).filter((f) => f.includes('.tmp'))).toEqual([]);
   });
@@ -140,7 +140,7 @@ describe('syncCatalog', () => {
     // Les skins ne sont pas bloqués et les familles sont identiques : seuls les noms ne sont pas revérifiés.
     expect(down.report.contentHash).toBe(ok.report.contentHash);
     const manifest = ManifestSchema.parse(JSON.parse(await read(root, CURRENT_PATH)));
-    expect(manifest.familiesCoverage).toMatchObject({ namesVerified: true, nonBaseSkins: 46, mappedSkins: 46, unknownLines: [] });
+    expect(manifest.familiesCoverage).toMatchObject({ namesVerified: true, nonBaseSkins: 48, mappedSkins: 48, unknownLines: [] });
   });
 
   it('T06 : écrit le rapport de rapprochement, et une ligne inconnue n’est rattachée à rien', async () => {
@@ -154,7 +154,7 @@ describe('syncCatalog', () => {
     expect(reconcile.unknownLines).toEqual([{ lineId: 9999, name: null, skins: [50032] }]);
     const catalog = CatalogSchema.parse(JSON.parse(await read(root, catalogFile('16.23.1'))));
     expect(catalog.skins.find((s) => s.id === 50032)?.familyIds).toEqual(['chosen-of-the-wolf']);
-    expect(r.report.familiesCoverage).toMatchObject({ unknownLines: [9999], mappedSkins: 45 });
+    expect(r.report.familiesCoverage).toMatchObject({ unknownLines: [9999], mappedSkins: 47 });
   });
 
   it('T06 : remplace un catalogue publié au schéma 1 en gardant sa chaîne de retour arrière', async () => {
@@ -306,10 +306,22 @@ describe('catalogue publié du dépôt', () => {
     expect(r.manifest?.totals.skins).toBe(r.catalog?.skins.length);
   });
 
-  it('16.23.1 (copie figée tests/fixtures) : 2 140 entrées, Swain et Fizz, contrôles manuels T06', () => {
+  it('D3 révisée (29/11) : chaque palier est une carte, avec la rareté et les gammes de son palier de départ', () => {
+    const c = CatalogSchema.parse(JSON.parse(readFileSync(join(REPO_ROOT, `public/catalog/${ManifestSchema.parse(JSON.parse(readFileSync(join(REPO_ROOT, CURRENT_PATH), 'utf8'))).version}/catalog.json`), 'utf8')));
+    const s = (id: number) => c.skins.find((x) => x.id === id);
+    for (const [tier, start] of [[103086, 103085], [145071, 145070], [18080, 18079], [147002, 147001], [147003, 147001]] as const) {
+      expect(s(tier), String(tier)).toBeDefined();
+      expect(s(tier)?.rarityId).toBe(s(start)?.rarityId);
+      expect(s(tier)?.familyIds).toEqual(s(start)?.familyIds);
+    }
+    expect(s(103086)?.name).toBe('Immortalized Legend Ahri');
+    expect(s(103086)?.rarityId).toBe('transcendent');
+  });
+
+  it('16.23.1 (copie figée tests/fixtures) : 2 145 entrées (D3 révisée), Swain et Fizz, contrôles manuels T06', () => {
     const c = CatalogSchema.parse(JSON.parse(readFileSync(join(REPO_ROOT, 'tests/fixtures/catalog-16.23.1.json'), 'utf8')));
     expect(validateCatalog(c).errors).toEqual([]);
-    expect({ champions: c.champions.length, skins: c.skins.length, bases: c.skins.filter((s) => s.isBase).length }).toEqual({ champions: 173, skins: 2140, bases: 173 });
+    expect({ champions: c.champions.length, skins: c.skins.length, bases: c.skins.filter((s) => s.isBase).length }).toEqual({ champions: 173, skins: 2145, bases: 173 });
     expect(c.skins.filter((s) => s.championId === 50).map((s) => s.id)).toEqual(SWAIN_IDS);
     expect(c.skins.filter((s) => s.championId === 105).map((s) => s.id)).toEqual(FIZZ_IDS);
     // T06 : contrôles manuels du ticket, figés ici (docs/familles-cibles.md §6).
@@ -318,10 +330,11 @@ describe('catalogue publié du dépôt', () => {
     expect(f('project')).toMatchObject({ skinCount: 33, championCount: 28, listed: true });
     expect(f('program')).toMatchObject({ skinCount: 6, championCount: 6, listed: true });
     expect(f('blood-moon')).toMatchObject({ skinCount: 25, championCount: 23, listed: true });
-    expect(f('kda')).toMatchObject({ skinCount: 23, championCount: 5, pinned: true, listed: true });
+    // 25 depuis la révision de D3 : les paliers de K/DA ALL OUT Seraphine.
+    expect(f('kda')).toMatchObject({ skinCount: 25, championCount: 5, pinned: true, listed: true });
     expect(c.families.filter((x) => x.listed)).toHaveLength(107);
     const m = ManifestSchema.parse(JSON.parse(readFileSync(join(REPO_ROOT, 'tests/fixtures/manifest-16.23.1.json'), 'utf8')));
-    expect(m).toMatchObject({ contentHash: c.contentHash, totals: { champions: 173, skins: 2140, bases: 173, lines: 107 } });
+    expect(m).toMatchObject({ contentHash: c.contentHash, totals: { champions: 173, skins: 2145, bases: 173, lines: 107 } });
     expect(m.familiesCoverage).toMatchObject({ namesVerified: true, coverage: 1, unknownLines: [] });
   });
 });

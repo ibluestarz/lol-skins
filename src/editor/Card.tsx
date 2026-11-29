@@ -49,6 +49,9 @@ export const CardFace = memo(function CardFace({ mode, view, lowPriority = false
         {/* `key` : un autre skin (mode best) repart d'un état « image chargée ». */}
         <CardArt key={src} src={src} mono={initials(view.champion.name)} lowPriority={lowPriority} />
         <RarityIcon rarity={text.rarity} base={view.skin.isBase} className="los-ri" />
+        {/* Année d'une réédition, en bas à droite, dessinée en CSS (data-year) : ce n'est pas du texte de la carte, le
+            nom accessible la donne après le nom et la rareté (WCAG 2.5.3). */}
+        {text.year && <span className="los-card-year" data-year={text.year} />}
       </span>
       {/* Badge de gamme (en haut à gauche de l'illustration à l'écran) : en tête du texte, comme en tête du nom
           accessible (WCAG 2.5.3 : le texte visible suit l'ordre du nom, y compris sous 700 px sans sous-titre). */}
@@ -130,7 +133,7 @@ interface SortableCardProps {
 
 /**
  * Carte déplaçable (maquette : .los-card). Le bouton principal porte le glisser : souris au-delà de 6 px, sinon
- * clic ; tactile après un appui de 200 ms ; clavier : Entrée ouvre l'action, Espace soulève la carte (flèches,
+ * clic ; tactile après un appui long de 500 ms ; clavier : Entrée ouvre l'action, Espace soulève la carte (flèches,
  * puis Espace ou Entrée pour déposer, Échap pour annuler). Le second bouton ouvre « Move to… ».
  */
 export const SortableCard = memo(function SortableCard({ cardKey, mode, view, place, dropped, onActivate, onMove, suppressClick, lowPriority = false }: SortableCardProps) {

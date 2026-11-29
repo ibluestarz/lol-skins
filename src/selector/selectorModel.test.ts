@@ -46,7 +46,8 @@ describe('selectorRows', () => {
     const rows = selectorRows(catalog, 'rarity');
     expect(ids(rows)).toEqual(['transcendent', 'exalted', 'ultimate', 'mythic', 'legendary', 'epic', 'rare', 'standard']);
     expect(rows.find((r) => r.id === 'mythic')?.meta).toBe('173 skins · 99 champions');
-    expect(rows[0]?.meta).toBe('3 skins · 3 champions');
+    // Risen Legend et Immortalized Legend d'Ahri, Kai'Sa et Tristana (D3 révisée le 29/11).
+    expect(rows[0]?.meta).toBe('6 skins · 3 champions');
   });
 });
 

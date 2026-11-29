@@ -221,11 +221,13 @@ test.describe('touch', () => {
     const box = await card.boundingBox();
     if (!box) throw new Error('no box');
     const before = await page.evaluate(() => window.scrollY);
-    // Balayage tactile réel (touchstart → touchmove → touchend) qui démarre sur une carte, plus vite que le délai de 200 ms.
+    // Balayage tactile réel (touchstart → touchmove → touchend) qui démarre sur une carte. Le doigt reste d'abord posé
+    // 250 ms, comme souvent avant de balayer : avant le 29/11 (délai de 200 ms), c'était un glisser et la page remontait.
     const cdp = await page.context().newCDPSession(page);
     const x = Math.round(box.x + box.width / 2);
     const y0 = Math.round(box.y + box.height / 2);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+    await page.waitForTimeout(250);
     for (let i = 1; i <= 10; i++) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 - 30 * i }] });
       await page.waitForTimeout(10);
@@ -237,7 +239,7 @@ test.describe('touch', () => {
     await expect(unranked(page)).toHaveText(`${TOTAL.skins} cards`);
   });
 
-  test('a tap opens Move to…; a 200 ms press then a move drags the card to another tier', async ({ page }) => {
+  test('a tap opens Move to…; a long press (500 ms) then a move drags the card to another tier', async ({ page }) => {
     await openEditor(page);
     const card = poolCards(page).first();
     await card.tap();
@@ -255,7 +257,7 @@ test.describe('touch', () => {
     const cdp = await page.context().newCDPSession(page);
     const at = (x: number, y: number) => [{ x: Math.round(x), y: Math.round(y) }];
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from.x + 30, from.y + 40) });
-    await page.waitForTimeout(320);
+    await page.waitForTimeout(650);
     const steps = 12;
     for (let i = 1; i <= steps; i++) {
       const x = from.x + 30 + ((to.x + 40 - (from.x + 30)) * i) / steps;
