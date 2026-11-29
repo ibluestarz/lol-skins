@@ -282,6 +282,18 @@ dialog.los-pop.is-gallery.is-sheet {
   color: var(--cyan);
 }
 
+/* T14 (E6) : le bandeau de repli des gammes entre en fondu, sans déplacer la mise en page (état final = maquette). */
+.los-banner-in {
+  animation: los-banner-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes los-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 /* ---------------------------------------------------------------- éditeur : listes sémantiques */
 
 /* La maquette utilise des <div role="list"> ; l'application, de vraies listes, sans puces ni retrait. */

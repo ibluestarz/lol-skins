@@ -18,6 +18,10 @@ import {
   tierList,
   unranked,
 } from './support/index.ts';
+import { catalogTotals } from './support/catalog.ts';
+
+/** Totaux du catalogue servi (figé par défaut, réel avec E2E_CATALOG=live) : jamais en dur (T14). */
+const TOTAL = catalogTotals();
 
 /**
  * Soulève une carte au clavier une fois la page immobile : le déplacement précédent fait défiler la page en
@@ -68,7 +72,7 @@ test.describe('editor (T08)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'My Full Collection' })).toBeAttached();
     await expect(page.getByRole('textbox', { name: 'Tier list title' })).toHaveValue('My Full Collection');
     for (const label of ['S', 'A', 'B', 'C', 'D']) await expect(page.getByRole('heading', { level: 2, name: `Tier ${label}` })).toBeVisible();
-    await expect(unranked(page)).toHaveText('2140 cards');
+    await expect(unranked(page)).toHaveText(`${TOTAL.skins} cards`);
     await expect(poolCards(page)).toHaveCount(48);
     // Nom accessible : nom, rareté s'il y en a une, place.
     await expect(poolCards(page).first()).toHaveAccessibleName(/^Aatrox, Base skin, Unranked$/);
@@ -99,7 +103,7 @@ test.describe('editor (T08)', () => {
 
   test('best mode: one card per champion with its base skin', async ({ page }) => {
     await openEditor(page, '/edit/best');
-    await expect(unranked(page)).toHaveText('173 cards');
+    await expect(unranked(page)).toHaveText(`${TOTAL.champions} cards`);
     await expect(poolCards(page).first()).toHaveAccessibleName('Aatrox, Base skin, Unranked');
   });
 });
@@ -177,7 +181,7 @@ test.describe('mouse', () => {
     await expect(page.locator('.los-pool.is-drop-pool')).toHaveCount(1);
     await page.mouse.up();
     expect(await keysIn(tierCards(page, 'S'))).toEqual([c, a]);
-    await expect(unranked(page)).toHaveText('2138 cards');
+    await expect(unranked(page)).toHaveText(`${TOTAL.skins - 2} cards`);
   });
 });
 
@@ -230,7 +234,7 @@ test.describe('touch', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 100);
     expect(await dragged()).toBe(false);
     await expect(dialog(page)).toBeHidden();
-    await expect(unranked(page)).toHaveText('2140 cards');
+    await expect(unranked(page)).toHaveText(`${TOTAL.skins} cards`);
   });
 
   test('a tap opens Move to…; a 200 ms press then a move drags the card to another tier', async ({ page }) => {
@@ -350,7 +354,7 @@ test.describe('tier menu', () => {
   test('deleting S with 3 cards asks, returns them to Unranked, and Undo puts them back in order', async ({ page }) => {
     await openEditor(page);
     const keys = await rankFromPool(page, 'S', 3);
-    await expect(unranked(page)).toHaveText('2137 cards');
+    await expect(unranked(page)).toHaveText(`${TOTAL.skins - 3} cards`);
 
     await page.getByRole('button', { name: 'Edit tier S' }).click();
     await expect(dialog(page)).toHaveAccessibleName('Edit tier S');
@@ -362,7 +366,7 @@ test.describe('tier menu', () => {
     await expect(dialog(page)).toBeHidden();
 
     await expect(tierList(page, 'S')).toHaveCount(0);
-    await expect(unranked(page)).toHaveText('2140 cards');
+    await expect(unranked(page)).toHaveText(`${TOTAL.skins} cards`);
     await expect(page.getByRole('button', { name: 'Edit tier A' })).toBeFocused();
     const toast = page.locator('.los-toast').filter({ hasText: 'Tier S deleted. 3 cards returned to Unranked.' });
     await expect(toast).toBeVisible();

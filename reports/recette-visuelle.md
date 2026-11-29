@@ -6,7 +6,7 @@ Date : 28/11/2026 · Version : catalogue 16.23.1, commit T13 · Testeur : Claude
 
 - `pnpm recette:visual` (config `playwright.recette.config.ts`, spec `tests/recette/mockup.spec.ts`) dépaquette les 24 vues du canvas `design/claude/LEAGUE OF SKINS.html`. Il capture chaque vue, rejoue le même état dans l'application avec les **vraies** illustrations Data Dragon, puis écrit une planche côte à côte dans `reports/recette-visuelle/` (non versionnée, régénérable). Les états viennent de `tests/e2e/support/views.ts` : brouillons construits avec le domaine, puis injectés dans le stockage.
 - Chaque planche a été relue à l'œil, vue par vue. Les écarts trouvés sont corrigés ou acceptés ci-dessous.
-- Régression : `tests/e2e/visual.spec.ts` capture les mêmes 22 états avec les illustrations bouchonnées (dégradé fixe) et les compare aux références versionnées de `tests/e2e/__screenshots__/` (tolérance de 1 % des pixels). Elles tournent dans `pnpm e2e` à chaque CI.
+- Régression : `tests/e2e/visual.spec.ts` capture les mêmes 23 états (la vue 23 ajoutée en T14) avec les illustrations bouchonnées (dégradé fixe) et les compare aux références versionnées de `tests/e2e/__screenshots__/` (tolérance de 1 % des pixels). Elles tournent dans `pnpm e2e` à chaque CI.
 
 ## Verdict par vue
 
@@ -35,7 +35,7 @@ Date : 28/11/2026 · Version : catalogue 16.23.1, commit T13 · Testeur : Claude
 | 20 | State — search with no results | Conforme | La maquette cherche « Teemo » et trouve… Teemo (1 résultat) ; l'état vide est rejoué avec une recherche sans résultat |
 | 21 | State — draft restored | Conforme | |
 | 22 | State — local save failed | Conforme | |
-| 23 | State — skin line source unavailable | Hors application | Les gammes sont figées dans le catalogue publié, aucune source en direct ne peut tomber : bandeau de repli de la synchro (T14), comme E6 le note |
+| 23 | State — skin line source unavailable | Conforme (T14) | Bandeau identique à la maquette (texte, place sous la note des gammes, liste toujours utilisable), affiché quand la synchro a publié avec la dernière table vérifiée (`familiesCoverage.namesVerified: false`). Autres écarts : ceux déjà acceptés en vue 7 (comptes réels, pastille, pied de page) |
 
 ## Écarts trouvés par les autres passes de T13
 

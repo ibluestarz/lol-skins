@@ -44,7 +44,11 @@ pnpm build && pnpm cf:dev    # build servi par le runtime Cloudflare (workerd)
 
 ## Déploiement
 
-Cloudflare Workers Static Assets, configuration dans `wrangler.jsonc` : Worker sans script, environnements `staging` (`league-of-skins-staging`) et `production` (`league-of-skins-production`). Le déploiement réel relève de T15.
+Cloudflare Workers Static Assets, configuration dans `wrangler.jsonc` : Worker sans script.
+
+- **Production** : Worker `lol-skins`, https://lol-skins.bluestarz.workers.dev (en-tête `noindex` jusqu'à T15). Cloudflare Workers Builds (dépôt GitHub relié) le construit et le déploie **à chaque push sur `main`**.
+- **Staging** : `--env staging` (`lol-skins-staging`). La porte de publication du catalogue le sert en local (`pnpm cf:staging`, sans identifiants) ; un déploiement distant est optionnel.
+- **Catalogue** : synchronisé, validé et publié automatiquement par `.github/workflows/catalog.yml` toutes les 6 heures (T14, `docs/catalogue.md` §9).
 
 ## Arborescence
 

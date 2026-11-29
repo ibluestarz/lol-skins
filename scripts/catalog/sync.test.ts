@@ -1,9 +1,12 @@
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CatalogSchema, catalogFilePath, ManifestSchema } from '../../src/catalog/schema.ts';
-import { CURRENT_PATH, catalogFile, readPublished, validatePublished } from './published.ts';
+import { CURRENT_PATH, REJECTED_PATH, TARGET_FAMILIES_PATH, catalogFile, readPublished, validatePublished } from './published.ts';
+import { scenarioTransform } from './scenarios.ts';
 import { DDRAGON, sourceUrls, syncCatalog } from './sync.ts';
+import { validateCatalog } from './validate.ts';
 import { FIZZ_IDS, REPO_ROOT, SWAIN_IDS, fakeNet, fixture, routes, tempRoot } from './test-helpers.ts';
 
 const noSleep = (): Promise<void> => Promise.resolve();
@@ -36,7 +39,8 @@ describe('syncCatalog', () => {
 
     const report = JSON.parse(await read(root, 'reports/sync-16.23.1.json')) as typeof r.report;
     expect(report).toMatchObject({ status: 'published', version: '16.23.1', images: { checked: 107, ok: 100, overridden: 7, failed: 0, staleOverrides: [] } });
-    expect(Object.keys(report.durationsMs)).toEqual(['resolve', 'fetch', 'build', 'images', 'validate', 'write', 'total']);
+    // T14 : la validation et la comparaison au publié précèdent les images.
+    expect(Object.keys(report.durationsMs)).toEqual(['resolve', 'fetch', 'build', 'validate', 'images', 'write', 'total']);
     expect((await readPublished(root)).state).toBe('ok');
     expect((await validatePublished(root)).errors).toEqual([]);
   });
@@ -191,22 +195,133 @@ describe('syncCatalog', () => {
   });
 });
 
+describe('T14 — passages planifiés', () => {
+  const manifestOf = async (root: string) => ManifestSchema.parse(JSON.parse(await read(root, CURRENT_PATH)));
+  const heads = (calls: { method: string }[]): number => calls.filter((c) => c.method === 'HEAD').length;
+
+  it('E10 : patch avec un skin sans gamme, puis gammes en retard, puis rien : deux publications puis zéro', async () => {
+    const root = await tempRoot();
+    // Point de départ : le catalogue d'avant le patch (Swain Hextech 50011 pas encore sorti).
+    const before = await run(root, routes(fixture()), { transformSource: scenarioTransform([{ kind: 'drop-skin', skinId: 50011 }]) });
+    expect(before.status).toBe('published');
+
+    // Passage 1 : le skin arrive, CommunityDragon ne lui donne pas encore de gamme.
+    const p1 = await run(root, routes(fixture()), { transformSource: scenarioTransform([{ kind: 'strip-lines', skinId: 50011 }]) });
+    expect(p1.status).toBe('published');
+    expect(p1.report.diff?.skinsAdded).toEqual([50011]);
+    const c1 = CatalogSchema.parse(JSON.parse(await read(root, catalogFile('16.23.1'))));
+    expect(c1.skins.find((s) => s.id === 50011)?.familyIds).toEqual([]);
+
+    // Passage 2 : la gamme est publiée en retard ; même version, rattachement, précédent = passage 1.
+    const p2 = await run(root, routes(fixture()));
+    expect(p2.report.errors).toEqual([]);
+    expect(p2.status).toBe('published');
+    const c2 = CatalogSchema.parse(JSON.parse(await read(root, catalogFile('16.23.1'))));
+    expect(c2.skins.find((s) => s.id === 50011)?.familyIds).toEqual(['hextech']);
+    expect((await manifestOf(root)).previous).toEqual({ version: '16.23.1', contentHash: p1.report.contentHash });
+    // La copie à empreinte du passage 1 est gardée (retour arrière), le précédent se valide depuis elle.
+    expect(await read(root, `public${catalogFilePath(p1.report.contentHash as string)}`)).toContain('"version": "16.23.1"');
+    expect((await validatePublished(root)).warnings.join()).not.toMatch(/empreinte/);
+
+    // Passage 3 : rien ne change, et aucune image n'est interrogée.
+    const p3 = await run(root, routes(fixture()));
+    expect(p3.status).toBe('unchanged');
+    expect(heads(p3.calls)).toBe(0);
+    expect(Object.keys(p3.report.durationsMs)).not.toContain('images');
+  });
+
+  it('un jeu invalide (une base manquante) n’est jamais publié : le catalogue servi reste le précédent (E7)', async () => {
+    const root = await tempRoot();
+    await run(root, routes(fixture()));
+    const before = [await read(root, CURRENT_PATH), await read(root, catalogFile('16.23.1'))];
+    const r = await run(root, routes(fixture()), { transformSource: scenarioTransform([{ kind: 'drop-base', alias: 'Swain' }]) });
+    expect(r.status).toBe('failed');
+    expect(r.report.errors.join('\n')).toMatch(/base/);
+    expect([await read(root, CURRENT_PATH), await read(root, catalogFile('16.23.1'))]).toEqual(before);
+  });
+
+  it('skinlines.json en 503 sur un contenu identique : inchangé, l’état vérifié est gardé (pas de bandeau qui clignote)', async () => {
+    const root = await tempRoot();
+    await run(root, routes(fixture()));
+    const r = await run(root, routes(fixture()), { transformSource: scenarioTransform([{ kind: 'skinlines-503' }]) });
+    expect(r.status).toBe('unchanged');
+    expect(r.report.warnings.join()).toMatch(/contenu inchangé/);
+    expect((await manifestOf(root)).familiesCoverage.namesVerified).toBe(true);
+  });
+
+  it('skinlines.json en 503 sur un nouveau contenu : publié avec le dernier mapping vérifié (E6)', async () => {
+    const root = await tempRoot();
+    await run(root, routes(fixture()), { transformSource: scenarioTransform([{ kind: 'drop-skin', skinId: 50011 }]) });
+    const r = await run(root, routes(fixture()), { transformSource: scenarioTransform([{ kind: 'skinlines-503' }]) });
+    expect(r.status).toBe('published');
+    expect((await manifestOf(root)).familiesCoverage).toMatchObject({ namesVerified: false, mapValidatedAt: '2026-11-27' });
+  });
+
+  it('une empreinte retirée par un retour arrière n’est pas republiée, sans interroger les images', async () => {
+    const root = await tempRoot();
+    await run(root, routes(fixture()), { transformSource: scenarioTransform([{ kind: 'drop-skin', skinId: 50011 }]) });
+    const full = await run(await tempRoot(), routes(fixture()));
+    await mkdir(join(root, 'data'), { recursive: true });
+    await writeFile(join(root, REJECTED_PATH), JSON.stringify({ entries: [{ contentHash: full.report.contentHash, version: '16.23.1', rejectedAt: '2026-11-28', reason: 'test' }] }));
+    const before = await read(root, CURRENT_PATH);
+    const r = await run(root, routes(fixture()));
+    expect(r.status).toBe('rejected');
+    expect(r.report.warnings.join()).toMatch(/retirée le 2026-11-28 \(test\)/);
+    expect(heads(r.calls)).toBe(0);
+    expect(await read(root, CURRENT_PATH)).toBe(before);
+  });
+
+  it('garde des familles : une famille attendue sous le seuil bloque, une famille au seuil hors liste avertit', async () => {
+    const root = await tempRoot();
+    const first = await run(root, routes(fixture()), { transformSource: scenarioTransform([{ kind: 'drop-skin', skinId: 50011 }]) });
+    const catalog = CatalogSchema.parse(JSON.parse(await read(root, catalogFile('16.23.1'))));
+    const listed = catalog.families.filter((f) => f.listed).map((f) => f.name);
+    const unlisted = catalog.families.find((f) => !f.listed && f.championCount > 0);
+    expect(listed.length).toBeGreaterThan(0);
+    expect(unlisted).toBeDefined();
+    await mkdir(join(root, 'data'), { recursive: true });
+    const target = (families: string[], documentedGaps: unknown[] = []) =>
+      writeFile(join(root, TARGET_FAMILIES_PATH), JSON.stringify({ source: 't', receivedAt: '2026-11-27', families, documentedGaps }));
+
+    await target([...listed, unlisted?.name as string]);
+    const blocked = await run(root, routes(fixture()));
+    expect(blocked.status).toBe('failed');
+    expect(blocked.report.errors.join()).toMatch(new RegExp(`famille attendue « ${unlisted?.name ?? ''} » sous le seuil`));
+    expect(ManifestSchema.parse(JSON.parse(await read(root, CURRENT_PATH))).contentHash).toBe(first.report.contentHash);
+
+    // La première famille proposée sort de la liste cible : elle est publiée quand même, avec un avertissement.
+    await target(['Ghost', ...listed.slice(1)], [{ name: 'Ghost', kind: 'missing', reason: 'test', source: 'test' }]);
+    const warned = await run(root, routes(fixture()));
+    expect(warned.report.errors).toEqual([]);
+    expect(warned.status).toBe('published');
+    expect(warned.report.warnings.join()).toMatch(new RegExp(`famille « ${listed[0] ?? ''} » proposée .* à ajouter par PR`));
+  });
+});
+
 describe('catalogue publié du dépôt', () => {
-  it('est valide hors ligne : invariants, manifeste, fixture T01 (2 140 entrées, Swain et Fizz)', async () => {
+  it('est valide hors ligne : invariants, manifeste, précédent, fixture T01 à version égale', async () => {
+    // Quel que soit le patch publié par la synchro automatique (T14) : les comptes ne sont jamais figés ici.
     const r = await validatePublished(REPO_ROOT);
     expect(r.errors).toEqual([]);
-    expect(r.manifest?.totals).toEqual({ champions: 173, skins: 2140, bases: 173, lines: 107 });
-    const c = r.catalog;
-    expect(c?.skins.filter((s) => s.championId === 50).map((s) => s.id)).toEqual(SWAIN_IDS);
-    expect(c?.skins.filter((s) => s.championId === 105).map((s) => s.id)).toEqual(FIZZ_IDS);
+    expect(r.manifest?.totals.skins).toBe(r.catalog?.skins.length);
+  });
+
+  it('16.23.1 (copie figée tests/fixtures) : 2 140 entrées, Swain et Fizz, contrôles manuels T06', () => {
+    const c = CatalogSchema.parse(JSON.parse(readFileSync(join(REPO_ROOT, 'tests/fixtures/catalog-16.23.1.json'), 'utf8')));
+    expect(validateCatalog(c).errors).toEqual([]);
+    expect({ champions: c.champions.length, skins: c.skins.length, bases: c.skins.filter((s) => s.isBase).length }).toEqual({ champions: 173, skins: 2140, bases: 173 });
+    expect(c.skins.filter((s) => s.championId === 50).map((s) => s.id)).toEqual(SWAIN_IDS);
+    expect(c.skins.filter((s) => s.championId === 105).map((s) => s.id)).toEqual(FIZZ_IDS);
     // T06 : contrôles manuels du ticket, figés ici (docs/familles-cibles.md §6).
-    const f = (id: string) => c?.families.find((x) => x.id === id);
+    const f = (id: string) => c.families.find((x) => x.id === id);
     expect(f('star-guardian')).toMatchObject({ skinCount: 39, championCount: 27, listed: true });
     expect(f('project')).toMatchObject({ skinCount: 33, championCount: 28, listed: true });
     expect(f('program')).toMatchObject({ skinCount: 6, championCount: 6, listed: true });
     expect(f('blood-moon')).toMatchObject({ skinCount: 25, championCount: 23, listed: true });
     expect(f('kda')).toMatchObject({ skinCount: 23, championCount: 5, pinned: true, listed: true });
-    expect(c?.families.filter((x) => x.listed)).toHaveLength(107);
-    expect(r.manifest?.familiesCoverage).toMatchObject({ namesVerified: true, coverage: 1, unknownLines: [] });
+    expect(c.families.filter((x) => x.listed)).toHaveLength(107);
+    const m = ManifestSchema.parse(JSON.parse(readFileSync(join(REPO_ROOT, 'tests/fixtures/manifest-16.23.1.json'), 'utf8')));
+    expect(m).toMatchObject({ contentHash: c.contentHash, totals: { champions: 173, skins: 2140, bases: 173, lines: 107 } });
+    expect(m.familiesCoverage).toMatchObject({ namesVerified: true, coverage: 1, unknownLines: [] });
   });
 });

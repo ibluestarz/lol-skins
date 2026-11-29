@@ -6,7 +6,7 @@
 /// <reference lib="dom" />
 import type { Page } from '@playwright/test';
 import { chooseSkin, type Draft, draftKey, newDraft, place, toStored } from '../../../src/domain/index.ts';
-import { publishedCatalog } from './catalog.ts';
+import { publishedCatalog, publishedManifest } from './catalog.ts';
 import { dialog, expect, openEditor, pick, poolCards, poolSearch, selectorCounter, STORE_KEY, toast } from './index.ts';
 
 const catalog = publishedCatalog();
@@ -431,8 +431,15 @@ export const VIEWS: readonly View[] = [
     width: 1440,
     height: 1300,
     theme: 'light',
-    setup: false,
-    reason:
-      'The site reads skin lines frozen in the published catalog; there is no live source to fail. The fallback banner belongs to the catalog sync (T14), as docs/recette.md E6 notes.',
+    // T14 (E6) : catalogue publié par une synchro dont skinlines.json était indisponible (dernière table vérifiée).
+    setup: async (page) => {
+      const m = publishedManifest();
+      await page.route('**/catalog/current.json', (route) =>
+        route.fulfill({ json: { ...m, familiesCoverage: { ...m.familiesCoverage, namesVerified: false, mapValidatedAt: '2026-11-27' } } }),
+      );
+      await page.goto('/select/lines?scope=project+star-guardian');
+      await expect(selectorCounter(page)).toHaveText('72 skins across 2 skin lines');
+      await expect(page.getByRole('status').filter({ hasText: 'Skin line source unavailable' })).toBeVisible();
+    },
   },
 ];

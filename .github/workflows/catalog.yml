@@ -1,0 +1,441 @@
+# T14 — Détection de patch, validation, publication, reprise et retour arrière du catalogue (docs/catalogue.md §9).
+#
+# Production = Worker `lol-skins`, déployé par Cloudflare Workers Builds à chaque push sur main. Publier un catalogue,
+# c'est donc : synchroniser, valider, tester, servir le build sur un staging local (`wrangler dev --env staging`,
+# même configuration et mêmes `_headers` que Cloudflare), le contrôler, puis commiter sur main et attendre que la
+# production serve la nouvelle empreinte. Un échec ne touche à rien : le catalogue en ligne reste servi, le journal
+# part en artefact et une issue `catalog-sync` est ouverte ou complétée. Le passage suivant réessaie.
+#
+# Réglages du dépôt requis (Settings → Actions → General) : « Read and write permissions » et « Allow GitHub Actions
+# to create and approve pull requests ». Facultatifs : variable PRODUCTION_URL (défaut ci-dessous), secrets
+# CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID (staging distant, rattrapage direct), CATALOG_BOT_TOKEN (PR qui
+# déclenchent la CI).
+
+name: Catalog
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: 'Retour arrière : rebascule current.json vers `previous` et retire l’empreinte courante'
+        type: boolean
+        default: false
+      reason:
+        description: 'Raison du retour arrière (inscrite dans data/catalog-rejected.json)'
+        type: string
+        default: ''
+      dry_run:
+        description: 'Synchroniser, valider et tester sans rien publier (ni commit, ni PR, ni issue)'
+        type: boolean
+        default: false
+      rehearsal:
+        description: 'Répétition complète sur staging local (ajout, gammes en retard, jeu invalide, 503, retour arrière)'
+        type: boolean
+        default: false
+  # Fusion d'une PR de familles (ou d'un correctif d'image) : publier sans attendre le prochain passage.
+  push:
+    branches: [main]
+    paths:
+      - scripts/family-map.json
+      - scripts/overrides.json
+      - data/target-families.json
+
+permissions:
+  contents: read
+
+# Une seule publication à la fois, jamais annulée en cours (un commit à moitié poussé serait pire qu'une attente).
+concurrency:
+  group: catalog-publish
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+  PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://lol-skins.bluestarz.workers.dev' }}
+  STAGING_LOCAL: http://127.0.0.1:8787
+  # Cache des sources propre au passage : CommunityDragon change à l'intérieur d'un patch (gammes en retard),
+  # il ne doit jamais être réutilisé d'un passage à l'autre.
+  CATALOG_CACHE: ${{ github.workspace }}/.cache/catalog
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  publish:
+    name: Sync, validate, stage, publish
+    if: github.event_name != 'workflow_dispatch' || (!inputs.rollback && !inputs.rehearsal)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      action: ${{ steps.plan.outputs.action }}
+      proposals: ${{ steps.plan.outputs.proposals }}
+    env:
+      DRY_RUN: ${{ inputs.dry_run == true }}
+      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      STAGING_URL: ${{ vars.STAGING_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          # Historique de current.json : âge du dernier déploiement (rattrapage), retour arrière.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # Lit current.json en production, puis versions[0] ; à version égale, recalcule l'empreinte et s'arrête
+      # avant les images si rien ne change. Sorties : status, action (publish | catch-up | none | fail), proposals.
+      - name: Plan (sync and compare with production)
+        id: plan
+        shell: bash
+        run: |
+          node scripts/catalog-pipeline.ts plan --prod-url "$PRODUCTION_URL" --cache "$CATALOG_CACHE" \
+            --summary-out "$RUNNER_TEMP/catalog-summary.md" 2>&1 | tee "$RUNNER_TEMP/catalog-run.log"
+
+      # ---- Porte de publication : uniquement quand quelque chose doit partir en production.
+      - name: Validate catalog and families
+        if: steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up'
+        run: |
+          pnpm catalog:validate
+          pnpm catalog:check-families
+
+      - name: Unit tests
+        if: steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up'
+        run: pnpm test
+
+      - name: Build
+        if: steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up'
+        run: pnpm build
+
+      - name: Serve staging locally (wrangler dev --env staging)
+        if: steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up'
+        shell: bash
+        run: |
+          nohup pnpm cf:staging > "$RUNNER_TEMP/staging.log" 2>&1 &
+          for _ in $(seq 1 60); do curl -fs -o /dev/null "$STAGING_LOCAL/" && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/staging.log"; exit 1
+
+      - name: Smoke test staging
+        if: steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up'
+        run: node scripts/catalog-pipeline.ts smoke --url "$STAGING_LOCAL" --expect-repo
+
+      - name: Read Playwright version
+        id: pw
+        if: steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up'
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        if: steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium-webkit
+
+      - name: Install Playwright browsers
+        if: (steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up') && steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: Install Playwright system deps
+        if: (steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up') && steps.pw-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium webkit
+
+      # E2E courts sur le catalogue réellement publié, servi par le staging (desktop, mobile, WebKit).
+      - name: E2E @smoke against staging (live catalog)
+        if: steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up'
+        env:
+          E2E_BASE_URL: ${{ env.STAGING_LOCAL }}
+          E2E_CATALOG: live
+        run: pnpm exec playwright test --grep @smoke
+
+      # Staging distant, si les secrets Cloudflare sont fournis.
+      - name: Deploy remote staging
+        if: (steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up') && env.HAS_CF_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deploy --env staging
+
+      - name: Smoke test remote staging
+        if: (steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up') && env.HAS_CF_TOKEN == 'true' && env.STAGING_URL != ''
+        run: node scripts/catalog-pipeline.ts smoke --url "$STAGING_URL" --expect-repo --wait 300
+
+      # ---- Production : commit sur main → Cloudflare Workers Builds déploie.
+      - name: Publish (commit the catalog to main)
+        if: steps.plan.outputs.action == 'publish' && env.DRY_RUN != 'true'
+        shell: bash
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          HASH: ${{ steps.plan.outputs.hash }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/catalog public/catalog-files reports/families-diff.md "reports/sync-$VERSION.json" "reports/reconcile-$VERSION.json"
+          git commit -m "chore(catalog): publish $VERSION (${HASH:7:12})" -m "Synchro automatique T14, run $RUN_URL"
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
+
+      # Production en retard sur main depuis plus de 30 min (déploiement Workers Builds manqué).
+      - name: Catch up production
+        if: steps.plan.outputs.action == 'catch-up' && env.DRY_RUN != 'true'
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "$HAS_CF_TOKEN" = 'true' ]; then
+            pnpm exec wrangler deploy
+          else
+            echo "::error::La production ($PRODUCTION_URL) ne sert pas le catalogue de main depuis plus de 30 min et aucun secret CLOUDFLARE_API_TOKEN ne permet de redéployer : relancer le dernier build dans Cloudflare → Workers → lol-skins → Deployments."
+            exit 1
+          fi
+
+      - name: Wait for production and smoke test it
+        if: (steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'catch-up') && env.DRY_RUN != 'true'
+        run: node scripts/catalog-pipeline.ts smoke --url "$PRODUCTION_URL" --expect-repo --wait 900
+
+      - name: Close the failure issue
+        if: success() && env.DRY_RUN != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label catalog-sync --state open --json number --jq '.[].number' 2>/dev/null); do
+            gh issue close "$n" --comment "Rétabli par $RUN_URL (${{ steps.plan.outputs.status }} → ${{ steps.plan.outputs.action }})."
+          done
+
+      # ---- Échec : le catalogue en ligne reste servi ; journal en artefact, issue ouverte ou complétée.
+      - name: Upload the run log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalog-run-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/catalog-*.md
+            ${{ runner.temp }}/catalog-run.log
+            ${{ runner.temp }}/staging.log
+            reports/sync-*.json
+            reports/reconcile-*.json
+            playwright-report/
+            test-results/
+          retention-days: 30
+
+      - name: Open or update the failure issue
+        if: failure() && env.DRY_RUN != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body="$RUNNER_TEMP/issue.md"
+          {
+            echo "Passage en échec : $RUN_URL (journal en artefact). Le catalogue en ligne n'a pas changé ; le passage suivant réessaie."
+            echo
+            cat "$RUNNER_TEMP/catalog-summary.md" 2>/dev/null || echo "Échec avant la synchro (voir le journal)."
+          } > "$body"
+          gh label create catalog-sync --color B60205 --description 'Workflow Catalog (T14)' 2>/dev/null || true
+          n=$(gh issue list --label catalog-sync --state open --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file "$body"
+          else gh issue create --title 'Publication du catalogue en échec' --label catalog-sync --body-file "$body"; fi
+
+  families-pr:
+    name: Propose skin line changes (PR)
+    needs: publish
+    if: needs.publish.outputs.proposals == 'true' && inputs.dry_run != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: bot/catalog-families
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # Rapport de rapprochement et sources du passage (main porte déjà le catalogue publié).
+      - name: Sync
+        run: node scripts/sync-catalog.ts --cache "$CATALOG_CACHE"
+
+      - name: Propose families
+        id: propose
+        run: node scripts/catalog-pipeline.ts propose-families --cache "$CATALOG_CACHE" --body-out "$RUNNER_TEMP/pr-body.md"
+
+      # Une PR ouverte par GITHUB_TOKEN ne déclenche pas la CI : ses contrôles tournent ici.
+      - name: Check the proposal
+        if: steps.propose.outputs.changed == 'true'
+        run: |
+          pnpm catalog:validate
+          pnpm catalog:check-families
+          pnpm test
+
+      - name: Open or update the PR
+        if: steps.propose.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
+          TITLE: ${{ steps.propose.outputs.title }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$BRANCH"
+          git add scripts/family-map.json data/target-families.json public/catalog public/catalog-files reports/families-diff.md reports/reconcile-*.json
+          git commit -m "$TITLE" -m "Proposition automatique T14, run $RUN_URL"
+          # Branche glissante : régénérée depuis main, poussée seulement si main a avancé ou si la proposition
+          # relue (table, liste cible) change ; le catalogue resynchronisé, lui, change à chaque passage (syncedAt).
+          if git fetch -q origin "$BRANCH" 2>/dev/null \
+            && [ "$(git merge-base "origin/$BRANCH" origin/main)" = "$(git rev-parse origin/main)" ] \
+            && git diff --quiet "origin/$BRANCH" HEAD -- scripts/family-map.json data/target-families.json; then
+            echo "PR déjà à jour."
+          else
+            git push --force origin "$BRANCH"
+          fi
+          n=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh pr edit "$n" --title "$TITLE" --body-file "$RUNNER_TEMP/pr-body.md"
+          else gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/pr-body.md"; fi
+
+  rollback:
+    name: Roll back the catalog
+    if: github.event_name == 'workflow_dispatch' && inputs.rollback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Roll back to previous
+        id: rollback
+        env:
+          REASON: ${{ inputs.reason }}
+        run: node scripts/catalog-pipeline.ts rollback --reason "${REASON:-retour arrière manuel (workflow_dispatch)}" --summary-out "$RUNNER_TEMP/catalog-summary.md"
+
+      - name: Validate and build
+        run: |
+          pnpm catalog:validate
+          pnpm build
+
+      - name: Serve staging locally and smoke test it
+        shell: bash
+        run: |
+          nohup pnpm cf:staging > "$RUNNER_TEMP/staging.log" 2>&1 &
+          for _ in $(seq 1 60); do curl -fs -o /dev/null "$STAGING_LOCAL/" && break; sleep 1; done
+          node scripts/catalog-pipeline.ts smoke --url "$STAGING_LOCAL" --expect-repo
+
+      - name: Commit the rollback to main
+        shell: bash
+        env:
+          TO: ${{ steps.rollback.outputs.to_version }}
+          HASH: ${{ steps.rollback.outputs.hash }}
+          FROM: ${{ steps.rollback.outputs.from_hash }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A public/catalog public/catalog-files data/catalog-rejected.json reports/families-diff.md
+          git commit -m "revert(catalog): rollback to $TO (${HASH:7:12})" -m "Empreinte retirée : $FROM. Run $RUN_URL"
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
+
+      - name: Wait for production and smoke test it
+        run: node scripts/catalog-pipeline.ts smoke --url "$PRODUCTION_URL" --expect-repo --wait 900
+
+      - name: Upload the run log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalog-rollback-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/catalog-*.md
+            ${{ runner.temp }}/staging.log
+          retention-days: 30
+
+      - name: Open or update the failure issue
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create catalog-sync --color B60205 --description 'Workflow Catalog (T14)' 2>/dev/null || true
+          n=$(gh issue list --label catalog-sync --state open --json number --jq '.[0].number // empty')
+          msg="Retour arrière en échec : $RUN_URL. Le catalogue en ligne n'a pas changé."
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$msg"
+          else gh issue create --title 'Publication du catalogue en échec' --label catalog-sync --body "$msg"; fi
+
+  rehearsal:
+    name: Rehearsal on local staging
+    if: github.event_name == 'workflow_dispatch' && inputs.rehearsal && !inputs.rollback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: Rehearse (add, late skin lines, no-op, invalid set, 503, rollback)
+        run: pnpm catalog:rehearsal --e2e
+
+      - name: Report
+        if: always()
+        shell: bash
+        run: cat reports/catalog-rehearsal.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalog-rehearsal-${{ github.run_id }}
+          path: reports/catalog-rehearsal.md
+          retention-days: 30

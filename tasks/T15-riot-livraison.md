@@ -2,6 +2,8 @@
 
 **Dépend de :** T02, T14 · **Statut :** À faire · **Responsable :** Tristan
 
+> Note du 29/11 (T14) : la production existe déjà, avant l'enregistrement : Worker `lol-skins`, https://lol-skins.bluestarz.workers.dev, déployé par Cloudflare Workers Builds à chaque push sur `main`, avec `noindex` sur toutes les pages (accord de Tristan le 28/11 : en ligne, non annoncé). Le catalogue s'y publie seul (`docs/catalogue.md` §9). **Préalables T14 à faire par Tristan :** (1) Settings → Actions → General : « Read and write permissions » et « Allow GitHub Actions to create and approve pull requests » ; (2) vérifier qu'aucune protection de `main` ne refuse le push de `github-actions[bot]` ; (3) lancer une fois le workflow Catalog en `workflow_dispatch` avec `rehearsal = true`, puis avec `dry_run = true`, et archiver les deux runs ici ; (4) facultatif : secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` et variable `STAGING_URL` (staging distant), secret `CATALOG_BOT_TOKEN` (CI sur les PR de familles). Le domaine définitif de l'étape 5 se reporte dans la variable `PRODUCTION_URL`.
+
 ## Objectif
 Mettre en ligne publiquement en conformité avec les règles de Riot, puis suivre le produit patch après patch.
 

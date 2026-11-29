@@ -4,14 +4,14 @@ Site de fans **en anglais** pour classer les illustrations des skins de League o
 
 > Les docs et les tickets sont en français. Tout ce que voit le joueur (UI, aria, erreurs, métadonnées, mentions légales) est **en anglais**.
 
-## État au 28/11/2026
+## État au 29/11/2026
 
 | Élément | État |
 |---|---|
 | Maquettes et prototype | `design/claude/LEAGUE OF SKINS.html` (24 vues et prototype complet) : **le rendu fait foi**. Intention et écarts assumés dans `design/claude/design.md` (section « Mise en œuvre ») ; conformité vue par vue dans `reports/recette-visuelle.md` (T13) |
-| Dépôt React/TS/Vite | En place. T01 à T13 faits et vérifiés (`tasks/done/`), suite suivante : T14 |
-| Catalogue | Publié dans `public/catalog/16.23.1/` depuis Data Dragon et CommunityDragon (T05, T06) : 173 champions, 2 140 entrées, 202 familles dont 107 proposées (`scripts/family-map.json`, `data/target-families.json`). Synchro automatique planifiée **pas faite** (T14) |
-| CI et Cloudflare | Workflow `.github/workflows/ci.yml` et `wrangler.jsonc` (staging, production) configurés. **Aucun déploiement** (T14, T15), enregistrement Riot pas fait (T15) |
+| Dépôt React/TS/Vite | En place. T01 à T14 faits et vérifiés (`tasks/done/`), suite suivante : T15 |
+| Catalogue | Publié dans `public/catalog/<version>/` depuis Data Dragon et CommunityDragon (T05, T06) : 16.23.1 = 173 champions, 2 140 entrées, 202 familles dont 107 proposées (`scripts/family-map.json`, `data/target-families.json`). **Synchro automatique** toutes les 6 h (`.github/workflows/catalog.yml`, T14, `docs/catalogue.md` §9) : `github-actions[bot]` commite les nouveaux catalogues sur `main` (faire `git pull`) et ouvre les PR de familles sur `bot/catalog-families`. Les tests servent une copie figée (`tests/fixtures/catalog-16.23.1.json`) : ne jamais écrire en dur les totaux du catalogue publié |
+| CI et Cloudflare | `.github/workflows/ci.yml` (contrôles) et `catalog.yml` (catalogue, T14). **Production en ligne** : Worker `lol-skins`, https://lol-skins.bluestarz.workers.dev (`noindex`), déployé par Cloudflare Workers Builds **à chaque push sur `main`**. Staging : `wrangler dev --env staging` (local). Enregistrement Riot pas fait (T15) |
 
 ## Commandes
 
@@ -29,10 +29,15 @@ pnpm catalog:sync           # scripts/sync-catalog.ts → public/catalog/<versio
 pnpm catalog:validate       # schémas, unicité, une base par champion, écarts vs précédent
 pnpm catalog:check-families # 107 familles cibles (data/target-families.json)
 pnpm build                  # dist/ statique
-pnpm cf:check               # wrangler deploy --dry-run (staging, production)
+pnpm cf:check               # wrangler deploy --dry-run (production lol-skins, staging)
+pnpm cf:staging             # staging local : wrangler dev --env staging sur dist/ (port 8787, sans identifiants)
+pnpm catalog:pipeline plan  # T14 : synchro + décision (publish | catch-up | none | fail), --prod-url, --cache
+pnpm catalog:smoke --url <site> [--expect-repo] [--wait 900]   # contrôle d'un site servi
+pnpm catalog:rollback --reason "…"                             # rebascule vers previous (historique git)
+pnpm catalog:rehearsal [--e2e]  # répétition complète sur staging local → reports/catalog-rehearsal.md
 ```
 
-Pas encore de scripts de déploiement (T14, T15).
+Déploiement : un push sur `main` **est** un déploiement de production (Workers Builds).
 
 Node LTS (22.x), pnpm, versions verrouillées dans `package.json` et `pnpm-lock.yaml`.
 
@@ -59,9 +64,11 @@ src/
     app.css      # ajouts de l'application (dialogues natifs, glisser-déposer, mouvement réduit)
   theme/         # thème (clé séparée `league-of-skins:theme`, lue par le script inline d'index.html)
 scripts/
-  catalog/       # sync, build, validate, families, reconcile ; family-map.json, overrides.json
+  catalog/       # sync, build, validate, families, reconcile ; pipeline, proposals, scenarios (T14)
+  catalog-pipeline.ts, catalog-rehearsal.ts   # étapes du workflow Catalog, répétition (T14)
 public/catalog/  # catalogues construits, versionnés, + current.json (pointeur)
-tests/e2e/       # Playwright
+tests/e2e/       # Playwright (catalogue figé servi par défaut, E2E_CATALOG=live, E2E_BASE_URL)
+tests/fixtures/  # catalogue 16.23.1 figé (domaine, E2E, contrôles T06)
 ```
 
 Règles :

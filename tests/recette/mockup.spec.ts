@@ -6,6 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from '@playwright/test';
+import { LIVE_CATALOG, serveFrozenCatalog } from '../e2e/support/catalog.ts';
 import { VIEWS } from '../e2e/support/views.ts';
 import { unpackMockup } from './mockup.ts';
 
@@ -37,6 +38,8 @@ for (const view of VIEWS) {
       ...(view.width === 360 ? { isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : {}),
     });
     const page = await context.newPage();
+    // Même catalogue que les vues (figé, T14), sauf `E2E_CATALOG=live`.
+    if (!LIVE_CATALOG) await serveFrozenCatalog(page);
     await view.setup(page);
     await page.mouse.move(0, 0);
     await page.waitForFunction(() => [...document.images].every((img) => img.complete || !img.checkVisibility({ contentVisibilityAuto: true }) || img.getBoundingClientRect().top > innerHeight), undefined, { timeout: 30_000 });

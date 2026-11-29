@@ -3,6 +3,7 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import { LIVE_CATALOG, serveFrozenCatalog } from './catalog.ts';
 
 export { expect };
 export type { Locator, Page };
@@ -24,11 +25,15 @@ export const IMAGE_HOSTS = ['https://ddragon.leagueoflegends.com/cdn/img/**', 'h
 interface Fixtures {
   /** Bouchonne les illustrations distantes (activé par défaut). `test.use({ stubImages: false })` pour le vrai réseau. */
   stubImages: boolean;
+  /** Sert le catalogue figé de `tests/fixtures/` (activé sauf `E2E_CATALOG=live`, T14). */
+  frozenCatalog: boolean;
 }
 
 export const test = base.extend<Fixtures>({
   stubImages: [true, { option: true }],
-  page: async ({ page, stubImages }, use) => {
+  frozenCatalog: [!LIVE_CATALOG, { option: true }],
+  page: async ({ page, stubImages, frozenCatalog }, use) => {
+    if (frozenCatalog) await serveFrozenCatalog(page);
     if (stubImages) {
       for (const host of IMAGE_HOSTS) {
         await page.route(host, (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: PLACEHOLDER_SVG }));

@@ -5,10 +5,34 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import type { Catalog, Family, Manifest, Skin } from '../../../src/catalog/schema.ts';
 
-const read = (path: string): unknown => JSON.parse(readFileSync(new URL(`../../../public/catalog/${path}`, import.meta.url), 'utf8'));
+const read = (path: string): unknown => JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
 
-export const publishedManifest = (): Manifest => read('current.json') as Manifest;
-export const publishedCatalog = (): Catalog => read(`${publishedManifest().version}/catalog.json`) as Catalog;
+/**
+ * T14 — Catalogue des tests. Par défaut, un catalogue **figé** (16.23.1, `tests/fixtures/`) servi à la place du
+ * catalogue publié : la synchro automatique publie un nouveau patch sans rien changer aux tests, aux comptes
+ * attendus ni aux références visuelles. `E2E_CATALOG=live` (parcours @smoke de la publication) teste le
+ * catalogue réellement publié, y compris contre un site servi (`E2E_BASE_URL`).
+ */
+export const LIVE_CATALOG = process.env.E2E_CATALOG === 'live';
+const FROZEN = { manifest: 'tests/fixtures/manifest-16.23.1.json', catalog: 'tests/fixtures/catalog-16.23.1.json' };
+
+let manifestCache: Manifest | null = null;
+let catalogCache: Catalog | null = null;
+export const publishedManifest = (): Manifest =>
+  (manifestCache ??= read(LIVE_CATALOG ? 'public/catalog/current.json' : FROZEN.manifest) as Manifest);
+export const publishedCatalog = (): Catalog =>
+  structuredClone((catalogCache ??= read(LIVE_CATALOG ? `public/catalog/${publishedManifest().version}/catalog.json` : FROZEN.catalog) as Catalog));
+
+/** Totaux du catalogue servi aux tests (jamais en dur : ils changent à chaque patch en mode `live`). */
+export const catalogTotals = () => publishedManifest().totals;
+
+/** Sert le catalogue figé à la place du catalogue publié (fixture `frozenCatalog`, activée par défaut). */
+export async function serveFrozenCatalog(page: Page) {
+  const manifest = publishedManifest();
+  const catalog = publishedCatalog();
+  await page.route('**/catalog/current.json', (route) => route.fulfill({ json: manifest }));
+  await page.route('**/catalog-files/*.json', (route) => route.fulfill({ json: catalog }));
+}
 
 /** Sert `catalog` comme catalogue courant. `fileId` : 16 caractères hexadécimaux, distincts par catalogue. */
 export async function serveCatalog(page: Page, catalog: Catalog, fileId: string, manifest: Partial<Manifest> = {}) {

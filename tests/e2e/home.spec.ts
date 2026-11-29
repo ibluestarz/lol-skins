@@ -2,6 +2,10 @@
 /// <reference lib="dom" />
 import { axeBlocking, expect, type Page, test } from './support/index.ts';
 import { LEGAL_JIBBER_JABBER_NOTICE, RIOT_NOTICE, SOURCE_CREDITS } from '../../src/legal.ts';
+import { catalogTotals, publishedManifest } from './support/catalog.ts';
+
+/** Totaux du catalogue servi (figé par défaut, réel avec E2E_CATALOG=live) : jamais en dur (T14). */
+const TOTAL = catalogTotals();
 
 /** Ordre de lecture attendu (grande carte, 2 × 2, bandeau) et destination de chaque carte. */
 const CARDS = [
@@ -27,7 +31,7 @@ test.describe('home', () => {
     await expect(page).toHaveTitle('Choose a tier list — League of Skins');
     await expect(page.getByRole('heading', { level: 1, name: 'Choose a tier list' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'LEAGUE OF SKINS, back to home' })).toBeVisible();
-    await expect(page.getByText('173 champions · 2140 skins · 107 skin lines')).toBeVisible();
+    await expect(page.getByText(`${TOTAL.champions} champions · ${TOTAL.skins} skins · ${TOTAL.lines} skin lines`)).toBeVisible();
 
     const cards = modeCards(page);
     await expect(cards).toHaveCount(6);
@@ -38,6 +42,13 @@ test.describe('home', () => {
       await expect(cards.nth(i)).toHaveAttribute('href', card.href);
     }
     expect(errors).toEqual([]);
+  });
+
+  test('T14 step 7: the footer shows the catalog patch and when it was last updated', async ({ page }) => {
+    const m = publishedManifest();
+    const updated = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(m.syncedAt));
+    await page.goto('/');
+    await expect(page.locator('footer')).toContainText(`Catalog patch: ${m.version} · Last updated: ${updated}`);
   });
 
   test('every card is reachable with Tab and opens with Enter', async ({ page }) => {

@@ -64,30 +64,30 @@ Après la refonte et les icônes de rareté (27/11) :
 
 ### Correspondance avec les tests (T13, 28/11/2026)
 
-Les titres des tests reprennent ces numéros. Outils partagés : `tests/e2e/support/` (sélecteurs, actions, audit axe, catalogues de test). Les illustrations distantes sont bouchonnées par défaut : la CI ne dépend plus du réseau.
+Les titres des tests reprennent ces numéros. Outils partagés : `tests/e2e/support/` (sélecteurs, actions, audit axe, catalogues de test). Les illustrations distantes sont bouchonnées par défaut : la CI ne dépend plus du réseau. **T14** : les tests servent un catalogue figé (16.23.1, `tests/fixtures/`), pour qu'un patch publié automatiquement ne change ni les attentes ni les références visuelles ; `E2E_CATALOG=live` (parcours `@smoke` de la publication) teste le catalogue réellement publié, sans aucun compte en dur.
 
 | # | Test | Notes |
 |---|---|---|
 | E1 | `journeys.spec.ts` « E1 — Best, chained » (Hextech depuis la réserve → S → Crystal Rose depuis S → rechargement) ; `skin-picker.spec.ts` (Undo, Échap, galerie) | |
-| E2 | `journeys.spec.ts` « E2 — Full Collection » | Classés + réserve = 2140 |
+| E2 | `journeys.spec.ts` « E2 — Full Collection » | Classés + réserve = total du catalogue servi (2140 avec le catalogue figé) |
 | E3 | `selector.spec.ts` « E3 / E4 » (Swain + Fizz, recherche, retrait puis réajout) | |
 | E4 | `selector.spec.ts` « E4 — Single » (Fizz → Swain → Fizz) et « E4 — Skin Lines » (Star Guardian + PROJECT = 72, sans Program) | |
 | E5 | `editor.spec.ts` (clavier, Move to…, rang hors écran, focus, annonce, pas de défilement horizontal) | |
-| E6 | `persistence.spec.ts` « E6 — image unavailable » (404) et « E6 — storage unavailable » ; `editor.spec.ts` (« No matching results », catalogue en 503) | Bandeau des gammes en 503 : T14 (aucune source en direct côté site) |
-| E7 | `persistence.spec.ts` « E7 » : ajouté en réserve, **renommé à sa place sous son nouveau nom**, supprimé en « Unavailable entry », choix gardés | « Une synchro invalide laisse v2 servie » : T14 |
+| E6 | `persistence.spec.ts` « E6 — image unavailable » (404) et « E6 — storage unavailable » ; `editor.spec.ts` (« No matching results », catalogue en 503) ; `selector.spec.ts` « E6 — skin line source unavailable at sync time » (bandeau de la maquette, date de la dernière table vérifiée, liste utilisable, axe) et vue 23 de `visual.spec.ts` | T14 : le site ne lit aucune source de gammes en direct ; un 503 de `skinlines.json` à la synchro publie avec la dernière table vérifiée (`namesVerified: false`). Synchro : `sync.test.ts` (503 sur contenu inchangé = rien de republié ; sur nouveau contenu = publié avec repli) et étape 5 de `pnpm catalog:rehearsal` |
+| E7 | `persistence.spec.ts` « E7 » : ajouté en réserve, **renommé à sa place sous son nouveau nom**, supprimé en « Unavailable entry », choix gardés | « Une synchro invalide laisse v2 servie » (T14) : `sync.test.ts` (base manquante → `failed`, `current.json` et catalogue inchangés) et étape 4 de `pnpm catalog:rehearsal` (le staging sert toujours l'état précédent) |
 | E8 | `journeys.spec.ts` « E8 » : les 6 modes, desktop et mobile, retour par le nom du site, Dark → Light en cours de classement, rechargement, réouverture de chaque sélecteur | |
 | E9 | `mini-catalog.spec.ts` : famille A (5 champions, 12 skins) masquée, B (6) visible, K/DA épinglé, un skin dans B et K/DA compté une fois, mêmes cartes, compteur et brouillon dans les deux ordres | Seuil calculé à la construction : `scripts/catalog/families.test.ts` |
 | E11 | `pnpm catalog:check-families` | 107 familles (et non 106) |
 | E12 | `selector.spec.ts` « E12 » : Mythic → + Ultimate (union de 180, carte classée reprise, toast « New selection… ») → − Ultimate (retour au brouillon Mythic) | |
 | E13 | `selector.spec.ts` « Full + Rarity sort » | |
-| E10 | — | T14 |
+| E10 | `sync.test.ts` « E10 » (patch avec un skin sans gamme → publié ; gammes en retard → rattaché, même version ; rien → `unchanged` sans aucune requête d'image) ; `pipeline.test.ts` `decide` ; étapes 1 à 3 de `pnpm catalog:rehearsal` (deux déploiements puis zéro sur le staging local) | T14 |
 
 Autres contrôles automatiques de T13 :
 
 | Contrôle | Test | Projets |
 |---|---|---|
 | axe (WCAG 2.2 A/AA), 23 vues et états, deux thèmes : aucune violation sérieuse ou critique | `a11y.spec.ts` (+ audits ciblés des autres specs) | desktop-1440, mobile-360 |
-| Régression visuelle des 22 vues du canvas (1440 ou 360, thème de la maquette) | `visual.spec.ts`, références `tests/e2e/__screenshots__/` | desktop-1440, mobile-360 |
+| Régression visuelle des 23 vues du canvas (1440 ou 360, thème de la maquette ; la 23ᵉ, bandeau de repli des gammes, ajoutée en T14) | `visual.spec.ts`, références `tests/e2e/__screenshots__/` | desktop-1440, mobile-360 |
 | Arbre d'accessibilité (ce que lit un lecteur d'écran) : tableau, « Move to… », galerie, accueil | `aria.spec.ts` | desktop-1440 |
 | Parcours essentiels sur le moteur de Safari (`@smoke`) | 8 tests marqués `@smoke` | webkit-mobile (iPhone 13) |
 | Conformité à la maquette, vue par vue (vraies illustrations) | `pnpm recette:visual`, verdicts dans `reports/recette-visuelle.md` | hors CI (réseau) |
@@ -118,3 +118,4 @@ Ces passes ne s'automatisent pas. Elles sont **acceptées par écrit comme reste
 |---|---|---|---|---|
 | 2026-11-27 | prototype canvas | Claude (Node) | §0 OK | Visuel et tactile non testés |
 | 2026-11-28 | 16.23.1, commit T13 | Claude (Playwright : Chromium 1440 et 360, WebKit iPhone 13) | E1–E9, E11–E13 automatisés et verts ; axe : 0 violation sérieuse ou critique sur 23 vues × 2 thèmes × 2 tailles ; 22 vues du canvas relues contre la maquette (`reports/recette-visuelle.md`) | 7 écarts corrigés (report des rangs à la première ouverture, contraste « Current choice », nom des rangs de « Move to… », focus volé sur WebKit, double bouton d'effacement, ordre des pastilles, séparateurs de milliers). 3 écarts visuels acceptés (design.md). **Reste à faire, accepté par écrit** : §2.2 sur appareils réels (Tristan, avant T15). E10, et la partie synchro de E6 et E7 : T14 |
+| 2026-11-29 | 16.23.1, commit T14 | Claude (Vitest, Playwright, `pnpm catalog:rehearsal --e2e` sur `wrangler dev --env staging`) | E10 automatisé (unitaire et répétition : 2 déploiements puis 0) ; partie synchro de E6 (bandeau de la maquette, vue 23 en régression visuelle ; 503 sur contenu inchangé = rien de republié) et de E7 (jeu invalide refusé, staging inchangé) ; retour arrière rejoué, empreinte retirée jamais republiée ; 8 parcours `@smoke` verts contre le staging avec le catalogue réel (`reports/catalog-rehearsal.md`) | **Reste à faire** (Tristan, préalable de T15) : relancer la répétition sur GitHub (`workflow_dispatch`, `rehearsal`), puis un `dry_run` |

@@ -39,6 +39,8 @@ export interface FamiliesCheck {
   gaps: FamilyGap[];
   /** Écarts documentés qui ne se produisent plus : à retirer de la liste. */
   staleDocumented: { name: string; kind: GapKind }[];
+  /** Familles proposées hors liste cible, non documentées : non bloquantes, à ajouter par PR (T14). */
+  toAdd: string[];
   /** Les familles cibles, dans l'ordre de la liste, avec ce que le catalogue en dit. */
   rows: { name: string; family: Family | null }[];
   ok: boolean;
@@ -79,7 +81,9 @@ export function checkFamilies(catalog: Pick<Catalog, 'version' | 'families'>, ta
     gaps,
     staleDocumented,
     rows,
-    ok: gaps.every((g) => g.documented !== null),
+    toAdd: gaps.filter((g) => g.kind === 'extra' && !g.documented).map((g) => g.name),
+    // Seules une absence ou un passage sous le seuil bloquent (T14) ; « extra » est publiée puis proposée par PR.
+    ok: gaps.every((g) => g.documented !== null || g.kind === 'extra'),
   };
 }
 
@@ -101,7 +105,7 @@ export function renderFamiliesDiff(r: FamiliesCheck, target: TargetFamilies): st
     `| Présentes et proposées | ${r.listed} |`,
     `| Écarts | ${r.gaps.length} |`,
     `| Écarts non documentés | ${undocumented.length} |`,
-    `| Verdict | ${r.ok ? '✔ conforme' : '✘ écart non documenté'} |`,
+    `| Verdict | ${!r.ok ? '✘ écart non documenté' : r.toAdd.length ? `✔ conforme, ${r.toAdd.length} famille(s) à ajouter à la liste cible (PR)` : '✔ conforme'} |`,
     '',
     '## Écarts',
     '',
@@ -110,7 +114,7 @@ export function renderFamiliesDiff(r: FamiliesCheck, target: TargetFamilies): st
   else {
     out.push('| Famille | Écart | Skins | Champions | Justification |', '|---|---|---:|---:|---|');
     for (const g of r.gaps) {
-      out.push(`| ${esc(g.name)} | ${LABEL[g.kind]} | ${g.family?.skinCount ?? '—'} | ${g.family?.championCount ?? '—'} | ${g.documented ? `${esc(g.documented.reason)} (${esc(g.documented.source)})` : '**non documenté**'} |`);
+      out.push(`| ${esc(g.name)} | ${LABEL[g.kind]} | ${g.family?.skinCount ?? '—'} | ${g.family?.championCount ?? '—'} | ${g.documented ? `${esc(g.documented.reason)} (${esc(g.documented.source)})` : g.kind === 'extra' ? 'nouvelle au seuil : à ajouter à la liste cible (PR automatique, T14)' : '**non documenté**'} |`);
     }
     out.push('');
   }

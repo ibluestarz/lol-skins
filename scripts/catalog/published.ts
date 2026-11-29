@@ -30,6 +30,8 @@ export const OVERRIDES_PATH = 'scripts/overrides.json';
 export const FAMILY_MAP_PATH = 'scripts/family-map.json';
 export const TARGET_FAMILIES_PATH = 'data/target-families.json';
 export const FAMILIES_DIFF_PATH = 'reports/families-diff.md';
+/** T14 : empreintes retirées par un retour arrière, jamais republiées par la synchro. */
+export const REJECTED_PATH = 'data/catalog-rejected.json';
 export const reconcilePath = (version: string): string => `reports/reconcile-${version}.json`;
 export const FIXTURE_PATH = 'reports/rules-examples.json';
 export const reportPath = (version: string): string => `reports/sync-${version}.json`;
@@ -53,6 +55,23 @@ export async function readTextOrNull(path: string): Promise<string | null> {
 export async function readFixture(root: string): Promise<RulesFixture | null> {
   const text = await readTextOrNull(join(root, FIXTURE_PATH));
   return text === null ? null : RulesFixtureSchema.parse(JSON.parse(text));
+}
+
+export const RejectedSchema = z.strictObject({
+  $comment: z.string().optional(),
+  entries: z.array(z.strictObject({
+    contentHash: ContentHashSchema,
+    version: DdragonVersionSchema,
+    rejectedAt: z.iso.date(),
+    reason: z.string().min(1),
+  })),
+});
+export type Rejected = z.infer<typeof RejectedSchema>;
+
+/** `data/catalog-rejected.json` (absent = aucune empreinte retirée). */
+export async function readRejected(root: string): Promise<Rejected> {
+  const text = await readTextOrNull(join(root, REJECTED_PATH));
+  return text === null ? { entries: [] } : RejectedSchema.parse(JSON.parse(text));
 }
 
 /** Ce qu'on lit d'un catalogue publié sous un schéma antérieur : de quoi comparer et chaîner `previous`. */
@@ -117,7 +136,8 @@ export async function readPublished(root: string): Promise<PublishedState> {
     lines: catalog.families.filter((f) => f.listed).length,
   };
   if (JSON.stringify(manifest.totals) !== JSON.stringify(totals)) errors.push(`manifeste : totals ${JSON.stringify(manifest.totals)} ≠ catalogue ${JSON.stringify(totals)}`);
-  if (manifest.previous?.version === manifest.version) errors.push('manifeste : previous désigne la version courante');
+  // T14 : le précédent peut être de la même version (enrichissement tardif), jamais le catalogue courant lui-même.
+  if (manifest.previous?.contentHash === manifest.contentHash) errors.push('manifeste : previous désigne le catalogue courant');
   return errors.length ? { state: 'invalid', errors } : { state: 'ok', manifest, catalog, catalogText };
 }
 
@@ -159,7 +179,10 @@ export async function validatePublished(
   const warnings: string[] = [];
   let previous: PreviousCatalog | null = null;
   if (manifest.previous) {
-    const text = await readTextOrNull(join(root, catalogFile(manifest.previous.version)));
+    // T14 : le précédent peut être de la même version (enrichissement tardif) ; sa copie à empreinte est gardée
+    // par la synchro pour le retour arrière, la copie par version sert de repli (catalogues d'avant T14).
+    const text = (await readTextOrNull(join(root, PUBLIC_DIR, catalogFilePath(manifest.previous.contentHash))))
+      ?? (await readTextOrNull(join(root, catalogFile(manifest.previous.version))));
     if (text === null) {
       warnings.push(`catalogue précédent ${manifest.previous.version} non archivé : comparaison impossible`);
     } else {
@@ -201,6 +224,7 @@ export async function checkPublishedFamilies(root: string): Promise<{ check: Fam
   if (text === null) return { check: null, markdown: null, errors: [`${TARGET_FAMILIES_PATH} absent`] };
   const target = TargetFamiliesSchema.parse(JSON.parse(text));
   const check = checkFamilies(published.catalog, target);
-  const errors = check.gaps.filter((g) => !g.documented).map((g) => `famille « ${g.name} » : écart ${g.kind} non documenté`);
+  // T14 : une famille qui franchit le seuil (« extra ») n'est pas bloquante ; elle part en PR vers la liste cible.
+  const errors = check.gaps.filter((g) => !g.documented && g.kind !== 'extra').map((g) => `famille « ${g.name} » : écart ${g.kind} non documenté`);
   return { check, markdown: renderFamiliesDiff(check, target), errors };
 }

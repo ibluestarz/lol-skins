@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { editPath, readScopeParam, scopeSegment } from '../app/scopeUrl.ts';
 import { imageUrl } from '../catalog/images.ts';
 import { RARITIES } from '../catalog/schema.ts';
+import { useCatalogInfo } from '../data/catalog.ts';
+import { formatDate } from '../ui/format.ts';
 import { CatalogGate } from '../data/CatalogGate.tsx';
 import { SelectorSkeleton } from '../pages/skeletons.tsx';
 import { type Catalog, draftKey, parseDraftKey, scopeStats, tryCanonicalize } from '../domain/index.ts';
@@ -71,6 +73,7 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [refused, setRefused] = useState(false);
+  const info = useCatalogInfo();
   const searchRef = useRef<HTMLInputElement>(null);
   const draftKeys = useDraftKeys();
 
@@ -240,6 +243,14 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
           )}
           {!sourceMissing && shownRows.length === 0 && <p className="los-note">No matching results.</p>}
           {copy.note && <p className="los-note">{copy.note}</p>}
+          {/* T14 (E6, maquette « State — skin line source unavailable ») : publié avec la dernière table vérifiée. */}
+          {m === 'lines' && info && !info.namesVerified && (
+            <div className="los-banner los-banner-in" role="status">
+              <span>
+                Skin line source unavailable. Using the last verified mapping from {formatDate(info.mapValidatedAt)}. Other tier lists are not affected.
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="los-panel">

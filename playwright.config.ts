@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
 const isCI = Boolean(process.env.CI);
+/** T14 : parcours @smoke contre un site déjà servi (staging local `wrangler dev`, production), sans serveur local. */
+const remote = process.env.E2E_BASE_URL;
 
 /**
  * Les E2E visent le build de production (`vite preview`), pas le serveur de dev :
@@ -19,7 +21,7 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}-{projectName}-{platform}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, threshold: 0.2 } },
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: remote ?? `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -46,10 +48,14 @@ export default defineConfig({
       use: { ...devices['iPhone 13'] },
     },
   ],
-  webServer: {
-    command: 'pnpm build && pnpm preview',
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !isCI,
-    timeout: 120_000,
-  },
+  ...(remote
+    ? {}
+    : {
+        webServer: {
+          command: 'pnpm build && pnpm preview',
+          url: `http://localhost:${PORT}`,
+          reuseExistingServer: !isCI,
+          timeout: 120_000,
+        },
+      }),
 });

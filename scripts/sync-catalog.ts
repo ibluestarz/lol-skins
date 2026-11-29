@@ -2,13 +2,17 @@
 // T05 — `pnpm catalog:sync` : synchronise le catalogue depuis Data Dragon (docs/catalogue.md).
 //
 // Usage :
-//   node scripts/sync-catalog.ts [--version 16.23.1] [--cache <dir>] [--concurrency 6]
+//   node scripts/sync-catalog.ts [--version 16.23.1] [--cache <dir>] [--concurrency 6] [--scenario <spec>]
 //
-// Sans --version, fige `versions[0]`. Code de sortie : 0 si publié ou inchangé, 1 sinon
+// `--scenario` (T14, répétition) transforme les sources lues : `drop-skin:<id>`, `strip-lines:<id>`,
+// `drop-base:<alias>`, `skinlines-503`, séparés par des virgules (scripts/catalog/scenarios.ts).
+//
+// Sans --version, fige `versions[0]`. Code de sortie : 0 si publié, inchangé ou retiré (T14), 1 sinon
 // (le catalogue publié n'est alors pas modifié ; détail dans reports/sync-{version}.json).
 
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseScenarios, scenarioTransform } from './catalog/scenarios.ts';
 import { syncCatalog } from './catalog/sync.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,7 +31,9 @@ if (!Number.isInteger(concurrency) || concurrency < 1) {
   process.exit(2);
 }
 
+const transform = scenarioTransform(parseScenarios(opt('scenario')));
 const result = await syncCatalog({
+  ...(transform ? { transformSource: transform } : {}),
   root: ROOT,
   fetch: (url, init) => fetch(url, init),
   ...(version ? { version } : {}),

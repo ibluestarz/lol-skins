@@ -21,6 +21,10 @@ import {
   toast,
   unranked,
 } from './support/index.ts';
+import { catalogTotals } from './support/catalog.ts';
+
+/** Totaux du catalogue servi (figé par défaut, réel avec E2E_CATALOG=live) : jamais en dur (T14). */
+const TOTAL = catalogTotals();
 
 const SWAIN = 50;
 const FIZZ = 105;
@@ -80,9 +84,9 @@ test.describe('E1 — Best, chained', () => {
 });
 
 test.describe('E2 — Full Collection', () => {
-  test('Swain Hextech in S and Swain Tyrant in C: two Swain cards in two tiers; ranked + unranked = 2140', async ({ page }) => {
+  test('Swain Hextech in S and Swain Tyrant in C: two Swain cards in two tiers; ranked + unranked = every entry', async ({ page }) => {
     await openEditor(page, '/edit/full');
-    await expect(unranked(page)).toHaveText('2140 cards');
+    await expect(unranked(page)).toHaveText(`${TOTAL.skins} cards`);
     await poolSearch(page).fill('swain');
     await expect(poolCards(page)).toHaveCount(11);
     await moveWithDialog(page, cardOf(page, HEXTECH_SWAIN), 'S');
@@ -95,9 +99,9 @@ test.describe('E2 — Full Collection', () => {
 
     // Sans filtre : classés + réserve = total du périmètre.
     await poolSearch(page).fill('');
-    await expect(unranked(page)).toHaveText('2138 cards');
+    await expect(unranked(page)).toHaveText(`${TOTAL.skins - 2} cards`);
     const ranked = await page.locator('.los-tier [data-card-key]').count();
-    expect(ranked + 2138).toBe(2140);
+    expect(ranked + TOTAL.skins - 2).toBe(TOTAL.skins);
   });
 });
 

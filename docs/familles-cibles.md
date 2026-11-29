@@ -83,7 +83,9 @@ Le ticket citait une liste de 106 familles dans `data/target-families.json` et `
 | `unlisted` | famille présente, mais sous le seuil et non `pinned` |
 | `extra` | famille proposée absente de la liste |
 
-Un écart accepté s'inscrit dans `documentedGaps`, avec sa raison et sa source. Tout écart non documenté fait échouer la commande (code 1). On ne retouche jamais la table pour coller à la liste : on corrige la table si elle est fausse (preuve par ID), sinon on documente l'écart. La CI vérifie aussi que `reports/families-diff.md` versionné est à jour.
+Un écart accepté s'inscrit dans `documentedGaps`, avec sa raison et sa source. On ne retouche jamais la table pour coller à la liste : on corrige la table si elle est fausse (preuve par ID), sinon on documente l'écart. La CI vérifie aussi que `reports/families-diff.md` versionné est à jour.
+
+**T14 :** seuls `missing` et `unlisted` non documentés font échouer la commande (code 1), et bloquent aussi la publication dans la synchro (garde-fou du ticket : une famille attendue qui disparaît ou passe sous le seuil). Un `extra` non documenté (une famille qui atteint 6 champions à un nouveau patch) est publié, signalé « à ajouter à la liste cible » dans le rapport, et ajouté à `data/target-families.json` par la PR automatique (`docs/catalogue.md` §9.3). Les comptes de champions vivent dans `reports/families-diff.md`, régénéré et commité à chaque publication : la liste cible ne porte que des noms.
 
 ## 5. Rapprochement et repli
 
@@ -112,7 +114,7 @@ En 16.23, tout ce qui demanderait une action est vide. Restent des éléments ju
 }
 ```
 
-`namesVerified: false` veut dire que `skinlines.json` était indisponible. `coverage < 1` veut dire que des skins portent une ligne que la table ne connaît pas encore : ces skins restent dans tous les modes, et seule leur famille manque jusqu'à la PR qui ajoute la ligne (T14).
+`namesVerified: false` veut dire que `skinlines.json` était indisponible. `coverage < 1` veut dire que des skins portent une ligne que la table ne connaît pas encore : ces skins restent dans tous les modes, et seule leur famille manque jusqu'à la PR qui ajoute la ligne (T14, `docs/catalogue.md` §9.3). Côté site, `namesVerified: false` affiche dans le sélecteur Skin Lines le bandeau de la maquette (« State — skin line source unavailable ») : « Skin line source unavailable. Using the last verified mapping from <mapValidatedAt>. Other tier lists are not affected. » Une panne de `skinlines.json` sur un contenu inchangé ne republie rien : le bandeau n'apparaît que si un nouveau contenu a dû être publié pendant la panne.
 
 ## 6. Contrôles manuels (16.23.1)
 

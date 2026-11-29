@@ -37,6 +37,12 @@ export interface CatalogInfo {
   readonly skins: number;
   /** Gammes proposées dans le sélecteur Skin Lines (au-dessus du seuil, ou épinglées). */
   readonly listedLines: number;
+  /**
+   * T14 (E6) : `false` si la source des gammes (skinlines.json) était indisponible à la synchro ; le catalogue
+   * a été publié avec la dernière table vérifiée, datée de `mapValidatedAt`.
+   */
+  readonly namesVerified: boolean;
+  readonly mapValidatedAt: string;
 }
 
 let manifestPending: Promise<Manifest> | null = null;
@@ -74,6 +80,8 @@ const toInfo = (m: Manifest): CatalogInfo => ({
   champions: m.totals.champions,
   skins: m.totals.skins,
   listedLines: m.totals.lines,
+  namesVerified: m.familiesCoverage.namesVerified,
+  mapValidatedAt: m.familiesCoverage.mapValidatedAt,
 });
 
 /** Manifeste embarqué au build : la pastille, le pied de page et l'accueil s'affichent sans attendre le réseau. */

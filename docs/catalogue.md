@@ -37,7 +37,7 @@ Cache (`public/_headers`, T12) : `/catalog/*` (dont `current.json`) est servi av
 | `path` | `/catalog-files/0cf65bb385675065.json` | Copie à empreinte servie à l'application (`catalogFilePath(contentHash)`, T12) |
 | `totals` | `{ champions, skins, bases, lines }` | Contrôle rapide ; `skins` compte toutes les entrées, bases comprises ; `lines` = gammes proposées (`listed`). L'accueil et le pied de page lisent ces chiffres sans charger le catalogue (T12) |
 | `familiesCoverage` | `{ mapValidatedAt, mapPatch, namesVerified, nonBaseSkins, mappedSkins, coverage, unknownLines }` | Fraîcheur de la table des familles et part des skins hors base dont toutes les lignes sont connues (`docs/familles-cibles.md` §5). **Hors empreinte** |
-| `previous` | `{ version, contentHash }` ou `null` | Dernier catalogue publié d'une **autre** version (retour arrière T14) |
+| `previous` | `{ version, contentHash }` ou `null` | Catalogue servi juste avant celui-ci, **même à version égale** (gammes en retard) : cible du retour arrière (T14). Sa copie à empreinte est gardée |
 
 ### 2.2 `catalog.json`
 
@@ -130,6 +130,7 @@ pnpm catalog:sync --cache .cache/dd    # réutilise les JSON déjà télécharg�
 pnpm catalog:validate                  # hors ligne
 pnpm catalog:validate --images 40      # + HEAD sur 40 entrées (Swain, Fizz, correctifs, puis réparties)
 pnpm catalog:check-families            # hors ligne : familles proposées contre data/target-families.json
+pnpm catalog:sync --scenario drop-skin:50011,skinlines-503   # T14 : répétition (sources transformées, §9)
 ```
 
 Étapes de `syncCatalog` (`scripts/catalog/sync.ts`) :
@@ -137,18 +138,18 @@ pnpm catalog:check-families            # hors ligne : familles proposées contre
 1. **Version** : `versions.json`, puis `versions[0]` ou `--version`, qui doit y figurer. `cdragonPatch = major.minor`.
 2. **Sources** : `championFull.json` et `champion.json` (même version et même liste de champions, sinon échec) ; CommunityDragon `{patch}/…/skins.json`, au chemin explicite, jamais `latest` : un patch absent fait échouer la synchro (gaps G09). CommunityDragon `{patch}/…/skinlines.json` (noms des lignes) : s'il manque, la synchro continue avec les noms de la table et `familiesCoverage.namesVerified: false` (T06 étape 5). Jamais `data/*/mode/` (gaps G06). `championFull.json` tient tous les skins en une requête, au lieu de 173 fiches.
 3. **Construction** : entrées retenues (§3), `id` en entier, base « Base skin », correctifs appliqués, rareté et familles (`scripts/catalog/families.ts`), tri, empreinte. Écrit `reports/reconcile-{version}.json`.
-4. **Images** : un HEAD sur **chaque** URL (loading et splash, plus l'URL standard de chaque correctif pour repérer ceux qui sont devenus inutiles), soit 4 287 requêtes en 16.23.1, environ 5 minutes. Seul un 200 est accepté.
-5. **Validation** (§3) contre le catalogue publié et la fixture T01.
-6. **Publication** : catalogue puis `current.json`, chacun écrit dans un fichier temporaire puis renommé.
+4. **Validation** (§3) contre le catalogue publié et la fixture T01, puis **garde des familles** (T14) contre `data/target-families.json` : une famille attendue absente ou sous le seuil (écart non documenté) fait échouer ; une famille qui franchit le seuil hors liste avertit (proposée par PR). Ensuite seulement : contenu identique → `unchanged` ; empreinte inscrite dans `data/catalog-rejected.json` → `rejected`. Ces deux issues s'arrêtent **avant les images**.
+5. **Images** : un HEAD sur **chaque** URL (loading et splash, plus l'URL standard de chaque correctif pour repérer ceux qui sont devenus inutiles), soit 4 287 requêtes en 16.23.1, environ 1 à 5 minutes. Seul un 200 est accepté.
+6. **Publication** : catalogue, copie à empreinte, puis `current.json`, chacun écrit dans un fichier temporaire puis renommé.
 
 Réseau (`scripts/catalog/net.ts`) : 6 requêtes simultanées, délai d'attente de 30 s, 4 tentatives avec reprise exponentielle (0,5 s, 1 s, 2 s) sur erreur réseau, 408, 429 et 5xx. Un 403 ou un 404 est définitif. Agent `league-of-skins-catalog/1.0`, aucune donnée personnelle.
 
 Garanties :
 
 - **Échec sans effet** : la moindre erreur (source, image, validation) écrit `reports/sync-{version}.json` avec `status: "failed"` et ses `errors`, sort en code 1, et ne touche pas `public/catalog/`.
-- **Idempotence** : même version, même contenu et même `familiesCoverage` donnent `status: "unchanged"`, sans réécriture (pas de `syncedAt` neuf, pas de diff git). Seuls les journaux sont réécrits.
+- **Idempotence** : même version, même contenu et même `familiesCoverage` donnent `status: "unchanged"`, sans réécriture (pas de `syncedAt` neuf, pas de diff git) et sans requête d'image. Seuls les journaux sont réécrits. Même contenu mais `skinlines.json` indisponible : `unchanged` aussi, l'état vérifié publié est gardé (le bandeau de repli ne clignote pas d'un passage à l'autre).
 - **Changement de schéma** : un catalogue publié sous un schéma antérieur (v1 avant T06) est lu sans validation stricte, pour la comparaison et la chaîne `previous`, puis remplacé. `catalog:validate` le refuse tant qu'il n'est pas resynchronisé.
-- **Retour arrière** : une nouvelle version garde l'ancienne dans `previous` et sur disque. Une resynchro de la même version garde le `previous` existant.
+- **Retour arrière** : chaque publication garde le catalogue qu'elle remplace dans `previous` (même à version égale) et sa copie à empreinte sur disque ; les catalogues par version restent archivés. Une empreinte retirée par un retour arrière n'est jamais republiée (`rejected`, §9).
 
 ## 6. Correctifs sourcés (`scripts/overrides.json`)
 
@@ -188,4 +189,63 @@ Une base a `rarityId: null`. Une valeur inconnue donne `null` et une entrée de 
 - **T06** (fait) : `rarityId`, `familyIds`, `families[]` et `familiesCoverage`, schéma 2, catalogue régénéré (44 Ko en gzip).
 - **T07** : `Catalog`, `Champion` et `Skin` viennent de `src/catalog/schema.ts`.
 - **T12** (fait) : `current.json` (préchargé par `index.html`, et embarqué au build comme valeur initiale), puis la copie à empreinte `immutable` (44 Ko en gzip) seulement dans l'éditeur et les sélecteurs ; l'accueil n'en charge aucune. Mesures : `reports/perf.md`.
-- **T14** : `syncCatalog` est réutilisable tel quel. `status` vaut `unchanged` si rien n'a changé, et `previous` sert au retour arrière. Le journal se publie en artefact.
+- **T14** (fait) : publication automatique, §9.
+
+## 9. Publication automatique (T14)
+
+Workflow `.github/workflows/catalog.yml`, étapes dans `scripts/catalog-pipeline.ts` (`plan`, `smoke`, `rollback`, `propose-families`) et logique testée dans `scripts/catalog/pipeline.ts`, `proposals.ts` et `scenarios.ts`.
+
+### 9.1 Où vit la production
+
+Production = Worker `lol-skins` (https://lol-skins.bluestarz.workers.dev, `noindex` jusqu'à T15), construit et déployé par **Cloudflare Workers Builds à chaque push sur `main`**. Le catalogue étant versionné dans git (§1), publier un catalogue revient à le commiter sur `main` ; l'historique git est aussi l'archive du retour arrière.
+
+### 9.2 Un passage
+
+Déclencheurs : `schedule` toutes les 6 heures, `workflow_dispatch`, et un push sur `main` qui touche `scripts/family-map.json`, `scripts/overrides.json` ou `data/target-families.json` (fusion d'une PR de familles). `concurrency: catalog-publish`, jamais annulé en cours.
+
+1. **Plan** : synchro (§5) avec un cache propre au passage, lecture de `current.json` en production, décision `decide()` :
+
+   | Synchro | Production | Action |
+   |---|---|---|
+   | `failed` | — | `fail` : rien n'est publié, la production reste servie, issue |
+   | `published` | — | `publish` |
+   | `unchanged` ou `rejected` | sert l'empreinte de `main` | `none` (cas courant : aucune image interrogée, une minute) |
+   | `unchanged` ou `rejected` | autre empreinte depuis plus de 30 min | `catch-up` (déploiement manqué) |
+   | `unchanged` ou `rejected` | injoignable | `none`, avec avertissement |
+
+2. **Porte** (`publish`, `catch-up`) : `catalog:validate`, `catalog:check-families`, tests unitaires, build, **staging local** `wrangler dev --env staging` (configuration du Worker et `_headers` de Cloudflare, sans identifiants), `smoke` (manifeste et catalogue au schéma, empreinte recalculée, totaux, `/` et `/edit/full`, `Cache-Control`, `noindex`), puis les E2E `@smoke` (desktop, mobile, WebKit) **sur le catalogue réel** servi par ce staging (`E2E_BASE_URL`, `E2E_CATALOG=live`). Avec les secrets Cloudflare : déploiement et contrôle de `lol-skins-staging` en plus.
+3. **Production** : commit `chore(catalog): publish <version> (<empreinte>)` par `github-actions[bot]` (catalogue, copie à empreinte, `reports/families-diff.md`, journaux de synchro et de rapprochement), push avec reprise, puis attente jusqu'à ce que la production serve la nouvelle empreinte (15 min au plus) et `smoke`. `catch-up` : `wrangler deploy` si les secrets existent, sinon échec explicite (relancer le build dans Cloudflare).
+4. **Bilan** : résumé du passage dans la page du run. Succès → l'issue `catalog-sync` ouverte est fermée. Échec → journal en artefact (30 jours), issue `catalog-sync` ouverte ou complétée d'un commentaire. Le passage suivant réessaie, avec les mêmes entrées, la même sortie et la même empreinte.
+
+`dry_run` exécute tout sauf le commit, la PR et l'issue.
+
+### 9.3 Nouveaux skins, nouvelles gammes
+
+- **Nouveaux skins et champions** : publiés sans saisie. Ils arrivent dans la réserve des brouillons concernés (`src/domain/migrate.ts`) ; compteurs et seuils sont recalculés.
+- **Gammes en retard** (`skinLines` encore vide dans CommunityDragon) : le skin est publié sans famille, puis rattaché au passage suivant, à version égale (`previous` = le catalogue sans gamme).
+- **Ligne CommunityDragon inconnue** de `scripts/family-map.json` : ses skins sont publiés tout de suite sans cette famille (couverture < 1, avertissement), et le job `families-pr` ouvre ou met à jour la PR de la branche glissante `bot/catalog-families` :
+  - même nom de base qu'une famille (`baseName` : sans accents, casse, sous-titre, année, saison, chiffre romain ni numéro, comparé au nom de la famille et aux noms de ses lignes) → la ligne est ajoutée aux `lines` de cette famille ;
+  - sinon → nouvelle famille au nom de `skinlines.json`, identifiant proposé (`slugify`, suffixé de la ligne en cas de collision), à confirmer avant fusion : c'est une clé de brouillon ;
+  - toute famille proposée (≥ 6 champions) absente de `data/target-families.json` y est ajoutée dans la même PR.
+
+  La PR porte la table, la liste, le catalogue resynchronisé et `reports/families-diff.md` : ses contrôles (validation, familles, tests unitaires) tournent dans le job, car une PR ouverte par `GITHUB_TOKEN` ne déclenche pas la CI. Sa fusion déclenche une publication. Une PR non relue ne bloque rien.
+- **Garde-fous** : une famille attendue qui disparaît ou passe sous le seuil bloque la publication (§5, étape 4).
+
+### 9.4 Retour arrière
+
+`workflow_dispatch` avec `rollback = true` et une raison : `rollbackCatalog` cherche dans l'historique de `current.json` le commit qui publiait `previous`, remet `public/catalog/` et `public/catalog-files/` à l'octet près (objets git lus tels quels, sans conversion de fin de ligne), inscrit l'empreinte retirée dans `data/catalog-rejected.json`, puis : validation, build, staging local et `smoke`, commit `revert(catalog): …`, attente et contrôle de la production. Le passage planifié suivant reconstruit la même empreinte et s'arrête en `rejected`. Pour la republier une fois la source corrigée : retirer l'entrée de `data/catalog-rejected.json` par une PR.
+
+### 9.5 Répétition
+
+`pnpm catalog:rehearsal [--e2e]` (et `workflow_dispatch` avec `rehearsal = true`) rejoue toute la chaîne dans une copie isolée, sur les vraies sources transformées par les scénarios (`drop-skin`, `strip-lines`, `drop-base`, `skinlines-503`), avec un staging local par étape : départ, patch avec gammes en retard, rattachement, passage sans changement (E10 : deux déploiements puis zéro), jeu invalide (E7), `skinlines.json` en 503 (E6), retour arrière, passage retiré. Compte rendu : `reports/catalog-rehearsal.md`.
+
+### 9.6 Réglages du dépôt
+
+| Réglage | Où | Requis |
+|---|---|---|
+| « Read and write permissions » et « Allow GitHub Actions to create and approve pull requests » | Settings → Actions → General → Workflow permissions | Oui (commit du catalogue, PR des familles, issues) |
+| Pas de protection de `main` qui refuse le push de `github-actions[bot]` | Settings → Branches / Rulesets | Oui |
+| Variable `PRODUCTION_URL` | Settings → Secrets and variables → Actions → Variables | Non (défaut : https://lol-skins.bluestarz.workers.dev) |
+| Secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts : Edit) et `CLOUDFLARE_ACCOUNT_ID`, variable `STAGING_URL` | idem | Non : staging distant et rattrapage direct |
+| Secret `CATALOG_BOT_TOKEN` (jeton à portée `contents` + `pull-requests`) | idem | Non : pour que les PR de familles déclenchent la CI |
+

@@ -3,8 +3,12 @@
 // et reports/reconcile-{version}.json.
 //
 // Publication atomique : rien n'est écrit dans public/catalog/ tant que la construction,
-// les images (HEAD de chaque URL) et la validation ne sont pas vertes. Le manifeste est
-// écrit en dernier, par renommage. Un échec laisse le catalogue publié intact.
+// la validation, la garde des familles et les images (HEAD de chaque URL) ne sont pas vertes.
+// Le manifeste est écrit en dernier, par renommage. Un échec laisse le catalogue publié intact.
+//
+// T14 : la comparaison au catalogue publié précède les images. Un passage sans changement
+// (cas courant, quatre fois par jour) s'arrête avant les 4 300 HEAD. Une empreinte retirée
+// par un retour arrière (data/catalog-rejected.json) n'est jamais republiée.
 
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -19,6 +23,7 @@ import {
 } from '../../src/catalog/schema.ts';
 import { buildCatalog, VersionsSchema } from './build.ts';
 import { FamilyMapSchema, reconcileWarnings } from './families.ts';
+import { TargetFamiliesSchema, checkFamilies } from './families-check.ts';
 import type { BuildStats } from './build.ts';
 import { formatRecords } from './canonical-json.ts';
 import { type FetchLike, type NetOptions, getJson, headStatus, pool } from './net.ts';
@@ -29,8 +34,11 @@ import {
   OVERRIDES_PATH,
   PUBLIC_DIR,
   catalogFile,
+  REJECTED_PATH,
+  TARGET_FAMILIES_PATH,
   readFixture,
   readPublished,
+  readRejected,
   readTextOrNull,
   reconcilePath,
   reportPath,
@@ -57,9 +65,17 @@ export interface SyncOptions {
   now?: () => Date;
   net?: Partial<Omit<NetOptions, 'fetch'>>;
   log?: (line: string) => void;
+  /**
+   * Transformation des sources après lecture (et après le cache, qui reste intact) : scénarios de
+   * répétition T14 (`scripts/catalog/scenarios.ts`). Lever une erreur simule une source indisponible.
+   */
+  transformSource?: ((name: SourceName, json: unknown) => unknown) | undefined;
 }
 
-export type SyncStatus = 'published' | 'unchanged' | 'failed';
+export type SourceName = 'championFull' | 'champion' | 'cdSkins' | 'cdSkinlines';
+
+/** `rejected` (T14) : l'empreinte construite a été retirée par un retour arrière ; rien n'est écrit. */
+export type SyncStatus = 'published' | 'unchanged' | 'rejected' | 'failed';
 
 export interface SyncReport {
   generatedBy: 'scripts/sync-catalog.ts';
@@ -154,15 +170,16 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
     return { status, report, reportFile: file };
   };
 
-  const loadJson = async (name: string, url: string, version: string): Promise<unknown> => {
+  const loadJson = async (name: SourceName, url: string, version: string): Promise<unknown> => {
     const file = opts.cacheDir ? join(opts.cacheDir, `${name}-${version}.json`) : null;
-    if (file) {
-      const cached = await readTextOrNull(file);
-      if (cached !== null) return JSON.parse(cached) as unknown;
+    let json: unknown;
+    const cached = file ? await readTextOrNull(file) : null;
+    if (cached !== null) json = JSON.parse(cached) as unknown;
+    else {
+      json = await getJson(url, net);
+      if (file) await writeAtomic(file, JSON.stringify(json));
     }
-    const json = await getJson(url, net);
-    if (file) await writeAtomic(file, JSON.stringify(json));
-    return json;
+    return opts.transformSource ? opts.transformSource(name, json) : json;
   };
 
   try {
@@ -231,7 +248,53 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
     log(`${catalog.families.length} familles, ${catalog.families.filter((f) => f.listed).length} proposées, couverture ${(built.coverage.coverage * 100).toFixed(2)} %`);
     phase('build');
 
-    // 4 bis. Images : HEAD de chaque URL générée (gaps G11) --------------------
+    // 4. Validation, garde des familles et comparaison au catalogue publié -----
+    const published = await readPublished(opts.root);
+    if (published.state === 'invalid') report.errors.push(...published.errors.map((e) => `catalogue publié illisible : ${e}`));
+    const prev = published.state === 'ok' ? published : null;
+    // Catalogue publié sous un schéma antérieur (ex. v1 avant T06) : comparé par ses IDs, puis remplacé.
+    const older = published.state === 'outdated' ? published : null;
+    if (older) report.warnings.push(`catalogue publié au schéma ${older.schemaVersion} : remplacé par le schéma ${catalog.schemaVersion}`);
+    const validation = validateCatalog(catalog, { previous: prev?.catalog ?? older?.catalog ?? null, fixture: await readFixture(opts.root) });
+    report.errors.push(...validation.errors);
+    report.warnings.push(...validation.warnings);
+    report.diff = validation.diff;
+
+    // Garde T14 : une famille attendue qui disparaît ou passe sous le seuil bloque la publication.
+    // Une famille qui franchit le seuil (« extra ») est publiée et proposée par PR à la liste cible.
+    const targetText = await readTextOrNull(join(opts.root, TARGET_FAMILIES_PATH));
+    if (targetText !== null) {
+      const check = checkFamilies(catalog, TargetFamiliesSchema.parse(JSON.parse(targetText)));
+      for (const g of check.gaps.filter((x) => !x.documented)) {
+        if (g.kind === 'extra') report.warnings.push(`famille « ${g.name} » proposée (${g.family?.championCount ?? '?'} champions) mais absente de ${TARGET_FAMILIES_PATH} : à ajouter par PR`);
+        else report.errors.push(`famille attendue « ${g.name} » ${g.kind === 'missing' ? 'absente du catalogue' : `sous le seuil (${g.family?.championCount ?? '?'} champions)`} : publication bloquée (${TARGET_FAMILIES_PATH})`);
+      }
+    }
+    phase('validate');
+
+    const catalogText = formatRecords(catalog);
+    const sameContent = prev?.manifest.version === version
+      && prev.manifest.contentHash === catalog.contentHash
+      && prev.catalogText === catalogText
+      && (await readTextOrNull(join(opts.root, catalogFile(version)))) === catalogText;
+    if (!report.errors.length && sameContent) {
+      // skinlines.json indisponible mais contenu identique : on garde l'état vérifié publié, sans bandeau de repli.
+      const coverageSame = JSON.stringify(prev.manifest.familiesCoverage) === JSON.stringify(built.coverage);
+      if (coverageSame || !built.coverage.namesVerified) {
+        if (!coverageSame) report.warnings.push('skinlines.json indisponible, contenu inchangé : le catalogue publié (noms vérifiés) est gardé');
+        log(`inchangé : ${version} ${catalog.contentHash}`);
+        return await finish('unchanged');
+      }
+    }
+    const rejected = await readRejected(opts.root);
+    const rejection = rejected.entries.find((e) => e.contentHash === catalog.contentHash);
+    if (!report.errors.length && rejection && !sameContent) {
+      report.warnings.push(`empreinte ${catalog.contentHash} retirée le ${rejection.rejectedAt} (${rejection.reason}) : non republiée (${REJECTED_PATH})`);
+      log(`retirée : ${version} ${catalog.contentHash}`);
+      return await finish('rejected');
+    }
+
+    // 5. Images : HEAD de chaque URL générée (gaps G11) -----------------------
     const champion = new Map(catalog.champions.map((c) => [c.id, c]));
     interface Job { skinId: number; kind: ImageKind; url: string; standardUrl: string | null }
     const jobs: Job[] = catalog.skins.flatMap((s) => IMAGE_KINDS.map((kind): Job => {
@@ -262,40 +325,19 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
     };
     phase('images');
 
-    // 5. Validation et comparaison au catalogue publié -------------------------
-    const published = await readPublished(opts.root);
-    if (published.state === 'invalid') report.errors.push(...published.errors.map((e) => `catalogue publié illisible : ${e}`));
-    const prev = published.state === 'ok' ? published : null;
-    // Catalogue publié sous un schéma antérieur (ex. v1 avant T06) : comparé par ses IDs, puis remplacé.
-    const older = published.state === 'outdated' ? published : null;
-    if (older) report.warnings.push(`catalogue publié au schéma ${older.schemaVersion} : remplacé par le schéma ${catalog.schemaVersion}`);
-    const prevManifest = prev?.manifest ?? older?.manifest ?? null;
-    const validation = validateCatalog(catalog, { previous: prev?.catalog ?? older?.catalog ?? null, fixture: await readFixture(opts.root) });
-    report.errors.push(...validation.errors);
-    report.warnings.push(...validation.warnings);
-    report.diff = validation.diff;
-    phase('validate');
     if (report.errors.length) return await finish('failed');
 
     // 6. Publication (manifeste en dernier) ------------------------------------
-    const catalogText = formatRecords(catalog);
-    const previous: Manifest['previous'] = !prevManifest
-      ? null
-      : prevManifest.version === version
-        ? prevManifest.previous && { version: prevManifest.previous.version, contentHash: prevManifest.previous.contentHash }
-        : { version: prevManifest.version, contentHash: prevManifest.contentHash };
+    // `previous` = le catalogue servi juste avant celui-ci, même à version égale (enrichissement tardif) :
+    // c'est la cible du retour arrière T14. Un catalogue d'un schéma antérieur n'est pas servable : on garde sa chaîne.
+    const previous: Manifest['previous'] = prev
+      ? { version: prev.manifest.version, contentHash: prev.manifest.contentHash }
+      : !older
+        ? null
+        : older.manifest.version === version
+          ? older.manifest.previous && { version: older.manifest.previous.version, contentHash: older.manifest.previous.contentHash }
+          : { version: older.manifest.version, contentHash: older.manifest.contentHash };
     report.previous = previous;
-    if (
-      prev?.manifest.version === version
-      && prev.manifest.contentHash === catalog.contentHash
-      && prev.catalogText === catalogText
-      && JSON.stringify(prev.manifest.familiesCoverage) === JSON.stringify(built.coverage)
-      && (await readTextOrNull(join(opts.root, catalogFile(version)))) === catalogText
-    ) {
-      log(`inchangé : ${version} ${catalog.contentHash}`);
-      phase('write');
-      return await finish('unchanged');
-    }
     const manifest: Manifest = {
       schemaVersion: catalog.schemaVersion,
       version,

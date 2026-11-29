@@ -1,0 +1,4 @@
+{
+  "$comment": "T14 — Empreintes de catalogue retirées par un retour arrière (workflow Catalog, rollback=true). La synchro ne les republie jamais. Retirer une entrée à la main, avec une PR, une fois la source corrigée (docs/catalogue.md §9).",
+  "entries": []
+}

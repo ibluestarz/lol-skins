@@ -1,8 +1,15 @@
 // Cloudflare Workers Static Assets : Worker sans script, qui sert dist/.
-// Pas de déploiement dans T03 (voir T15) ; la CI valide la configuration par `pnpm cf:check`.
+//
+// Production = environnement par défaut, Worker `lol-skins` (https://lol-skins.bluestarz.workers.dev). Cloudflare
+// Workers Builds (dépôt GitHub relié) le construit et le déploie à chaque push sur main, y compris les commits du
+// catalogue faits par le workflow Catalog (T14, docs/catalogue.md §10). Le nom doit rester celui du Worker relié.
+//
+// Staging = `--env staging` : servi en local par `wrangler dev --env staging` dans la porte de publication du
+// workflow (même configuration et mêmes `_headers`, sans identifiants), et déployable sur `lol-skins-staging`
+// si les secrets Cloudflare sont fournis. La CI valide les deux par `pnpm cf:check`.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "league-of-skins",
+  "name": "lol-skins",
   "compatibility_date": "2026-11-27",
   "assets": {
     "directory": "./dist",
@@ -13,11 +20,7 @@
   "preview_urls": false,
   "env": {
     "staging": {
-      "name": "league-of-skins-staging"
-    },
-    "production": {
-      "name": "league-of-skins-production",
-      "workers_dev": false
+      "name": "lol-skins-staging"
     }
   }
 }
