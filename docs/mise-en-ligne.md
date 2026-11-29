@@ -11,7 +11,7 @@ Checklist du ticket T15 (étapes 5 à 7). Chaque ligne porte son responsable, sa
 | 3 | HTTPS | Claude | 29/11/2026 | ✔ `https://lol-skins.bluestarz.workers.dev` (certificat Cloudflare) | `pnpm catalog:smoke` |
 | 4 | Environnement production | Claude | 29/11/2026 | ✔ Worker `lol-skins`, déployé par Workers Builds à chaque push sur `main` | `docs/catalogue.md` §9.1 |
 | 5 | Catalogue sain | Claude | 29/11/2026 | ✔ 10 contrôles `smoke` (schéma, empreinte recalculée, cache, pages, noindex) + veille des mentions | `pnpm catalog:smoke --url … --expect-repo`, `pnpm policy:check` |
-| 6 | E2E sur la production | Claude | voir §4 | Parcours `@smoke` (desktop, mobile, WebKit) sur le site réel, à chaque publication du catalogue | `pnpm e2e:prod`, workflow Catalog |
+| 6 | E2E sur la production | Claude | 29/11/2026 | ✔ 27 parcours `@smoke` (desktop, mobile, WebKit) verts sur le site réel ; rejoués à chaque publication du catalogue | `pnpm e2e:prod`, workflow Catalog |
 | 7 | 404 | Claude | 29/11/2026 | ✔ Une adresse inconnue renvoie la page « Page not found » avec un vrai **404** (`worker/index.ts`, routes de `src/app/knownRoute.ts`) | `smoke` : « adresse inconnue → 404 » |
 | 8 | robots.txt et sitemap | Claude | 29/11/2026 | Préparés : `robots.txt` autorise l'exploration (pour que le `noindex` soit lu), `sitemap.xml` liste les 8 pages stables. **À l'approbation** : retirer `noindex` de `public/_headers`, ajouter la ligne `Sitemap:` à `robots.txt` | `src/app/knownRoute.test.ts` |
 | 9 | Métadonnées | Claude | 29/11/2026 | ✔ Titre par page, description, Open Graph (sans logo Riot), `lang="en"` | `home.spec.ts` |
@@ -47,3 +47,4 @@ Rien à saisir : le workflow Catalog tourne toutes les 6 heures (`docs/catalogue
 |---|---|---|
 | 29/11/2026 | Workflow Catalog sur GitHub : `rehearsal` (#1), `dry_run` (#2) | ✔ (Tristan) |
 | 29/11/2026 | `pnpm catalog:smoke` sur la production | ✔ 10/10 (avant l'ajout du contrôle 404) |
+| 29/11/2026 | Après déploiement du Worker (`9ce8aca`) : `pnpm catalog:smoke` et `pnpm e2e:prod` | ✔ 11/11 (dont 404 réel) ; ✔ 27 parcours `@smoke` |
