@@ -61,7 +61,11 @@ Livrables : `.github/workflows/catalog.yml` ; `scripts/catalog-pipeline.ts` (`pl
 - `actionlint` non disponible sur le poste : workflow relu à la main et analysé en YAML.
 - Production (29/11, 01:38) : après autorisation du dépôt dans l'app GitHub « Cloudflare Workers and Pages » (le push de `be011f6` n'avait déclenché aucun build), le push suivant a été construit et déployé par Workers Builds ; `pnpm catalog:smoke --url https://lol-skins.bluestarz.workers.dev --expect-repo` : 10 contrôles sur 10.
 
-### Reste à faire (Tristan, préalable de T15)
+### Rejeu sur GitHub (fait le 29/11)
+
+Catalog #1 (`rehearsal`) et Catalog #2 (`dry_run`) verts sur `4b26f0c`.
+
+### Préalables de T15 (rappel)
 
 Réglages du dépôt (`docs/catalogue.md` §9.6), puis `workflow_dispatch` Catalog avec `rehearsal`, puis avec `dry_run`, et archiver les deux runs. La répétition sur les runners GitHub remplace l'« exécution en staging » du ticket, faute de secrets Cloudflare.
 
