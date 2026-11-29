@@ -97,7 +97,9 @@ export async function renderExport(
   // En-tête : mode en capitales, puis le périmètre.
   ctx.fillStyle = c.text;
   ctx.font = FONTS.heading;
-  ctx.fillText(model.heading, PAD, L.headingY);
+  L.headingLines.forEach((line, i) => {
+    ctx.fillText(line, PAD, L.headingY + i * 56);
+  });
   ctx.fillStyle = c.muted;
   ctx.font = FONTS.subheading;
   L.subLines.forEach((line, i) => {

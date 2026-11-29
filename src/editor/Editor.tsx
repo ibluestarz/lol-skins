@@ -146,7 +146,7 @@ export function Editor({ catalog, selection }: EditorProps) {
   const options = useDeferredValue(poolState);
   const shown = drag?.preview ?? draft;
   const view = useMemo(() => pool(shown, catalog, options), [shown, catalog, options]);
-  const viewKey = `${options.search.trim()}|${options.sort}|${options.group}|${options.rarity ?? ''}`;
+  const viewKey = `${options.search.trim()}|${options.sort}|${options.group}|${options.rarity ?? ''}|${options.gender ?? ''}`;
 
   /** Badge de gamme : Skin Lines à plusieurs familles seulement (scénario Star Guardian + PROJECT). */
   const badgeFamilies = useMemo(() => {
@@ -712,7 +712,7 @@ export function Editor({ catalog, selection }: EditorProps) {
             search={options.search}
             filtering={isFiltering(options)}
             onClearFilters={() => {
-              setPoolState((st) => ({ ...st, search: '', rarity: null }));
+              setPoolState((st) => ({ ...st, search: '', rarity: null, gender: null }));
               focusSelector('#pool-search');
             }}
             toolbar={<PoolToolbar mode={draft.mode} state={poolState} onChange={setPoolState} controls={POOL_RESULTS_ID} />}

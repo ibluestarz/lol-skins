@@ -62,6 +62,8 @@ export interface Layout {
   readonly width: number;
   readonly height: number;
   readonly headingY: number;
+  /** Titre sur une ou deux lignes (titre libre du joueur). */
+  readonly headingLines: readonly string[];
   readonly subLines: readonly string[];
   readonly subY: number;
   readonly rows: readonly RowLayout[];
@@ -85,7 +87,8 @@ export function layout(model: ExportModel, measure: Measure): Layout {
   const textW = W - 2 * PAD;
   let y = PAD;
   const headingY = y;
-  y += 56;
+  const headingLines = wrap(model.heading, FONTS.heading, textW, measure, 2);
+  y += headingLines.length * 56;
   const subLines = model.subheading ? wrap(model.subheading, FONTS.subheading, textW, measure, 4) : [];
   const subY = y + 6;
   y = subY + subLines.length * 28 + 28;
@@ -104,7 +107,7 @@ export function layout(model: ExportModel, measure: Measure): Layout {
   y += 24 - GAP;
   const siteY = y;
   y += 18 + PAD;
-  return { width: W, height: y, headingY, subLines, subY, rows, siteY };
+  return { width: W, height: y, headingY, headingLines, subLines, subY, rows, siteY };
 }
 
 /** Échelle de rendu : 2 (écrans haute densité), réduite pour tenir dans la surface maximale d'un canvas iOS. */

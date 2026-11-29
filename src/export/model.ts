@@ -24,10 +24,18 @@ export interface ExportTier {
 }
 
 export interface ExportModel {
-  /** Nom du mode en capitales : « SKIN LINES ». */
+  /**
+   * Titre : celui que le joueur a donné à sa tier list s'il l'a modifié (tel quel), sinon le nom du mode en
+   * capitales (« SKIN LINES »). Demande du 29/11.
+   */
   readonly heading: string;
-  /** Éléments du périmètre séparés par « · », `null` pour Full et Best. */
+  /**
+   * Sous-titre : éléments du périmètre séparés par « · » (`null` pour Full et Best) ; avec un titre modifié, le nom
+   * du mode passe en tête (« Skin Lines · PROJECT · Star Guardian »).
+   */
   readonly subheading: string | null;
+  /** `true` si le titre de la tier list a été modifié par le joueur. */
+  readonly customTitle: boolean;
   readonly tiers: readonly ExportTier[];
   readonly ranked: number;
   /** Adresse du site, sans protocole : « lol-skins.bluestarz.workers.dev ». */
@@ -58,11 +66,15 @@ export function exportModel(catalog: Catalog, draft: Draft, site: string): Expor
       return { key, title: text.title, subtitle: text.subtitle, image: imageUrl(champion, view.skin, 'loading'), initials: initials(text.title) };
     }),
   }));
-  const chips = scopeChips(catalog, draft);
-  const name = draft.title.trim() || defaultTitle(catalog, draft);
+  const chips = scopeChips(catalog, draft).map((c) => c.label);
+  const fallback = defaultTitle(catalog, draft);
+  const typed = draft.title.trim();
+  const custom = typed !== '' && typed !== fallback;
+  const name = typed || fallback;
   return {
-    heading: MODE_TITLES[draft.mode].toUpperCase(),
-    subheading: chips.length ? chips.map((c) => c.label).join(' · ') : null,
+    heading: custom ? typed : MODE_TITLES[draft.mode].toUpperCase(),
+    subheading: custom ? [MODE_TITLES[draft.mode], ...chips].join(' · ') : chips.length ? chips.join(' · ') : null,
+    customTitle: custom,
     tiers,
     ranked: tiers.reduce((n, t) => n + t.cards.length, 0),
     site: site.replace(/^https?:\/\//, '').replace(/\/+$/, ''),

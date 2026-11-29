@@ -4,6 +4,7 @@ import { editPath, readScopeParam, scopeSegment } from '../app/scopeUrl.ts';
 import { imageUrl } from '../catalog/images.ts';
 import { RARITIES } from '../catalog/schema.ts';
 import { useCatalogInfo } from '../data/catalog.ts';
+import { useToast } from '../feedback/context.ts';
 import { formatDate } from '../ui/format.ts';
 import { CatalogGate } from '../data/CatalogGate.tsx';
 import { SelectorSkeleton } from '../pages/skeletons.tsx';
@@ -74,6 +75,7 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
   const deferredQuery = useDeferredValue(query);
   const [refused, setRefused] = useState(false);
   const info = useCatalogInfo();
+  const toast = useToast();
   const searchRef = useRef<HTMLInputElement>(null);
   const draftKeys = useDraftKeys();
 
@@ -104,6 +106,21 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
   const toggleId = (id: SelectorId) => {
     setRefused(false);
     setPicked((p) => toggle(m, p, id));
+  };
+
+  // « Select all » (Skin Lines) : coche les gammes affichées, ou les décoche si elles le sont toutes déjà.
+  const filteringRows = deferredQuery.trim() !== '';
+  const allShownPicked = shownRows.length > 0 && shownRows.every((r) => picked.includes(r.id));
+  const toggleAllShown = () => {
+    setRefused(false);
+    const shown = new Set(shownRows.map((r) => r.id));
+    if (allShownPicked) {
+      setPicked((p) => p.filter((id) => !shown.has(id)));
+      toast({ id: 'select-all', message: filteringRows ? `${shown.size} skin lines cleared.` : 'All skin lines cleared.' });
+    } else {
+      setPicked((p) => [...p, ...shownRows.map((r) => r.id).filter((id) => !p.includes(id))]);
+      toast({ id: 'select-all', message: `${shown.size} skin lines selected.` });
+    }
   };
 
   const removeId = (id: SelectorId) => {
@@ -155,9 +172,21 @@ function Selector({ catalog, mode, selectorMode: m }: { catalog: Catalog; mode: 
 
       <form className="los-select-grid" onSubmit={submit} noValidate>
         <div className="los-panel">
-          <label className="los-label" htmlFor={searchId}>
-            {copy.searchLabel}
-          </label>
+          {m === 'lines' && !sourceMissing ? (
+            // Demande du 29/11 : tout cocher d'un coup (les gammes affichées si une recherche est en cours).
+            <div className="los-label-row">
+              <label className="los-label" htmlFor={searchId}>
+                {copy.searchLabel}
+              </label>
+              <button type="button" className="los-select-all" aria-controls="selector-options" onClick={toggleAllShown} disabled={shownRows.length === 0}>
+                {allShownPicked ? (filteringRows ? 'Clear shown' : 'Clear all') : filteringRows ? `Select all ${shownRows.length} shown` : 'Select all'}
+              </button>
+            </div>
+          ) : (
+            <label className="los-label" htmlFor={searchId}>
+              {copy.searchLabel}
+            </label>
+          )}
           <div className="los-search">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">
               <circle cx="11" cy="11" r="6.5" />

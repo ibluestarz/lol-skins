@@ -52,6 +52,20 @@ test.describe('Export (T16)', () => {
     await expect(exportButton(page)).toBeFocused();
   });
 
+  test('a title edited by the player is the heading of the image (request of 29/11)', async ({ page }) => {
+    await openEditor(page, '/edit/multi/Fizz+Swain');
+    await rankFromPool(page, 'S', 1);
+    const title = page.getByRole('textbox', { name: 'Tier list title' });
+    await title.fill('My Fizz and Swain favourites');
+    await title.blur();
+    await exportButton(page).click();
+    await expect(dialog(page).getByRole('status')).toHaveText('Image ready.', { timeout: 20_000 });
+    await expect(dialog(page).getByRole('img', { name: 'Preview of the exported image: My Fizz and Swain favourites, Selected Champions · Fizz · Swain' })).toBeVisible();
+    if (test.info().project.name === 'webkit-mobile') return;
+    const [png] = await Promise.all([page.waitForEvent('download'), dialog(page).getByRole('button', { name: 'Download PNG' }).click()]);
+    expect(png.suggestedFilename()).toBe('league-of-skins-my-fizz-and-swain-favourites.png');
+  });
+
   test('Copy image puts a PNG on the clipboard', async ({ page, context }, info) => {
     test.skip(info.project.name !== 'desktop-1440', 'clipboard permissions: Chromium desktop');
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);

@@ -1,3 +1,5 @@
+import { useId } from 'react';
+import type { ChampionGender } from '../catalog/genders.ts';
 import { RARITIES } from '../catalog/schema.ts';
 import type { ModeId, PoolRarityFilter, PoolSort } from '../domain/index.ts';
 import type { PoolState } from './poolState.ts';
@@ -17,6 +19,40 @@ const RARITY_FILTERS: readonly { readonly id: PoolRarityFilter; readonly label: 
   { id: 'base', label: 'Base skins' },
 ];
 
+/** Interrupteur à trois positions (demande du 29/11) : gauche Female, milieu Both, droite Male. */
+const GENDERS: readonly { readonly id: ChampionGender | null; readonly label: string; readonly key: string }[] = [
+  { id: 'female', label: 'Female', key: 'female' },
+  { id: null, label: 'Both', key: 'both' },
+  { id: 'male', label: 'Male', key: 'male' },
+];
+
+function GenderSwitch({ value, onChange, controls }: { value: ChampionGender | null; onChange: (g: ChampionGender | null) => void; controls: string }) {
+  const name = useId();
+  const current = GENDERS.find((g) => g.id === value)?.key ?? 'both';
+  return (
+    <fieldset className="los-gender" data-value={current} aria-controls={controls}>
+      <legend className="los-gender-legend">Gender</legend>
+      <span className="los-gender-track">
+        <span className="los-gender-thumb" aria-hidden="true" />
+        {GENDERS.map((g) => (
+          <label key={g.key} className="los-gender-opt">
+            <input
+              type="radio"
+              name={name}
+              value={g.key}
+              checked={g.id === value}
+              onChange={() => {
+                onChange(g.id);
+              }}
+            />
+            <span>{g.label}</span>
+          </label>
+        ))}
+      </span>
+    </fieldset>
+  );
+}
+
 interface PoolToolbarProps {
   mode: ModeId;
   state: PoolState;
@@ -26,7 +62,8 @@ interface PoolToolbarProps {
 }
 
 /**
- * Outils de la barre de la réserve (maquette : .los-toolbar) : recherche, tri, filtre de rareté et, hors mode
+ * Outils de la barre de la réserve (maquette : .los-toolbar) : recherche, tri, filtre de rareté, genre du champion
+ * (29/11, hors maquette : un champion sans genre connu apparaît dans les deux cas) et, hors mode
  * Best et hors tri par rareté (qui groupe déjà), « Group by champion ». Ne touche jamais les rangs.
  */
 export function PoolToolbar({ mode, state, onChange, controls }: PoolToolbarProps) {
@@ -114,6 +151,13 @@ export function PoolToolbar({ mode, state, onChange, controls }: PoolToolbarProp
           ))}
         </select>
       </label>
+      <GenderSwitch
+        value={state.gender}
+        controls={controls}
+        onChange={(gender) => {
+          set({ gender });
+        }}
+      />
       {canGroup && (
         <label className="los-toggle">
           <input

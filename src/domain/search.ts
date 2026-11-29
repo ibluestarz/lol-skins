@@ -2,6 +2,7 @@
 // réserve = clés éligibles − clés classées. Elle ne modifie jamais les rangs (T08 étape 5).
 
 import { RARITIES } from '../catalog/schema.ts';
+import { type ChampionGender, matchesGender } from '../catalog/genders.ts';
 import {
   type CardKey,
   type Catalog,
@@ -122,6 +123,11 @@ export interface PoolOptions {
    * Porte sur le skin affiché (en `best`, le skin choisi). Absent ou `null` : aucun filtre.
    */
   readonly rarity?: PoolRarityFilter | null;
+  /**
+   * Filtre « Champion gender » : le genre du champion de la carte (src/catalog/genders.ts). Un champion sans genre
+   * connu passe toujours. Absent ou `null` : aucun filtre.
+   */
+  readonly gender?: ChampionGender | null;
 }
 
 /** Valeur du filtre de rareté : une rareté du §4, ou les skins de base. */
@@ -193,7 +199,7 @@ function groupBy(items: readonly CardView[], keyOf: (c: CardView) => string, lab
  * En `best`, rareté, nom et tri `skin` utilisent le skin choisi (T09).
  */
 export function pool(draft: Draft, catalog: Catalog, options: PoolOptions = {}): PoolView {
-  const { search = '', sort = 'az', group = 'none', rarity = null } = options;
+  const { search = '', sort = 'az', group = 'none', rarity = null, gender = null } = options;
   const eligible = eligibleFor(catalog, draft);
   const ranked = new Set(rankedKeys(draft));
   const tokens = queryTokens(search);
@@ -206,6 +212,7 @@ export function pool(draft: Draft, catalog: Catalog, options: PoolOptions = {}):
     const card = resolveCard(catalog, draft, key);
     if (!card.available) continue;
     if (rarity !== null && (rarity === 'base' ? !card.skin.isBase : card.skin.isBase || card.skin.rarityId !== rarity)) continue;
+    if (!matchesGender(card.champion.alias, gender)) continue;
     // Le texte cherchable contient le nom du champion : en `best`, celui du skin affiché suffit.
     if (tokens.length) {
       const hay = haystackOf(catalog, card.skin);

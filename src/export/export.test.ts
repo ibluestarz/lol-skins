@@ -39,6 +39,26 @@ describe('exportModel (T16)', () => {
     expect(best.fileStem).toBe('league-of-skins-my-best-skin-per-champion');
   });
 
+  it('a title edited by the player becomes the heading; the mode moves into the subtitle (request of 29/11)', () => {
+    const sel = canonicalize(catalog, 'lines', ['star-guardian', 'project']);
+    const d = newDraft(catalog, sel.mode, sel.scope);
+    expect(exportModel(catalog, d, 'x')).toMatchObject({ heading: 'SKIN LINES', subheading: 'PROJECT · Star Guardian', customTitle: false });
+    const renamed = { ...d, title: '  My waifu tier list ' };
+    expect(exportModel(catalog, renamed, 'x')).toMatchObject({
+      heading: 'My waifu tier list',
+      subheading: 'Skin Lines · PROJECT · Star Guardian',
+      customTitle: true,
+      fileStem: 'league-of-skins-my-waifu-tier-list',
+    });
+    const best = { ...newDraft(catalog, 'best', []), title: 'Husbandos' };
+    expect(exportModel(catalog, best, 'x')).toMatchObject({ heading: 'Husbandos', subheading: 'Best Skin per Champion' });
+    // Titre vidé : le titre de base revient.
+    expect(exportModel(catalog, { ...d, title: '   ' }, 'x')).toMatchObject({ heading: 'SKIN LINES', customTitle: false });
+    // Un long titre tient sur deux lignes au plus.
+    const L = layout(exportModel(catalog, { ...d, title: 'A very long tier list title '.repeat(8) }, 'x'), measure);
+    expect(L.headingLines).toHaveLength(2);
+  });
+
   it('an entry missing from the catalog is drawn as unavailable, without artwork', () => {
     const sel = canonicalize(catalog, 'full', []);
     let d = newDraft(catalog, sel.mode, sel.scope);

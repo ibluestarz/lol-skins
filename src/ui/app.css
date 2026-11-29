@@ -702,3 +702,185 @@ dialog.los-pop.is-gallery[open] {
   }
 }
 
+/* ---------------------------------------------------------------- filtre « Gender » de la réserve (hors maquette) */
+
+/* Interrupteur à trois positions dans la barre de la réserve, au gabarit des champs voisins (.los-field, 40 px) :
+   Female (rose de la palette des rangs), Both (neutre), Male (bleu). Vrais boutons radio : flèches au clavier. */
+.los-gender {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.los-gender:focus-within {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px var(--cyan-soft);
+}
+
+.los-gender-legend {
+  float: left;
+  padding: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.los-gender-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 32px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--surface2);
+}
+
+.los-gender-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  border-radius: 5px;
+  background: var(--line2);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease;
+}
+
+.los-gender[data-value='both'] .los-gender-thumb {
+  transform: translateX(100%);
+}
+
+.los-gender[data-value='male'] .los-gender-thumb {
+  transform: translateX(200%);
+  background: #86c8da;
+}
+
+.los-gender[data-value='female'] .los-gender-thumb {
+  background: #e6a3c8;
+}
+
+.los-gender-opt {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.22s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.los-gender-opt input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.los-gender-opt:hover {
+  color: var(--text);
+}
+
+.los-gender-opt:has(input:checked) {
+  color: var(--text);
+}
+
+/* Encre sombre sur les pastilles colorées (contraste ≥ 4,5:1, comme les étiquettes de rang). */
+.los-gender[data-value='female'] .los-gender-opt:has(input:checked),
+.los-gender[data-value='male'] .los-gender-opt:has(input:checked) {
+  color: #0a1428;
+}
+
+.los-gender-opt:has(input:focus-visible) {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+  border-radius: 5px;
+}
+
+@container los (max-width: 700px) {
+  .los-gender {
+    flex: 1 1 100%;
+  }
+
+  /* Cibles tactiles de 44 px (design.md, Responsive). */
+  .los-gender-track {
+    flex: 1;
+    height: 44px;
+  }
+}
+
+
+/* ---------------------------------------------------------------- « Select all » du sélecteur Skin Lines (hors maquette) */
+
+/* Même ligne que l'étiquette « FIND A SKIN LINE », alignée à droite : bouton texte cyan, discret. */
+.los-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+.los-label-row .los-label {
+  margin: 0;
+}
+
+.los-select-all {
+  min-height: 32px;
+  margin-right: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.los-select-all:hover {
+  background: var(--surface2);
+}
+
+.los-select-all:active {
+  transform: translateY(1px);
+}
+
+.los-select-all:disabled {
+  color: var(--muted);
+  cursor: default;
+  background: transparent;
+}
+
+@container los (max-width: 700px) {
+  .los-select-all {
+    min-height: 44px;
+  }
+}
+
+/* Avec l'interrupteur « Gender », la barre de la réserve tient sur une ligne à 1440 px : la recherche garde sa
+   largeur de maquette quand la place existe (flex-grow, max 440 px), mais ne force le retour à la ligne qu'à 200 px. */
+@container los (width > 700px) {
+  .los-toolbar .los-search {
+    flex-basis: 200px;
+    min-width: 0;
+  }
+
+  /* Le champ natif impose sinon une largeur intrinsèque (~20 caractères) qui fait passer la barre sur deux lignes. */
+  .los-toolbar .los-search input {
+    width: 0;
+    min-width: 0;
+  }
+}

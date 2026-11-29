@@ -9,7 +9,7 @@ Site de fans **en anglais** pour classer les illustrations des skins de League o
 | Élément | État |
 |---|---|
 | Maquettes et prototype | `design/claude/LEAGUE OF SKINS.html` (24 vues et prototype complet) : **le rendu fait foi**. Intention et écarts assumés dans `design/claude/design.md` (section « Mise en œuvre ») ; conformité vue par vue dans `reports/recette-visuelle.md` (T13) |
-| Dépôt React/TS/Vite | En place. T01 à T14 et T16 (export en image) faits et vérifiés (`tasks/done/`). T15 en cours (réponse Riot, appareils réels) |
+| Dépôt React/TS/Vite | En place. T01 à T14, T16 (export en image) et T17 (filtre par genre, Select all, titre exporté) faits et vérifiés (`tasks/done/`). T15 en cours (réponse Riot, appareils réels) |
 | Catalogue | Publié dans `public/catalog/<version>/` depuis Data Dragon et CommunityDragon (T05, T06) : 16.23.1 = 173 champions, 2 140 entrées, 202 familles dont 107 proposées (`scripts/family-map.json`, `data/target-families.json`). **Synchro automatique** toutes les 6 h (`.github/workflows/catalog.yml`, T14, `docs/catalogue.md` §9) : `github-actions[bot]` commite les nouveaux catalogues sur `main` (faire `git pull`) et ouvre les PR de familles sur `bot/catalog-families`. Les tests servent une copie figée (`tests/fixtures/catalog-16.23.1.json`) : ne jamais écrire en dur les totaux du catalogue publié |
 | CI et Cloudflare | `.github/workflows/ci.yml` (contrôles) et `catalog.yml` (catalogue, T14). **Production en ligne** : Worker `lol-skins`, https://lol-skins.bluestarz.workers.dev (`noindex`), déployé par Cloudflare Workers Builds **à chaque push sur `main`**. Staging : `wrangler dev --env staging` (local). Enregistrement Riot **soumis le 29/11**, en revue (`docs/policy.md` §1) |
 
@@ -99,6 +99,7 @@ Règles :
 10. **Refonte visuelle du 27/11** (`design/claude/LEAGUE OF SKINS.html`, résumée dans `design/claude/design.md`) : palette bleu nuit, or et cyan ; accueil avec grande carte Best Skin per Champion et grille 2 × 2 ; emplacement fantôme cyan au glisser ; galerie de skins avec aperçu. Le nom du site est rendu en Inter 700 comme dans la maquette (Cinzel y est déclarée mais écrasée).
 11. **Icônes de rareté** : fichiers officiels CommunityDragon 16.23 dans `src/assets/rarity/` (T08). Le masque des bases est dessiné en SVG, Rare et Standard n'ont pas d'icône.
 9. Les 41 entrées « Classic » (IDs ≥ 60 000 000, `project_jade`) sont exclues jusqu'à décision.
+12. **Ajouté le 29/11** : filtre « Gender » de la réserve. Le genre vient d'une table tenue à la main (`src/catalog/genders.ts`, pronoms des biographies Riot) : un champion absent de la table (sans genre, incertain ou nouveau) apparaît dans les deux cas. Ajouter chaque nouveau champion à la table.
 
 ## Ordre de travail
 

@@ -1,0 +1,72 @@
+// Demandes du 29/11 : filtre « Gender » de la réserve (interrupteur à trois positions) et « Select all » des Skin Lines.
+import { axeBlocking, expect, openEditor, type Page, poolCards, test, unranked } from './support/index.ts';
+import { publishedCatalog } from './support/catalog.ts';
+import { championGender } from '../../src/catalog/genders.ts';
+
+const gender = (page: Page) => page.getByRole('group', { name: 'Gender' });
+
+test.describe('Gender filter', () => {
+  test('Female / Both / Male filter the pool; genderless champions stay in both; Clear search and filters resets it @smoke', async ({ page }) => {
+    const champions = publishedCatalog().champions;
+    const female = champions.filter((c) => championGender(c.alias) !== 'male').length;
+    const male = champions.filter((c) => championGender(c.alias) !== 'female').length;
+    await openEditor(page, '/edit/best');
+    await expect(gender(page).getByRole('radio', { name: 'Both' })).toBeChecked();
+
+    // Les boutons radio couvrent chaque libellé (transparents) : un clic sur « Female » les coche.
+    await gender(page).getByRole('radio', { name: 'Female', exact: true }).click();
+    await expect(page.getByText(`${female} of ${champions.length} shown`)).toBeVisible();
+    await expect(gender(page)).toHaveAttribute('data-value', 'female');
+    const names = await poolCards(page).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
+    expect(names.some((n) => n.startsWith('Ahri'))).toBe(true);
+    expect(names.some((n) => n.startsWith('Swain'))).toBe(false);
+
+    await gender(page).getByRole('radio', { name: 'Male', exact: true }).click();
+    await expect(page.getByText(`${male} of ${champions.length} shown`)).toBeVisible();
+
+    // Recherche d'une championne avec le filtre Male : aucun résultat, puis « Clear search and filters » remet tout.
+    await page.getByRole('searchbox', { name: 'Search unranked cards' }).fill('ahri');
+    await expect(page.getByText('No matching results')).toBeVisible();
+    await page.getByRole('button', { name: 'Clear search and filters' }).click();
+    await expect(gender(page).getByRole('radio', { name: 'Both' })).toBeChecked();
+    await expect(unranked(page)).toHaveText(`${champions.length} cards`);
+  });
+
+  test('the switch works with the keyboard (arrow keys) and passes axe', async ({ page }) => {
+    await openEditor(page, '/edit/single/Fizz');
+    await gender(page).getByRole('radio', { name: 'Both' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(gender(page).getByRole('radio', { name: 'Male', exact: true })).toBeChecked();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(gender(page).getByRole('radio', { name: 'Female', exact: true })).toBeChecked();
+    // Fizz est un champion : Female le masque entièrement.
+    await expect(page.getByText('No matching results')).toBeVisible();
+    expect(await axeBlocking(page)).toEqual([]);
+  });
+});
+
+test.describe('Skin Lines: Select all', () => {
+  test('selects every listed skin line, then clears them; with a search, only the lines shown @smoke', async ({ page }) => {
+    await page.goto('/select/lines');
+    // count() n'attend pas : on attend d'abord que le catalogue ait rempli la liste.
+    await expect(page.getByRole('checkbox').first()).toBeVisible();
+    const listed = await page.getByRole('checkbox').count();
+    expect(listed).toBeGreaterThan(100);
+    await page.getByRole('button', { name: 'Select all', exact: true }).click();
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(listed);
+    await expect(page.locator('.los-count')).toContainText(`across ${listed} skin lines`);
+    await expect(page.locator('.los-toast')).toContainText(`${listed} skin lines selected.`);
+    await page.getByRole('button', { name: 'Clear all' }).click();
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+
+    await page.getByRole('searchbox').fill('star');
+    await expect(page.getByRole('checkbox')).not.toHaveCount(listed);
+    const shown = await page.getByRole('checkbox').count();
+    await page.getByRole('button', { name: `Select all ${shown} shown` }).click();
+    await page.getByRole('searchbox').fill('');
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(shown);
+    await page.getByRole('button', { name: /^Create tier list$/ }).click();
+    await expect(page).toHaveURL(/\/edit\/lines\//);
+  });
+});
