@@ -22,6 +22,8 @@ test.describe('theme', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     const toggle = page.getByRole('button', { name: 'Switch to dark mode' });
+    // L'arrivée des polices recale le texte de 2 px, sans lien avec le thème : on mesure le défilement après.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await toggle.focus();
     await page.evaluate(() => { window.scrollTo(0, 120); });
     const scrollBefore = await page.evaluate(() => window.scrollY);
