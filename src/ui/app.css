@@ -487,6 +487,13 @@ dialog.los-pop.is-gallery[open] {
   }
 }
 
+/* Pendant un glisser, pas d'ancrage du défilement : un rang grandit ou rétrécit quand la carte y entre ou en sort, le
+   navigateur décalait la page de 8 à 16 px pour compenser, et le pointeur immobile visait alors l'autre rang. La carte
+   allait et venait jusqu'à l'erreur React 185, qui fermait l'éditeur (retour du 01/12). */
+html:has([data-dragging]) {
+  overflow-anchor: none;
+}
+
 /* ---------------------------------------------------------------- page About (T15, hors maquette) */
 
 /* Mêmes panneaux que le sélecteur, en grille 2 × 2 (une colonne sous 860 px). */

@@ -208,6 +208,64 @@ test.describe('auto-scroll', () => {
     await page.mouse.up();
     expect(await keysIn(tierCards(page, 'S'))).toEqual([key]);
   });
+
+  // Retour du 01/12 : la page se décalait sous le pointeur immobile, la carte allait et venait entre deux rangs jusqu'à
+  // l'erreur React 185, et l'éditeur se fermait (« The tier list could not open »).
+  test('scrolling past the tiers while holding a card never closes the editor', async ({ page }) => {
+    test.slow();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 1900, height: 900 });
+    await page.goto('/edit/single/Swain');
+    for (const [x, y] of [[458, 93], [313, 50], [452, 44], [649, 80], [541, 64], [358, 100], [700, 72], [400, 88]] as const) {
+      const card = poolCards(page).first();
+      await card.evaluate((el) => {
+        el.scrollIntoView({ block: 'end', behavior: 'instant' });
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      });
+      const box = await card.boundingBox();
+      if (!box) throw new Error('no box');
+      await page.mouse.move(box.x + 40, box.y + 50);
+      await page.mouse.down();
+      await page.mouse.move(x, y, { steps: 12 });
+      await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBeLessThan(5);
+      await page.mouse.up();
+      await expect(page.locator('.los-ed[data-dragging]')).toHaveCount(0);
+      await expect(page.getByText('Something went wrong')).toHaveCount(0);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  // Le minuteur de défilement de dnd-kit survivait à l'éditeur (patches/@dnd-kit__utilities) : la page continuait de
+  // défiler seule jusqu'au rechargement, après l'erreur ci-dessus comme après un retour en arrière pendant un glisser.
+  test('leaving the editor while a drag scrolls the page stops the scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await page.goto('/');
+    await page.locator('a[href="/edit/full"]').first().click();
+    const card = poolCards(page).nth(2);
+    await card.scrollIntoViewIfNeeded();
+    const box = await card.boundingBox();
+    if (!box) throw new Error('no box');
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(box.x + 40, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 60, 60, { steps: 12 });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(before);
+    // Le défilement doit être en cours au moment du départ : on part avant d'atteindre le haut de la page.
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await page.evaluate(() => {
+      window.history.back();
+    });
+    await expect(page.getByRole('heading', { level: 1, name: 'Choose a tier list' })).toBeVisible();
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    const bottom = await page.evaluate(() => window.scrollY);
+    expect(bottom).toBeGreaterThan(50);
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => window.scrollY)).toBe(bottom);
+    await page.mouse.up();
+  });
 });
 
 test.describe('touch', () => {

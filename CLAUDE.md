@@ -83,7 +83,7 @@ Règles :
 - L'interface reprend le balisage et les classes de la maquette. Un écart visuel n'est accepté que s'il est justifié dans `design/claude/design.md` (« Mise en œuvre »).
 - Clé de carte : `championId` en mode `best`, ID de l'objet en modes `emotes` et `icons` (0 est valide), `skinId` ailleurs. Réserve = éligibles − classés, toujours calculée, jamais stockée.
 - Brouillon : identifiants seulement, jamais d'image ni de nom.
-- Glisser-déposer : `@dnd-kit/core` + `@dnd-kit/sortable` (pointeur, tactile avec délai d'activation, clavier). Le menu « Move to… » reste le chemin garanti au clavier et au tactile.
+- Glisser-déposer : `@dnd-kit/core` + `@dnd-kit/sortable` (pointeur, tactile avec délai d'activation, clavier). Le menu « Move to… » reste le chemin garanti au clavier et au tactile. Trois protections à garder (retour du 01/12, page qui remonte seule après l'erreur React 185) : pas d'ancrage du défilement pendant un glisser (`app.css`), pas de retour dans un conteneur quitté si le pointeur n'a pas bougé (`isBounce`, `dnd.ts`), et `patches/@dnd-kit__utilities@3.2.2.patch`, qui arrête le minuteur de défilement quand l'éditeur disparaît (à reporter si dnd-kit change de version).
 - Images : `loading` (portrait 308×560) dans les rangs et la réserve, recadrage `splash` dans le sélecteur. `<img loading="lazy" decoding="async">` dans une boîte à ratio fixe ; `onError` → carte de remplacement nommée.
 
 ## Hypothèses prises (réversibles)

@@ -58,7 +58,22 @@ import { scrollBehavior, useReducedMotion, withViewTransition } from '../ui/moti
 import { CardFace } from './Card.tsx';
 import { CardBadgeContext, CardReleaseContext } from './cardBadge.ts';
 import { cardText, familyBadge, releaseLabel } from './cardText.ts';
-import { commitDrop, containerOf, describePlace, describePosition, parseDndId, previewOver } from './dnd.ts';
+import {
+  commitDrop,
+  containerOf,
+  containerOfTarget,
+  describePlace,
+  describePosition,
+  isBounce,
+  leave,
+  parseDndId,
+  type Point,
+  POOL_DND_ID,
+  previewOver,
+  sameContainer,
+  tierDndId,
+  type Trail,
+} from './dnd.ts';
 import { takeCarryNotice, takeRestoreNotice, useDraft, useHistory } from './draftStore.ts';
 import { type DialogsHandle, EditorDialogs } from './EditorDialogs.tsx';
 import type { MoveTarget } from './MoveDialog.tsx';
@@ -140,6 +155,9 @@ export function Editor({ catalog, selection }: EditorProps) {
 
   const [drag, setDrag] = useState<DragState | null>(null);
   const previewRef = useRef<Draft>(draft);
+  /** Point visé au dernier calcul de cible, et conteneurs déjà quittés depuis ce point (`isBounce`). */
+  const pointRef = useRef<Point>({ x: 0, y: 0 });
+  const trailRef = useRef<Trail | null>(null);
   const lastDragEnd = useRef(0);
   const [dropped, setDropped] = useState<CardKey | null>(null);
   /** Où poser le focus à la fermeture du TierMenu, si ce n'est pas son bouton ⋮ (rang supprimé). */
@@ -277,21 +295,34 @@ export function Editor({ catalog, selection }: EditorProps) {
   const collision = useCallback<CollisionDetection>((args) => {
     const r = args.collisionRect;
     const point = args.pointerCoordinates ?? { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    const hits = pointerWithin({ ...args, pointerCoordinates: point });
-    const card = hits.find((h) => String(h.id).startsWith('card:'));
-    if (card) return [card];
-    const container = hits[0] ?? (args.pointerCoordinates ? rectIntersection(args)[0] : undefined);
-    if (!container) return closestCorners(args);
-    const target = parseDndId(container.id);
-    if (target?.kind === 'tier') {
-      const tier = previewRef.current.tiers.find((t) => t.id === target.tierId);
-      const ids = new Set(tier?.items.map((k) => `card:${k}`));
-      if (ids.size) {
-        const nearest = closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => ids.has(String(c.id))) })[0];
-        if (nearest) return [nearest];
+    const find = () => {
+      const hits = pointerWithin({ ...args, pointerCoordinates: point });
+      const card = hits.find((h) => String(h.id).startsWith('card:'));
+      if (card) return [card];
+      const container = hits[0] ?? (args.pointerCoordinates ? rectIntersection(args)[0] : undefined);
+      if (!container) return closestCorners(args);
+      const target = parseDndId(container.id);
+      if (target?.kind === 'tier') {
+        const tier = previewRef.current.tiers.find((t) => t.id === target.tierId);
+        const ids = new Set(tier?.items.map((k) => `card:${k}`));
+        if (ids.size) {
+          const nearest = closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => ids.has(String(c.id))) })[0];
+          if (nearest) return [nearest];
+        }
       }
-    }
-    return [container];
+      return [container];
+    };
+    const found = find();
+    pointRef.current = point;
+    // Pointeur immobile : la carte ne revient pas dans un conteneur qu'elle vient de quitter (`isBounce`), elle
+    // reste où l'aperçu la montre, et c'est là que le dépôt la mettra.
+    const active = parseDndId(String(args.active.id));
+    const target = parseDndId(found[0]?.id);
+    const to = target && containerOfTarget(previewRef.current, target);
+    if (active?.kind !== 'card' || !to) return found;
+    const here = containerOf(previewRef.current, active.key);
+    if (sameContainer(here, to) || !isBounce(trailRef.current, point, to)) return found;
+    return [{ id: here.kind === 'pool' ? POOL_DND_ID : tierDndId(here.tierId) }];
   }, []);
 
   const keyOf = (id: string | number): CardKey | null => {
@@ -305,6 +336,7 @@ export function Editor({ catalog, selection }: EditorProps) {
     // Retour haptique au toucher (Android) : la carte est soulevée, le glisser commence.
     if (typeof TouchEvent !== 'undefined' && activatorEvent instanceof TouchEvent && 'vibrate' in navigator) navigator.vibrate(12);
     previewRef.current = draft;
+    trailRef.current = null;
     setDrag({ key, preview: draft });
     setReveal(null);
   };
@@ -317,6 +349,7 @@ export function Editor({ catalog, selection }: EditorProps) {
     const after = rect ? rect.left + rect.width / 2 > over.rect.left + over.rect.width / 2 : false;
     const next = previewOver(previewRef.current, key, target, after);
     if (next === previewRef.current) return;
+    trailRef.current = leave(trailRef.current, pointRef.current, containerOf(previewRef.current, key));
     previewRef.current = next;
     setDrag({ key, preview: next });
   };

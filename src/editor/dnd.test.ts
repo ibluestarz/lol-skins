@@ -8,6 +8,8 @@ import {
   containerOf,
   describePlace,
   describePosition,
+  isBounce,
+  leave,
   parseDndId,
   POOL_DND_ID,
   positionOf,
@@ -157,5 +159,29 @@ describe('cardText', () => {
     expect(initials('Twisted Fate')).toBe('TF');
     expect(initials("Kai'Sa")).toBe('KS');
     expect(initials('Swain')).toBe('SW');
+  });
+});
+
+describe('bounce guard (01/12)', () => {
+  const tier = (tierId: string) => ({ kind: 'tier', tierId }) as const;
+  const at = { x: 400, y: 80 };
+
+  it('refuses a container left since the pointer last moved, over any number of steps', () => {
+    const one = leave(null, at, tier('t4'));
+    expect(isBounce(one, at, tier('t4'))).toBe(true);
+    expect(isBounce(one, at, tier('t3'))).toBe(false);
+    const two = leave(one, at, tier('t3'));
+    expect(isBounce(two, at, tier('t4'))).toBe(true);
+    expect(isBounce(two, at, tier('t3'))).toBe(true);
+    expect(isBounce(two, at, { kind: 'pool' })).toBe(false);
+    expect(isBounce(leave(two, at, { kind: 'pool' }), at, { kind: 'pool' })).toBe(true);
+  });
+
+  it('allows everything again once the pointer moves, and starts a new trail', () => {
+    const one = leave(null, at, tier('t4'));
+    const moved = { x: 400, y: 81 };
+    expect(isBounce(one, moved, tier('t4'))).toBe(false);
+    expect(leave(one, moved, tier('t3'))).toEqual({ point: moved, left: [tier('t3')] });
+    expect(isBounce(null, at, tier('t4'))).toBe(false);
   });
 });

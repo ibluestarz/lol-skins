@@ -44,7 +44,7 @@ export function containerOfTarget(draft: Draft, target: DndTarget): Container | 
   }
 }
 
-const sameContainer = (a: Container, b: Container): boolean =>
+export const sameContainer = (a: Container, b: Container): boolean =>
   a.kind === b.kind && (a.kind === 'pool' || a.tierId === (b as { tierId: TierId }).tierId);
 
 /**
@@ -62,6 +62,34 @@ export function previewOver(draft: Draft, key: CardKey, target: DndTarget, after
   }
   return place(draft, key, to.tierId);
 }
+
+/** Point visé à l'écran (pointeur, ou centre de la carte flottante au clavier). */
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Conteneurs quittés par la carte tenue depuis le dernier mouvement du point visé. */
+export interface Trail {
+  readonly point: Point;
+  readonly left: readonly Container[];
+}
+
+const isStill = (trail: Trail, point: Point): boolean => Math.abs(trail.point.x - point.x) < 1 && Math.abs(trail.point.y - point.y) < 1;
+
+/** La carte vient de quitter `from` : si le point visé a bougé depuis, la trace repart de zéro. */
+export function leave(trail: Trail | null, point: Point, from: Container): Trail {
+  return trail && isStill(trail, point) ? { point: trail.point, left: [...trail.left, from] } : { point, left: [from] };
+}
+
+/**
+ * Vrai si `to` a déjà été quitté sans que le point visé ait bougé. Changer de rang modifie la hauteur des rangs : la
+ * page se décale sous un pointeur immobile, qui vise alors le rang quitté, et ainsi de suite jusqu'à l'erreur React
+ * 185 (« Maximum update depth exceeded », retour du 01/12). Sans retour possible, la carte change de conteneur un
+ * nombre fini de fois par mouvement. Le défilement automatique, lui, avance toujours vers de nouveaux rangs.
+ */
+export const isBounce = (trail: Trail | null, point: Point, to: Container): boolean =>
+  trail !== null && isStill(trail, point) && trail.left.some((c) => sameContainer(c, to));
 
 /**
  * Dépôt (`onDragEnd`) sur l'aperçu : dans le même rang, la carte prend l'index **final** de la carte

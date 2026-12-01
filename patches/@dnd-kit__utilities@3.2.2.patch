@@ -1,0 +1,13 @@
+diff --git a/dist/utilities.esm.js b/dist/utilities.esm.js
+index 21147d62c69702c5012401c2f4f00cd9ffa9dcca..42a77c1687342a53d214a8bb40d5adb0ac0dcf94 100644
+--- a/dist/utilities.esm.js
++++ b/dist/utilities.esm.js
+@@ -117,6 +117,8 @@ function useInterval() {
+       intervalRef.current = null;
+     }
+   }, []);
++  // league-of-skins patch: stop the interval (auto-scroll) when the component unmounts mid-drag.
++  useEffect(() => clear, [clear]);
+   return [set, clear];
+ }
+ 

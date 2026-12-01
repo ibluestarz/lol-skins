@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@dnd-kit/utilities@3.2.2': b0fa481ae0edafd9df00a2dfedc16514bb85bbfa0dbf486b7338e17836c55692
+
 importers:
 
   .:
@@ -193,7 +196,7 @@ importers:
         version: 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@dnd-kit/utilities':
         specifier: 3.2.2
-        version: 3.2.2(react@19.3.1)
+        version: 3.2.2(patch_hash=b0fa481ae0edafd9df00a2dfedc16514bb85bbfa0dbf486b7338e17836c55692)(react@19.3.1)
       '@fontsource-variable/inter':
         specifier: 5.3.0
         version: 5.3.0
@@ -3107,7 +3110,7 @@ snapshots:
   '@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@dnd-kit/accessibility': 3.1.1(react@19.3.1)
-      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(patch_hash=b0fa481ae0edafd9df00a2dfedc16514bb85bbfa0dbf486b7338e17836c55692)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       tslib: 2.9.1
@@ -3115,11 +3118,11 @@ snapshots:
   '@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(patch_hash=b0fa481ae0edafd9df00a2dfedc16514bb85bbfa0dbf486b7338e17836c55692)(react@19.3.1)
       react: 19.3.1
       tslib: 2.9.1
 
-  '@dnd-kit/utilities@3.2.2(react@19.3.1)':
+  '@dnd-kit/utilities@3.2.2(patch_hash=b0fa481ae0edafd9df00a2dfedc16514bb85bbfa0dbf486b7338e17836c55692)(react@19.3.1)':
     dependencies:
       react: 19.3.1
       tslib: 2.9.1

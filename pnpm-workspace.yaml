@@ -1,3 +1,5 @@
 allowBuilds:
   esbuild: true
   workerd: true
+patchedDependencies:
+  '@dnd-kit/utilities@3.2.2': patches/@dnd-kit__utilities@3.2.2.patch
