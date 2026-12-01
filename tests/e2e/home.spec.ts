@@ -30,7 +30,9 @@ test.describe('home', () => {
     await page.goto('/');
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page).toHaveTitle('Choose a tier list — League of Skins');
+    await expect(page).toHaveTitle('LoS - League Of Skins');
+    // Même titre dans le HTML servi : l'onglet ne change pas pendant le chargement.
+    expect(await (await page.request.get('/')).text()).toContain('<title>LoS - League Of Skins</title>');
     await expect(page.getByRole('heading', { level: 1, name: 'Choose a tier list' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'LEAGUE OF SKINS, back to home' })).toBeVisible();
     await expect(page.getByText(`${TOTAL.champions} champions · ${TOTAL.skins} skins · ${TOTAL.lines} skin lines`)).toBeVisible();
