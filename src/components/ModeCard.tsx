@@ -10,7 +10,7 @@ interface ModeCardProps {
   draftCount?: number | undefined;
 }
 
-const VARIANT: Partial<Record<ModeInfo['id'], string>> = { best: ' is-hero', rarity: ' is-wide' };
+const VARIANT: Partial<Record<ModeInfo['id'], string>> = { best: ' is-hero', rarity: ' is-wide', emotes: ' is-items', icons: ' is-items' };
 
 /** Initiales du repli quand le splash manque (maquette : .los-ph-mono). */
 const mono = (name: string): string => {
@@ -28,7 +28,13 @@ export function ModeCard({ mode, priority = false, draftCount }: ModeCardProps) 
   const hasDraft = draftCount !== undefined && draftCount > 0;
   return (
     <Link to={modeHref(mode)} className={`los-mode${VARIANT[mode.id] ?? ''}`} data-mode={mode.id}>
-      {failed ? (
+      {mode.thumbs ? (
+        <span className="los-mode-thumbs" aria-hidden="true">
+          {mode.thumbs.map((src) => (
+            <Thumb key={src} src={src} />
+          ))}
+        </span>
+      ) : failed ? (
         <span className="los-ph" aria-hidden="true">
           <span className="los-ph-mono" style={{ fontSize: 72, opacity: 0.55 }}>
             {mono(mode.art)}
@@ -51,9 +57,11 @@ export function ModeCard({ mode, priority = false, draftCount }: ModeCardProps) 
         />
       )}
       <span className="los-mode-scrim" aria-hidden="true" />
-      <span className="los-mode-tag" aria-hidden="true">
-        {mode.art}
-      </span>
+      {!mode.thumbs && (
+        <span className="los-mode-tag" aria-hidden="true">
+          {mode.art}
+        </span>
+      )}
       <span className="los-mode-text">
         <span className="los-mode-name">{mode.title}</span>
         <span className="los-mode-desc">{mode.blurb}</span>
@@ -68,5 +76,24 @@ export function ModeCard({ mode, priority = false, draftCount }: ModeCardProps) 
         </span>
       </span>
     </Link>
+  );
+}
+
+/** Vignette d'une emote ou d'une icône (T19) ; une image absente laisse simplement sa place vide. */
+function Thumb({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <img
+      src={src}
+      alt=""
+      width={256}
+      height={256}
+      loading="lazy"
+      decoding="async"
+      onError={() => {
+        setFailed(true);
+      }}
+    />
   );
 }

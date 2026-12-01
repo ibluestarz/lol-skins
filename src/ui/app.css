@@ -1180,3 +1180,100 @@ dialog.los-pop.is-gallery[open] {
   }
 }
 
+
+/* T19 — Emotes et icônes : illustration carrée, montrée entière. */
+.los-card-art.is-square {
+  height: auto;
+  aspect-ratio: 1;
+  background: var(--surface2);
+}
+
+/* T19 — Accueil : Emotes et Summoner Icons, sur leur rangée sous le bandeau, alignées sur les colonnes de la maquette. */
+.los-modes {
+  grid-template-rows: 264px 264px 150px 180px;
+}
+
+.los-mode.is-items {
+  background: linear-gradient(120deg, #0c182a 0%, #16304a 100%);
+}
+
+.los-mode[data-mode='icons'] {
+  grid-column: 2 / -1;
+}
+
+.los-mode-thumbs {
+  position: absolute;
+  inset: 0 18px 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, 76px);
+  align-content: center;
+  gap: 8px;
+}
+
+.los-mode[data-mode='icons'] .los-mode-thumbs {
+  grid-template-columns: repeat(4, 84px);
+}
+
+.los-mode-thumbs img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.los-mode.is-items .los-mode-scrim {
+  display: none;
+}
+
+.los-mode.is-items .los-mode-text {
+  top: 0;
+  right: auto;
+  width: calc(100% - 190px);
+  justify-content: center;
+}
+
+.los-mode[data-mode='icons'] .los-mode-text {
+  width: calc(100% - 390px);
+}
+
+@container los (max-width: 1100px) {
+  .los-modes {
+    grid-template-rows: 320px 240px 240px 150px 180px;
+  }
+
+  .los-mode[data-mode='icons'] {
+    grid-column: auto;
+  }
+
+  .los-mode[data-mode='icons'] .los-mode-thumbs {
+    grid-template-columns: repeat(2, 76px);
+  }
+
+  .los-mode[data-mode='icons'] .los-mode-text {
+    width: calc(100% - 190px);
+  }
+}
+
+@container los (max-width: 700px) {
+  .los-modes {
+    grid-template-rows: none;
+  }
+
+  .los-mode.is-items .los-mode-thumbs,
+  .los-mode[data-mode='icons'] .los-mode-thumbs {
+    grid-template-columns: repeat(2, 48px);
+    gap: 6px;
+  }
+
+  .los-mode.is-items .los-mode-text,
+  .los-mode[data-mode='icons'] .los-mode-text {
+    width: calc(100% - 130px);
+  }
+}
+
+/* Repli d'une illustration absente : textes décoratifs, hors du nom accessible de la carte. */
+.los-ph-mono[data-text]::after,
+.los-ph-note[data-text]::after {
+  content: attr(data-text);
+}

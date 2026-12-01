@@ -12,6 +12,8 @@
 
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncCollectibles } from './catalog/collectibles.ts';
+import { readPublished } from './catalog/published.ts';
 import { parseScenarios, scenarioTransform } from './catalog/scenarios.ts';
 import { syncCatalog } from './catalog/sync.ts';
 
@@ -50,3 +52,12 @@ console.error(
   + ` · ${report.durationsMs.total ?? 0} ms → ${result.reportFile}`,
 );
 if (result.status === 'failed') process.exit(1);
+
+// T19 : emotes, icônes et dates de sortie. Une panne de leurs sources garde la version publiée, sans échec ici.
+const published = await readPublished(ROOT);
+if (published.state === 'ok') {
+  const extras = await syncCollectibles({ root: ROOT, fetch: (url, init) => fetch(url, init), catalog: published.catalog, log: (line) => { console.error(`· ${line}`); } });
+  for (const w of extras.warnings) console.error(`⚠ ${w}`);
+  const m = extras.manifest;
+  console.error(`${extras.status === 'failed' ? '✘' : '✔'} emotes, icônes, dates : ${extras.status}${m ? ` · ${m.emote.total} emotes, ${m.icon.total} icônes, ${m.releases.skins} skins et ${m.releases.champions} champions datés` : ''}`);
+}

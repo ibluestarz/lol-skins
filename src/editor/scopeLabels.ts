@@ -18,6 +18,8 @@ export function scopeChips(catalog: Catalog, sel: Selection): ScopeChip[] {
   switch (sel.mode) {
     case 'full':
     case 'best':
+    case 'emotes':
+    case 'icons':
       return [];
     case 'single':
     case 'multi':

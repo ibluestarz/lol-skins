@@ -105,7 +105,7 @@ test.describe('E2 — Full Collection', () => {
   });
 });
 
-/** Les six modes : chemin de la carte d'accueil, sélection éventuelle, URL de l'éditeur attendue. */
+/** Les huit modes : chemin de la carte d'accueil, sélection éventuelle, URL de l'éditeur attendue. */
 const MODES = [
   { id: 'best', name: 'Best Skin per Champion', edit: '/edit/best' },
   { id: 'full', name: 'Full Collection', edit: '/edit/full' },
@@ -113,15 +113,17 @@ const MODES = [
   { id: 'single', name: 'Single Champion', select: [['fizz', /^Fizz/]], edit: '/edit/single/Fizz' },
   { id: 'multi', name: 'Selected Champions', select: [['swain', /^Swain/], ['fizz', /^Fizz/]], edit: '/edit/multi/Fizz+Swain' },
   { id: 'rarity', name: 'Skin Rarity', select: [['mythic', /^Mythic/]], edit: '/edit/rarity/mythic' },
+  { id: 'emotes', name: 'Emotes', edit: '/edit/emotes' },
+  { id: 'icons', name: 'Summoner Icons', edit: '/edit/icons' },
 ] as const satisfies readonly { id: string; name: string; edit: string; select?: readonly (readonly [string, RegExp])[] }[];
 
-test.describe('E8 — the six modes, the brand, the theme', () => {
+test.describe('E8 — the eight modes, the brand, the theme', () => {
   test('every mode opens, ranks and is kept; the brand goes home without loss; Dark → Light mid-ranking survives a reload @smoke', async ({ page }) => {
     test.slow();
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     const cards = page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link');
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(MODES.length);
     for (const [i, mode] of MODES.entries()) await expect(cards.nth(i)).toContainText(mode.name);
 
     const ranked: Record<string, number> = {};
@@ -140,7 +142,7 @@ test.describe('E8 — the six modes, the brand, the theme', () => {
         ranked[mode.id] = await rankFirst(page, 'S');
       }
       // Dark → Light pendant le classement (dernier mode).
-      if (mode.id === 'rarity') {
+      if (mode.id === 'icons') {
         await page.getByRole('button', { name: 'Switch to light mode' }).click();
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
       }

@@ -5,7 +5,7 @@ import { RARITIES } from '../catalog/schema.ts';
 import { decodeScope } from '../app/scopeUrl.ts';
 import {
   type Catalog,
-  type CardView,
+  type SkinCardView,
   type Champion,
   type FamilyId,
   indexCatalog,
@@ -166,13 +166,13 @@ export function initialPick(catalog: Catalog, mode: SelectorMode, scopeParam: st
 }
 
 /** Aperçu du sélecteur (maquette : 16 vignettes) : les `n` premières cartes, par champion puis par numéro de skin. */
-export function previewOf(catalog: Catalog, sel: Selection, n = 16): readonly CardView[] {
+export function previewOf(catalog: Catalog, sel: Selection, n = 16): readonly SkinCardView[] {
   const view = pool(newDraft(catalog, sel.mode, sel.scope), catalog, { sort: 'az' });
-  const out: CardView[] = [];
+  const out: SkinCardView[] = [];
   for (const g of view.groups) {
     for (const c of g.items) {
       if (out.length >= n) return out;
-      out.push(c);
+      if (c.kind === 'skin') out.push(c);
     }
   }
   return out;

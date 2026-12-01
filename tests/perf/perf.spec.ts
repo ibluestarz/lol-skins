@@ -123,7 +123,7 @@ test('home on fast 3G: FCP, LCP, interactive (quiet main thread)', async ({ page
   await observe(page);
   await throttle(page, cpuRate(info.project.name), true);
   await page.goto('/', { waitUntil: 'load' });
-  await expect(page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link')).toHaveCount(6);
+  await expect(page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link')).toHaveCount(8);
   // Fenêtre de calme de 5 s (définition du TTI) après le chargement.
   await page.waitForTimeout(5000);
   const p = await readPerf(page);

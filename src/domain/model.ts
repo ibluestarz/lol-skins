@@ -3,22 +3,35 @@
 // Les types du catalogue viennent de src/catalog/schema.ts (docs/catalogue.md §8) : ils ne sont
 // jamais redéfinis ici. Contrat des modes, des clés et des invariants : docs/regles.md §1, §3, §5.
 
-import type { Catalog, Champion, Family, RarityId, Skin } from '../catalog/schema.ts';
+import type { Collectible, CollectibleType, ReleasesFile } from '../catalog/collectibles.ts';
+import type { Catalog as SkinCatalog, Champion, Family, RarityId, Skin } from '../catalog/schema.ts';
 
-export type { Catalog, Champion, Family, RarityId, Skin };
+export type { Champion, Collectible, CollectibleType, Family, RarityId, Skin };
+
+/**
+ * Catalogue des skins et, selon le mode ouvert (T19), les emotes ou les icônes et les dates de sortie. Ces compléments
+ * viennent de fichiers à part : absents, ils ne retirent que ce qui dépend d'eux (cartes du mode, tri par date).
+ */
+export type Catalog = SkinCatalog & {
+  readonly collectibles?: { readonly patch: string; readonly emote?: readonly Collectible[]; readonly icon?: readonly Collectible[] };
+  readonly releases?: ReleasesFile;
+};
 
 /** `key` numérique Data Dragon, 0 < id < 1000 (T01 D1, §3). */
 export type ChampionId = number;
 /** `skinId` Data Dragon entier, ≥ 1000 (T01 §3). */
 export type SkinId = number;
-/** Clé de carte : `skinId` dans les modes par skin, `championId` en mode `best` (T01 §3, D5). */
+/**
+ * Clé de carte : `skinId` dans les modes par skin, `championId` en mode `best` (T01 §3, D5), ID de l'objet en mode
+ * `emotes` ou `icons` (T19). Le mode, dans la clé de brouillon, donne le type : le même ID existe dans les deux.
+ */
 export type CardKey = number;
 /** Identifiant figé de famille (`scripts/family-map.json`, T06). */
 export type FamilyId = string;
 export type TierId = string;
 
-/** Les six modes (docs/regles.md §1). Identifiants figés : les clés de brouillon en dépendent. */
-export const MODE_IDS = ['full', 'best', 'lines', 'single', 'multi', 'rarity'] as const;
+/** Les huit modes (docs/regles.md §1). Identifiants figés : les clés de brouillon en dépendent. */
+export const MODE_IDS = ['full', 'best', 'lines', 'single', 'multi', 'rarity', 'emotes', 'icons'] as const;
 export type ModeId = (typeof MODE_IDS)[number];
 
 /** Nom affiché de chaque mode (colonne « Mode (UI) » du contrat). */
@@ -29,20 +42,33 @@ export const MODE_TITLES: Readonly<Record<ModeId, string>> = {
   single: 'Single Champion',
   multi: 'Selected Champions',
   rarity: 'Skin Rarity',
+  emotes: 'Emotes',
+  icons: 'Summoner Icons',
 };
+
+/** Modes d'objets (T19) et type de leurs cartes. `null` : mode de skins. */
+export const collectibleTypeOf = (mode: ModeId): CollectibleType | null => (mode === 'emotes' ? 'emote' : mode === 'icons' ? 'icon' : null);
+
+/** Modes sans périmètre : une seule clé de brouillon (`full:all`), ouverts directement dans l'éditeur. */
+export type UnscopedMode = 'full' | 'best' | 'emotes' | 'icons';
+export const isUnscoped = (mode: ModeId): mode is UnscopedMode => mode === 'full' || mode === 'best' || collectibleTypeOf(mode) !== null;
+
+/** La clé est-elle du bon espace pour ce mode (§3) ? */
+export const keyFits = (mode: ModeId, key: CardKey): boolean =>
+  Number.isSafeInteger(key) && (collectibleTypeOf(mode) ? key >= 0 : mode === 'best' ? key > 0 && key < 1000 : key >= 1000);
 
 export const isModeId = (value: unknown): value is ModeId =>
   typeof value === 'string' && (MODE_IDS as readonly string[]).includes(value);
 
 /** Modes dont la clé de carte est le `skinId` : `carryOver` ne reporte des rangs qu'entre eux (T01 §8). */
-export const isSkinKeyed = (mode: ModeId): boolean => mode !== 'best';
+export const isSkinKeyed = (mode: ModeId): boolean => mode !== 'best' && collectibleTypeOf(mode) === null;
 
 /**
  * Périmètre canonique, discriminé par mode (docs/regles.md §5.2) : dédoublonné, validé, trié.
  * Ne se construit que par `canonicalize` / `tryCanonicalize` (scope.ts).
  */
 export type Selection =
-  | { readonly mode: 'full' | 'best'; readonly scope: readonly [] }
+  | { readonly mode: UnscopedMode; readonly scope: readonly [] }
   | { readonly mode: 'single'; readonly scope: readonly [ChampionId] }
   | { readonly mode: 'multi'; readonly scope: readonly ChampionId[] }
   | { readonly mode: 'lines'; readonly scope: readonly FamilyId[] }
@@ -111,6 +137,8 @@ export interface CatalogIndex {
   readonly skinsOf: ReadonlyMap<ChampionId, readonly Skin[]>;
   readonly baseOf: ReadonlyMap<ChampionId, Skin>;
   readonly families: ReadonlyMap<FamilyId, Family>;
+  /** Emotes ou icônes du mode ouvert, par ID (T19) ; un espace d'ID par type. */
+  readonly collectibles: Readonly<Record<CollectibleType, ReadonlyMap<CardKey, Collectible>>>;
 }
 
 const indexes = new WeakMap<Catalog, CatalogIndex>();
@@ -135,6 +163,10 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
     skinsOf,
     baseOf,
     families: new Map(catalog.families.map((f) => [f.id, f])),
+    collectibles: {
+      emote: new Map(catalog.collectibles?.emote?.map((c) => [c.id, c])),
+      icon: new Map(catalog.collectibles?.icon?.map((c) => [c.id, c])),
+    },
   };
   indexes.set(catalog, index);
   return index;

@@ -5,6 +5,8 @@ export interface SelectOption<T extends string> {
   readonly label: string;
   /** Icône facultative avant le libellé (gemme de rareté). */
   readonly icon?: ReactNode;
+  /** Libellé long : n'élargit le champ que lorsqu'il est choisi (sinon la barre garde la largeur de la maquette). */
+  readonly wide?: boolean;
 }
 
 interface SelectProps<T extends string> {
@@ -182,7 +184,7 @@ export function Select<T extends string>({ label, ariaLabel, value, options, onC
         {/* Largeur fixe, celle de l'option la plus longue (comme un <select> natif, donc comme la maquette) : toutes les
             options sont empilées dans la même case, seule la valeur courante est visible. */}
         <span className="los-select-value">
-          {options.map((o) => (
+          {options.filter((o) => !o.wide || o.value === current?.value).map((o) => (
             <span key={o.value} className="los-select-sizer" aria-hidden={o.value !== current?.value || undefined} data-current={o.value === current?.value || undefined}>
               {o.label}
             </span>

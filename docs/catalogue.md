@@ -251,3 +251,44 @@ Déclencheurs : `schedule` toutes les 6 heures, `workflow_dispatch`, et un push 
 | Secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts : Edit) et `CLOUDFLARE_ACCOUNT_ID`, variable `STAGING_URL` | idem | Non : staging distant et rattrapage direct |
 | Secret `CATALOG_BOT_TOKEN` (jeton à portée `contents` + `pull-requests`) | idem | Non : pour que les PR de familles déclenchent la CI |
 
+
+## 10. Emotes, icônes d'invocateur et dates de sortie (T19)
+
+Fichiers à part du catalogue des skins : `public/collectibles/current.json` (revalidé) désigne trois copies à empreinte dans `public/collectibles-files/` (`immutable`). Schéma : `src/catalog/collectibles.ts`. L'éditeur ne télécharge que le fichier de son mode (gzip : emotes 58 Ko, icônes 81 Ko, dates 5 Ko).
+
+### 10.1 Sources retenues et couverture (16.23, relevé du 01/12/2026)
+
+| Donnée | Source | Emotes (2 444) | Icônes (5 128) |
+|---|---|---|---|
+| ID, nom anglais | CommunityDragon `summoner-emotes.json`, `summoner-icons.json` (patch figé) | toutes | toutes |
+| Périmètre | Emotes : patch live, sans les gabarits sans nom ni les entrées que Riot marque « DO NOT TRANSLATE ». Icônes : présentes aussi dans `profileicon.json` (Data Dragon) | 8 entrées écartées | 5 129 communes, moins le « Placeholder Icon » 501. 29 icônes de Data Dragon n'ont pas de nom dans CommunityDragon : non importées |
+| Illustration | CommunityDragon, même patch, CORS `*` (export en image) | 2 437, toutes en 200 ; les 7 emotes « Mastery » n'ont pas de chemin et s'affichent par leur nom | 5 128, toutes en 200 |
+| Rareté | Icônes : code `riot` traduit par la table du client officiel (`rcp-fe-common-libs`, `summonerIconRarityInformationByTier`) : 0 sans rareté (Standard), 1 Rare, 2 Epic, 3 Legendary, 4 Mythic, 5 Ultimate, 6 Exalted, 7 Transcendent | **aucune** : tri et filtre masqués | 5 002 ; 126 inconnues, en dernier |
+| Équipe esport | Icônes : champ `esportsTeam`, celui du regroupement « team » du client, moins `notTeams`. Emotes : table par ID | 618 | 1 299 |
+| Date de sortie | **aucune source fiable** (§10.3) : tri par date masqué | 0 | 0 |
+
+Les objets gagnés dans TFT font partie du périmètre : l'inventaire est commun et ils s'utilisent dans League of Legends. Aucun champ ne les distingue, et un dossier ou un mot du nom ne suffit pas pour les classer. CommunityDragon n'indique pas non plus quelles emotes sont déjà disponibles : « live » veut dire présentes dans le patch live.
+
+### 10.2 Équipes (`data/esports-teams.json`)
+
+- **`notTeams`** : valeurs d'`esportsTeam` qui ne sont pas des équipes (K/DA, Pentakill, True Damage, Heartsteel, sélections All-Star, « 2018 »). Toute **nouvelle** valeur du champ est acceptée : à relire à chaque saison.
+- **`emotes`** : un ID → une équipe et sa source (`icon:<id>`, `name`, `name:LIGUE CODE`, `asset:LIGUE CODE` ou `logo`). Pour les emotes à code (« 2018 MSI RBE »), l'équipe figure dans le titre d'une icône du même événement **et** un logo de chaque code a été vérifié à l'œil. Le premier contrôle seul ne suffisait pas : il avait accepté SNG = Snake et RBE = Rebirth, faux tous les deux.
+- Une nouvelle emote reste sans équipe, mais classable, tant que son ID n'est pas ajouté à la table. Sans preuve, pas d'équipe : c'est le cas de « LJL: FL » et de 11 emotes de 2025.
+- Un push de ce fichier sur `main` relance le workflow.
+
+### 10.3 Dates de sortie
+
+| Objet | Source | Précision | Couverture |
+|---|---|---|---|
+| Skin hors base | Notes de patch de Riot, phrase « The following skins will be released in this patch » (`data/skin-releases.json`, 9.1 à 26.23) | Patch (« Patch 26.23 »). Le jour de publication des notes ne sert qu'au tri | 874 / 1 972 |
+| Skin de base | Date du champion, `release-date` de Riot Universe | Jour | 173 / 173 |
+
+- Rattachement par **égalité exacte** du nom normalisé. Une ligne qui cite plusieurs skins n'est retenue que si chacun est reconnu. Un skin cité par deux notes reste sans date (Viego Lunar Beast, 234001). Contrôle : sur 14 patchs et 79 skins, tous sont dans Data Dragon au patch annoncé et absents trois patchs avant.
+- Limites : les notes antérieures à 9.1 et celles de 9.4 à 9.17 ne sont plus à leurs adresses, et certaines notes n'ont pas de liste. Les dates Universe des premiers champions (21/02/2009) sont antérieures au lancement public : c'est la date que Riot publie.
+- **Sources écartées.** Le wiki officiel : son `robots.txt` refuse ClaudeBot, Claude-SearchBot, `?action=` et `api.php`. Meraki Analytics : ses dates de skins et de champions viennent de ce wiki (`pull_champions_wiki.py`). `yearReleased` (icônes) : une année seulement, souvent celle de l'ajout (« 2022 Spring LEC Icon » → 2021) et renseignée même pour un gabarit. La première apparition dans les données, un ID ou une position ne prouvent pas une sortie.
+
+### 10.4 Synchronisation
+
+`pnpm catalog:sync` et le pipeline (T14) lancent `syncCollectibles` après le catalogue des skins. Une source en panne, ou qui perd plus de 5 % de ses objets, garde la version publiée de sa partie (avertissement). Rien ici ne bloque les skins. Une mise à jour de cette partie seule déclenche une publication. La note du patch courant est relevée une fois ; si elle n'existe pas encore, elle est recherchée au passage suivant. Seules les nouvelles illustrations sont contrôlées (HEAD). `pnpm catalog:validate` et le contrôle d'un site servi (`catalog:smoke`) couvrent les trois fichiers.
+
+Le retour arrière du §9.4 ne concerne que le catalogue des skins. Pour les emotes, les icônes et les dates : annuler le commit fautif, puis corriger la table ou le script, sinon la synchro suivante republie la même version.

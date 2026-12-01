@@ -14,3 +14,9 @@ export function imageUrl(
   const alias = skin.imageAlias?.[kind] ?? champion.alias;
   return `${DDRAGON_IMG}/${kind}/${alias}_${skin.num}.jpg`;
 }
+
+export const CDRAGON_ASSETS = 'https://raw.communitydragon.org';
+
+/** Illustration d'une emote ou d'une icône, sur le patch figé du fichier (jamais « latest », gaps G09). */
+export const collectibleImageUrl = (cdragonPatch: string, image: string): string =>
+  `${CDRAGON_ASSETS}/${cdragonPatch}/plugins/rcp-be-lol-game-data/global/default/${image}`;

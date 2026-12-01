@@ -13,7 +13,7 @@ import { Editor } from './Editor.tsx';
  */
 export default function EditorPage({ mode, scope }: { mode: ModeInfo; scope: string | undefined }) {
   return (
-    <CatalogGate fallback={<EditorSkeleton mode={mode} />} errorTitle="The tier list could not open">
+    <CatalogGate mode={mode.id} fallback={<EditorSkeleton mode={mode} />} errorTitle="The tier list could not open">
       {(catalog) => <ScopedEditor catalog={catalog} mode={mode} scope={scope} />}
     </CatalogGate>
   );

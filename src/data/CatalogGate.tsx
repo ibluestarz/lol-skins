@@ -1,13 +1,16 @@
 import { Component, type ReactNode, Suspense, use, useState } from 'react';
 import { Link } from 'react-router';
-import type { Catalog } from '../catalog/schema.ts';
-import { CatalogLoadError, loadCatalog, retryCatalog } from './catalog.ts';
+import type { Catalog, ModeId } from '../domain/model.ts';
+import { CatalogLoadError, loadCatalog } from './catalog.ts';
+import { loadModeCatalog, retryModeCatalog } from './modeCatalog.ts';
 
 interface CatalogGateProps {
   /** Squelette affiché pendant le chargement : même géométrie que la page, sans saut à l'arrivée. */
   fallback: ReactNode;
   /** Titre de l'erreur (« The tier list could not open »). */
   errorTitle: string;
+  /** Éditeur : charge aussi les emotes, les icônes ou les dates de ce mode (T19). Sinon, les skins seuls. */
+  mode?: ModeId;
   children: (catalog: Catalog) => ReactNode;
 }
 
@@ -15,26 +18,26 @@ interface CatalogGateProps {
  * Catalogue chargé (Suspense + `use`) pour l'éditeur et les sélecteurs (T08, T09). Échec : message clair
  * et « Retry », qui oublie d'abord la promesse rejetée (`retryCatalog`) puis remonte la frontière.
  */
-export function CatalogGate({ fallback, errorTitle, children }: CatalogGateProps) {
+export function CatalogGate({ fallback, errorTitle, mode, children }: CatalogGateProps) {
   const [attempt, setAttempt] = useState(0);
   return (
     <CatalogErrorBoundary
-      key={attempt}
+      key={`${mode ?? ''}:${attempt}`}
       title={errorTitle}
       onRetry={() => {
-        retryCatalog();
+        retryModeCatalog();
         setAttempt((n) => n + 1);
       }}
     >
       <Suspense fallback={fallback}>
-        <Loaded>{children}</Loaded>
+        <Loaded mode={mode}>{children}</Loaded>
       </Suspense>
     </CatalogErrorBoundary>
   );
 }
 
-function Loaded({ children }: { children: (catalog: Catalog) => ReactNode }) {
-  return children(use(loadCatalog()));
+function Loaded({ mode, children }: { mode: ModeId | undefined; children: (catalog: Catalog) => ReactNode }) {
+  return children(use<Catalog>(mode ? loadModeCatalog(mode) : loadCatalog()));
 }
 
 interface BoundaryProps {
@@ -59,7 +62,7 @@ class CatalogErrorBoundary extends Component<BoundaryProps, { error: Error | nul
         title={error instanceof CatalogLoadError ? 'Catalog unavailable' : this.props.title}
         text={
           error instanceof CatalogLoadError
-            ? "We couldn't load the skin catalog. Your drafts are safe on this device and will reopen as soon as it loads."
+            ? "We couldn't load the catalog. Your drafts are safe on this device and will reopen as soon as it loads."
             : 'Something went wrong while opening this page. Your drafts are safe on this device.'
         }
         onRetry={this.props.onRetry}

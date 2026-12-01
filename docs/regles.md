@@ -18,7 +18,7 @@ L'exécution est déterministe : deux passages sur les mêmes versions donnent d
 
 > **Écart avec le ticket.** Le ticket demandait des exemples « calculés sur le catalogue de T05 ». C'est impossible : T05 dépend de T01 (via T02). Les exemples sont donc calculés sur un instantané figé des sources. T07 les recalcule sur le catalogue de T05, et tout écart doit être expliqué dans `reports/gaps.md`.
 
-## 1. Matrice des six modes
+## 1. Matrice des modes
 
 | Mode (UI) | `mode` | Entité éligible | Clé de carte | Cardinalité | Périmètre (`scope`) | Clé de brouillon (exemple) |
 |---|---|---|---|---|---|---|
@@ -28,6 +28,10 @@ L'exécution est déterministe : deux passages sur les mêmes versions donnent d
 | Single Champion | `single` | skin du champion, base comprise | `skinId` | base + skins | `[championId]`, exactement 1 | `single:105` |
 | Selected Champions | `multi` | skin d'un des champions cochés, bases comprises | `skinId` | somme exacte, 1 base par champion | `championId[]`, ≥ 2, tri numérique | `multi:50+105` |
 | Skin Rarity | `rarity` | skin hors base dont la rareté est cochée | `skinId` | union dédupliquée (un skin n'a qu'une rareté, c'est donc une partition) | `rarityId[]`, ≥ 1, tri par point de code | `rarity:mythic+ultimate` |
+| Emotes (T19) | `emotes` | emote du catalogue | ID de l'emote (≥ 0) | 1 carte par emote | aucun | `emotes:all` |
+| Summoner Icons (T19) | `icons` | icône du catalogue | ID de l'icône (≥ 0, 0 est valide) | 1 carte par icône | aucun | `icons:all` |
+
+Une emote et une icône peuvent porter le même ID. Le type est explicite (`type` dans le catalogue, `kind` sur la carte) et le mode, dans la clé de brouillon, sépare les deux espaces. `carryOver` ne reporte rien depuis ou vers ces modes.
 
 Exemple chiffré par ligne (détail au §6) :
 
@@ -103,7 +107,7 @@ La rareté vient de CommunityDragon (`skins.json` → `rarity`) et n'est jamais 
 ### 5.1 Grammaire
 
 ```
-draftKey  = ("full" / "best") ":all"
+draftKey  = ("full" / "best" / "emotes" / "icons") ":all"
           / "single:" champId
           / "multi:"  champId 1*("+" champId)
           / ("lines" / "rarity") ":" slug *("+" slug)

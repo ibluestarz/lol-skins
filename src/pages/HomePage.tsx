@@ -4,7 +4,7 @@ import { useCatalogInfo } from '../data/catalog.ts';
 import { useDraftSummary } from '../editor/draftStore.ts';
 import { MODES } from '../home/modes.ts';
 
-/** Accueil (maquette : Home — dark / light, Mobile — home) : titre, promesse, chiffres du catalogue, six modes. */
+/** Accueil (maquette : Home — dark / light, Mobile — home) : titre, promesse, chiffres du catalogue, huit modes. */
 export function HomePage() {
   useDocumentTitle('Choose a tier list');
   // « Draft: N ranked » : dernier brouillon ouvert de chaque mode (T11), lu sans attendre le catalogue.

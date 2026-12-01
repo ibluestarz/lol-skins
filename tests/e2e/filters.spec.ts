@@ -106,7 +106,7 @@ test.describe('Sort and Rarity lists (site-styled, 29/11)', () => {
     await page.keyboard.press('ArrowDown');
     expect(await active()).toBe('Z → A');
     await page.keyboard.press('End');
-    expect(await active()).toBe('Rarity');
+    expect(await active()).toBe('Release date: oldest first');
     expect(await axeBlocking(page)).toEqual([]);
     await page.keyboard.press('Escape');
     await expect(sort).toHaveAttribute('aria-expanded', 'false');

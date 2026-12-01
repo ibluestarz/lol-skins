@@ -75,7 +75,7 @@ test.describe('E6 — image unavailable', () => {
     await page.route('**/cdn/img/champion/loading/Fizz_0.jpg', (route) => route.fulfill({ status: 404, body: '' }));
     await openEditor(page, '/edit/single/Fizz');
     const base = cardOf(page, 105000);
-    await expect(base.locator('.los-ph-note')).toHaveText('Image unavailable');
+    await expect(base.locator('.los-ph-note')).toHaveAttribute('data-text', 'Image unavailable');
     await expect(base.locator('img')).toHaveCount(0);
     await expect(base).toHaveAccessibleName('Fizz, Base skin, Unranked');
     await expect(base).toContainText('Fizz');

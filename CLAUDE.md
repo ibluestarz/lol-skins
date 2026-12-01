@@ -4,13 +4,14 @@ Site de fans **en anglais** pour classer les illustrations des skins de League o
 
 > Les docs et les tickets sont en français. Tout ce que voit le joueur (UI, aria, erreurs, métadonnées, mentions légales) est **en anglais**.
 
-## État au 29/11/2026
+## État au 01/12/2026
 
 | Élément | État |
 |---|---|
 | Maquettes et prototype | `design/claude/LEAGUE OF SKINS.html` (24 vues et prototype complet) : **le rendu fait foi**. Intention et écarts assumés dans `design/claude/design.md` (section « Mise en œuvre ») ; conformité vue par vue dans `reports/recette-visuelle.md` (T13) |
-| Dépôt React/TS/Vite | En place. T01 à T14, T16 (export en image) et T17 (filtre par genre, Select all, titre exporté) faits et vérifiés (`tasks/done/`). T15 en cours (réponse Riot, appareils réels) |
+| Dépôt React/TS/Vite | En place. T01 à T14, T16 (export en image), T17 (filtre par genre, Select all, titre exporté), T18 et T19 (modes Emotes et Summoner Icons, tri par date) faits et vérifiés (`tasks/done/`). T15 en cours (réponse Riot, appareils réels) |
 | Catalogue | Publié dans `public/catalog/<version>/` depuis Data Dragon et CommunityDragon (T05, T06) : 16.23.1 = 173 champions, 2 145 entrées (paliers Immortalized Legend et K/DA ALL OUT inclus depuis le 29/11, `docs/regles.md` D3), 202 familles dont 107 proposées (`scripts/family-map.json`, `data/target-families.json`). **Synchro automatique** toutes les 6 h (`.github/workflows/catalog.yml`, T14, `docs/catalogue.md` §9) : `github-actions[bot]` commite les nouveaux catalogues sur `main` (faire `git pull`) et ouvre les PR de familles sur `bot/catalog-families`. Les tests servent une copie figée (`tests/fixtures/catalog-16.23.1.json`) : ne jamais écrire en dur les totaux du catalogue publié |
+| Emotes, icônes, dates (T19) | `public/collectibles/current.json` → `public/collectibles-files/` (2 444 emotes, 5 128 icônes, 874 skins et 173 champions datés), même synchro, sources et limites dans `docs/catalogue.md` §10. Équipes esport par ID : `data/esports-teams.json` ; skins annoncés par patch : `data/skin-releases.json`. **Ne pas utiliser** le wiki officiel (son robots.txt nous refuse) ni Meraki (ses dates en viennent) |
 | CI et Cloudflare | `.github/workflows/ci.yml` (contrôles) et `catalog.yml` (catalogue, T14). **Production en ligne** : Worker `lol-skins`, https://lol-skins.bluestarz.workers.dev (`noindex`), déployé par Cloudflare Workers Builds **à chaque push sur `main`**. Staging : `wrangler dev --env staging` (local). Enregistrement Riot **soumis le 29/11**, en revue (`docs/policy.md` §1) |
 
 ## Commandes
@@ -55,6 +56,7 @@ src/
     search.ts    # normalisation accents/casse/ponctuation ("KDA" = "K/DA")
   catalog/       # schéma zod du catalogue publié (schema.ts), URL des images
   data/
+    modeCatalog.ts  # catalogue d'un mode : skins + emotes, icônes ou dates (T19)
     catalog.ts   # chargement de public/catalog/current.json puis du catalogue désigné
     storage.ts   # localStorage (`league-of-skins:v1`) avec gestion d'erreur explicite
   editor/        # éditeur : Card, TierRow, Pool, PoolToolbar, ScopeBar, SkinPicker, MoveDialog, TierMenu, ResetDialog, draftStore, history
@@ -79,7 +81,7 @@ public/          # _headers (noindex jusqu'à l'approbation Riot), robots.txt, s
 Règles :
 - `domain/` n'importe rien de `ui/` ni de `data/`. C'est le prototype (méthodes `eligible`, `newDraft`, `placeCard`, `dedupe`, `poolVals`) traduit en TS pur avec tests. Les règles et décisions sont dans `docs/regles.md`.
 - L'interface reprend le balisage et les classes de la maquette. Un écart visuel n'est accepté que s'il est justifié dans `design/claude/design.md` (« Mise en œuvre »).
-- Clé de carte : `championId` en mode `best`, `skinId` partout ailleurs. Réserve = éligibles − classés, toujours calculée, jamais stockée.
+- Clé de carte : `championId` en mode `best`, ID de l'objet en modes `emotes` et `icons` (0 est valide), `skinId` ailleurs. Réserve = éligibles − classés, toujours calculée, jamais stockée.
 - Brouillon : identifiants seulement, jamais d'image ni de nom.
 - Glisser-déposer : `@dnd-kit/core` + `@dnd-kit/sortable` (pointeur, tactile avec délai d'activation, clavier). Le menu « Move to… » reste le chemin garanti au clavier et au tactile.
 - Images : `loading` (portrait 308×560) dans les rangs et la réserve, recadrage `splash` dans le sélecteur. `<img loading="lazy" decoding="async">` dans une boîte à ratio fixe ; `onError` → carte de remplacement nommée.

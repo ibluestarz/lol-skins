@@ -66,6 +66,14 @@ function drawCover(ctx: CanvasRenderingContext2D, img: ImageBitmap, x: number, y
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 }
 
+/** Dessine l'image entière, centrée sur un fond calme (emotes et icônes, T19). */
+function drawContain(ctx: CanvasRenderingContext2D, img: ImageBitmap, x: number, y: number, w: number, h: number): void {
+  const scale = Math.min(w / img.width, h / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
 export async function renderExport(
   model: ExportModel,
   opts: { onProgress?: (done: number, total: number) => void; signal?: AbortSignal } = {},
@@ -141,7 +149,11 @@ export async function renderExport(
       ctx.save();
       roundRect(ctx, at.x, at.y, CARD_W, CARD_H, 8);
       ctx.clip();
-      if (img) drawCover(ctx, img, at.x, at.y, CARD_W, CARD_H);
+      if (img && card.contain) {
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(at.x, at.y, CARD_W, CARD_H);
+        drawContain(ctx, img, at.x, at.y, CARD_W, CARD_H);
+      } else if (img) drawCover(ctx, img, at.x, at.y, CARD_W, CARD_H);
       else {
         if (card.image) failed++;
         ctx.fillStyle = c.surface;

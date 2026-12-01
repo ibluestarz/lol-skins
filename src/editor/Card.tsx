@@ -1,9 +1,9 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { type KeyboardEvent, memo, type MouseEvent, useContext, useState } from 'react';
-import { imageUrl } from '../catalog/images.ts';
 import type { CardKey, CardView, ModeId, UnavailableCard } from '../domain/index.ts';
-import { CardBadgeContext } from './cardBadge.ts';
+import { CardBadgeContext, CardReleaseContext } from './cardBadge.ts';
+import { type CardImage, cardImage } from './cardImage.ts';
 import { cardLabel, cardText, cardTitle, initials } from './cardText.ts';
 import { cardDndId } from './dnd.ts';
 import { RarityIcon } from './RarityIcon.tsx';
@@ -40,15 +40,16 @@ export const CardFace = memo(function CardFace({ mode, view, lowPriority = false
   }
   const text = cardText(mode, view);
   const badge = badgeOf(view);
-  const src = imageUrl(view.champion, view.skin, 'loading');
+  const image = cardImage(view);
+  const base = view.kind === 'skin' && view.skin.isBase;
   // Noms du catalogue (Riot) : noms propres, jamais traduits automatiquement (`translate="no"`).
-  const subIsName = mode === 'best' && !view.skin.isBase;
+  const subIsName = mode === 'best' && !base;
   return (
     <>
-      <span className="los-card-art" aria-hidden="true">
+      <span className={image.square ? 'los-card-art is-square' : 'los-card-art'} aria-hidden="true">
         {/* `key` : un autre skin (mode best) repart d'un état « image chargée ». */}
-        <CardArt key={src} src={src} mono={initials(view.champion.name)} lowPriority={lowPriority} />
-        <RarityIcon rarity={text.rarity} base={view.skin.isBase} className="los-ri" />
+        <CardArt key={image.src} image={image} mono={initials(view.kind === 'skin' ? view.champion.name : text.title)} lowPriority={lowPriority} />
+        <RarityIcon rarity={text.rarity} base={base} className="los-ri" />
         {/* Année d'une réédition, en bas à droite, dessinée en CSS (data-year) : ce n'est pas du texte de la carte, le
             nom accessible la donne après le nom et la rareté (WCAG 2.5.3). */}
         {text.year && <span className="los-card-year" data-year={text.year} />}
@@ -78,28 +79,29 @@ export const CardFace = memo(function CardFace({ mode, view, lowPriority = false
 });
 
 /** Illustration ; si elle ne charge pas, initiales et « Image unavailable » (maquette : State — image unavailable). */
-function CardArt({ src, mono, lowPriority }: { src: string; mono: string; lowPriority: boolean }) {
+function CardArt({ image, mono, lowPriority }: { image: CardImage; mono: string; lowPriority: boolean }) {
   const [failed, setFailed] = useState(false);
-  if (failed) {
+  if (failed || image.src === null) {
     return (
       <span className="los-ph" style={{ background: 'var(--surface2)', color: 'var(--muted)' }}>
-        <span className="los-ph-mono">{mono}</span>
-        <span className="los-ph-note">Image unavailable</span>
+        {/* Textes dessinés en CSS (data-text) : décoratifs, ils ne font pas partie du nom de la carte (WCAG 2.5.3). */}
+        <span className="los-ph-mono" data-text={mono} />
+        <span className="los-ph-note" data-text="Image unavailable" />
       </span>
     );
   }
   return (
     <img
       className="los-img"
-      src={src}
+      src={image.src}
       alt=""
-      width={308}
-      height={560}
+      width={image.width}
+      height={image.height}
       loading="lazy"
       decoding="async"
       fetchPriority={lowPriority ? 'low' : 'auto'}
       draggable={false}
-      style={{ objectPosition: '50% 12%' }}
+      style={image.square ? { objectFit: 'contain' } : { objectPosition: '50% 12%' }}
       onError={() => {
         setFailed(true);
       }}
@@ -138,6 +140,8 @@ interface SortableCardProps {
  */
 export const SortableCard = memo(function SortableCard({ cardKey, mode, view, place, dropped, onActivate, onMove, suppressClick, lowPriority = false }: SortableCardProps) {
   const badgeOf = useContext(CardBadgeContext);
+  const releaseLabelOf = useContext(CardReleaseContext);
+  const released = view.available ? releaseLabelOf(view) : null;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: cardDndId(cardKey),
     attributes: { roleDescription: 'movable card' },
@@ -160,7 +164,7 @@ export const SortableCard = memo(function SortableCard({ cardKey, mode, view, pl
     <li
       ref={setNodeRef}
       className={`los-card${dropped ? ' is-dropped' : ''}${isDragging ? ' is-ghost' : ''}`}
-      title={cardTitle(mode, view)}
+      title={released ? `${cardTitle(mode, view)} · ${released}` : cardTitle(mode, view)}
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
       <button

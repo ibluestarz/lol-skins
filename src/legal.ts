@@ -11,4 +11,4 @@ export const RIOT_NOTICE = `${PRODUCT_NAME} isn't endorsed by Riot Games and doe
 export const LEGAL_JIBBER_JABBER_NOTICE = `${PRODUCT_NAME} was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.`;
 
 /** §3.3 — Crédits des sources. */
-export const SOURCE_CREDITS = 'Game data and artwork: Data Dragon by Riot Games. Skin lines and rarities: CommunityDragon, a community project not affiliated with Riot Games.';
+export const SOURCE_CREDITS = 'Game data and artwork: Data Dragon by Riot Games. Skin lines, rarities, emotes and summoner icons: CommunityDragon, a community project not affiliated with Riot Games.';

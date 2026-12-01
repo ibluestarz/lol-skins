@@ -53,6 +53,11 @@ const init = (opts: NetOptions, method: 'GET' | 'HEAD'): RequestInit => ({
 
 /** GET d'un JSON. Échec définitif (403, 404…) : HttpError sans reprise. */
 export async function getJson(url: string, opts: NetOptions): Promise<unknown> {
+  return JSON.parse(await getText(url, opts)) as unknown;
+}
+
+/** GET d'un texte (notes de patch, T19), avec les mêmes reprises. */
+export async function getText(url: string, opts: NetOptions): Promise<string> {
   return withRetries(opts, async () => {
     let res: Response;
     try {
@@ -61,8 +66,7 @@ export async function getJson(url: string, opts: NetOptions): Promise<unknown> {
       return { done: false, error };
     }
     if (res.ok) {
-      const text = await res.text();
-      return { done: true, value: JSON.parse(text) as unknown };
+      return { done: true, value: await res.text() };
     }
     await res.body?.cancel();
     const error = new HttpError(url, res.status);

@@ -8,6 +8,9 @@ import {
   type Catalog,
   type Champion,
   type Draft,
+  collectibleTypeOf,
+  type Collectible,
+  type CollectibleType,
   type RarityId,
   type Skin,
   type SkinId,
@@ -33,15 +36,28 @@ export function queryTokens(query: string): string[] {
   return query.split(/\s+/u).map(norm).filter(Boolean);
 }
 
-export interface CardView {
+export interface SkinCardView {
   readonly key: CardKey;
   readonly available: true;
+  readonly kind: 'skin';
   readonly champion: Champion;
   /** Skin affiché : la carte elle-même, ou en `best` le choix (`choice`), sinon la base. */
   readonly skin: Skin;
   /** `best` : un skin autre que la base est choisi. */
   readonly chosen: boolean;
 }
+
+/** Carte d'une emote ou d'une icône (T19) : un objet, son illustration et son nom. `kind` est son type. */
+export interface CollectibleCardView {
+  readonly key: CardKey;
+  readonly available: true;
+  readonly kind: CollectibleType;
+  readonly item: Collectible;
+  /** Patch CommunityDragon des illustrations. */
+  readonly patch: string;
+}
+
+export type CardView = SkinCardView | CollectibleCardView;
 
 /** Clé absente du catalogue (patch suivant, données corrompues) : « Unavailable entry » (T11). */
 export interface UnavailableCard {
@@ -59,7 +75,7 @@ const views = new WeakMap<Catalog, Map<string, CardView | UnavailableCard>>();
 export function resolveCard(catalog: Catalog, draft: Draft, key: CardKey): CardView | UnavailableCard {
   let cache = views.get(catalog);
   if (!cache) views.set(catalog, (cache = new Map<string, CardView | UnavailableCard>()));
-  const id = draft.mode === 'best' ? `b:${key}:${draft.choice[key] ?? ''}` : `s:${key}`;
+  const id = draft.mode === 'best' ? `b:${key}:${draft.choice[key] ?? ''}` : `${collectibleTypeOf(draft.mode) ?? 'skin'}:${key}`;
   const hit = cache.get(id);
   if (hit) return hit;
   const view = computeCard(catalog, draft, key);
@@ -69,6 +85,11 @@ export function resolveCard(catalog: Catalog, draft: Draft, key: CardKey): CardV
 
 function computeCard(catalog: Catalog, draft: Draft, key: CardKey): CardView | UnavailableCard {
   const index = indexCatalog(catalog);
+  const type = collectibleTypeOf(draft.mode);
+  if (type) {
+    const item = index.collectibles[type].get(key);
+    return item ? { key, available: true, kind: type, item, patch: catalog.collectibles?.patch ?? '' } : { key, available: false };
+  }
   if (draft.mode === 'best') {
     const champion = index.champions.get(key);
     const base = index.baseOf.get(key);
@@ -77,11 +98,11 @@ function computeCard(catalog: Catalog, draft: Draft, key: CardKey): CardView | U
     const chosen = pick === undefined ? undefined : index.skins.get(pick);
     // Un choix inconnu ou d'un autre champion retombe sur la base, sans erreur.
     const skin = chosen?.championId === key && !chosen.isBase ? chosen : base;
-    return { key, available: true, champion, skin, chosen: skin !== base };
+    return { key, available: true, kind: 'skin', champion, skin, chosen: skin !== base };
   }
   const skin = index.skins.get(key);
   const champion = skin ? index.champions.get(skin.championId) : undefined;
-  return skin && champion ? { key, available: true, champion, skin, chosen: false } : { key, available: false };
+  return skin && champion ? { key, available: true, kind: 'skin', champion, skin, chosen: false } : { key, available: false };
 }
 
 const haystacks = new WeakMap<Catalog, Map<SkinId, string>>();
@@ -109,8 +130,17 @@ function haystackOf(catalog: Catalog, skin: Skin): string {
   return cache.get(skin.id) ?? '';
 }
 
-export const POOL_SORTS = ['az', 'za', 'skins', 'skin', 'rarity'] as const;
-/** A→Z, Z→A (champion), nombre de skins du champion, nom de skin, rareté (T09 étape 5). */
+const itemHaystacks = new WeakMap<Collectible, string>();
+
+/** Texte cherchable d'une emote ou d'une icône : son nom seulement. */
+function itemHaystack(item: Collectible): string {
+  let hay = itemHaystacks.get(item);
+  if (hay === undefined) itemHaystacks.set(item, (hay = norm(item.name)));
+  return hay;
+}
+
+export const POOL_SORTS = ['az', 'za', 'skins', 'skin', 'rarity', 'newest', 'oldest'] as const;
+/** A→Z, Z→A (champion, ou nom de l'objet), nombre de skins du champion, nom de skin, rareté, date de sortie (T19). */
 export type PoolSort = (typeof POOL_SORTS)[number];
 
 export interface PoolOptions {
@@ -128,6 +158,8 @@ export interface PoolOptions {
    * connu passe toujours. Absent ou `null` : aucun filtre.
    */
   readonly gender?: ChampionGender | null;
+  /** « Esports teams only » (T19, emotes et icônes) : seulement les objets liés à une équipe identifiée. */
+  readonly teams?: boolean;
 }
 
 /** Valeur du filtre de rareté : une rareté du §4, ou les skins de base. */
@@ -157,29 +189,87 @@ const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true })
 const RARITY_RANK = new Map<RarityId, number>(RARITIES.map((r, i) => [r.id, i]));
 const BASE_RANK = RARITIES.length;
 const UNKNOWN_RANK = RARITIES.length + 1;
-const rarityRank = (s: Skin): number => (s.isBase ? BASE_RANK : s.rarityId === null ? UNKNOWN_RANK : (RARITY_RANK.get(s.rarityId) ?? UNKNOWN_RANK));
+const rankOf = (rarityId: RarityId | null): number => (rarityId === null ? UNKNOWN_RANK : (RARITY_RANK.get(rarityId) ?? UNKNOWN_RANK));
+const rarityRank = (c: CardView): number => (c.kind === 'skin' && c.skin.isBase ? BASE_RANK : rankOf(rarityOf(c)));
+const rarityOf = (c: CardView): RarityId | null => (c.kind === 'skin' ? c.skin.rarityId : c.item.rarityId);
+
+/** Sortie connue d'une carte : le jour sert au tri, le patch est la précision de la source pour un skin. */
+export interface Release {
+  readonly date: string;
+  readonly patch: string | null;
+}
+
+const releaseIndexes = new WeakMap<Catalog, ReadonlyMap<SkinId, Release>>();
+
+function releasesOf(catalog: Catalog): ReadonlyMap<SkinId, Release> {
+  const cached = releaseIndexes.get(catalog);
+  if (cached) return cached;
+  const map = new Map<SkinId, Release>();
+  for (const p of catalog.releases?.patches ?? []) for (const id of p.skins) map.set(id, { date: p.date, patch: p.patch });
+  // Une base sort avec son champion, quelle que soit la date d'un autre skin.
+  for (const s of catalog.skins) {
+    const date = s.isBase ? catalog.releases?.champions[String(s.championId)] : undefined;
+    if (date) map.set(s.id, { date, patch: null });
+  }
+  releaseIndexes.set(catalog, map);
+  return map;
+}
+
+/** Sortie du skin affiché (en `best`, le skin choisi) ; `null` si elle est inconnue. Emotes et icônes : aucune source. */
+export const releaseOf = (catalog: Catalog, card: CardView): Release | null =>
+  card.kind === 'skin' ? (releasesOf(catalog).get(card.skin.id) ?? null) : null;
+
+/** Tris proposés dans ce mode : la rareté et la date seulement si une source fiable les donne (docs/catalogue.md §10). */
+export function poolSorts(catalog: Catalog, mode: Draft['mode']): readonly PoolSort[] {
+  const type = collectibleTypeOf(mode);
+  if (type) return catalog.collectibles?.[type]?.some((c) => c.rarityId !== null) ? ['az', 'za', 'rarity'] : ['az', 'za'];
+  const dated = releasesOf(catalog).size > 0;
+  return POOL_SORTS.filter((s) => dated || (s !== 'newest' && s !== 'oldest'));
+}
 
 type Compare = (a: CardView, b: CardView) => number;
 
-function comparator(catalog: Catalog, sort: PoolSort): Compare {
+function comparator(catalog: Catalog, sort: PoolSort, mode: Draft['mode']): Compare {
   const index = indexCatalog(catalog);
-  const champ: Compare = (a, b) => collator.compare(a.champion.name, b.champion.name);
-  // Départage stable et total : champion, puis num (base d'abord), puis clé.
-  const tail: Compare = (a, b) => champ(a, b) || a.skin.num - b.skin.num || a.key - b.key;
+  const champ: Compare = (a, b) =>
+    a.kind === 'skin' && b.kind === 'skin'
+      ? collator.compare(a.champion.name, b.champion.name)
+      : a.kind !== 'skin' && b.kind !== 'skin'
+        ? collator.compare(a.item.name, b.item.name)
+        : 0;
+  const num = (c: CardView): number => (c.kind === 'skin' ? c.skin.num : 0);
+  // Départage stable et total : champion (ou nom de l'objet), puis num (base d'abord), puis clé.
+  const tail: Compare = (a, b) => champ(a, b) || num(a) - num(b) || a.key - b.key;
   switch (sort) {
     case 'az':
       return tail;
     case 'za':
-      return (a, b) => -champ(a, b) || a.skin.num - b.skin.num || a.key - b.key;
+      return (a, b) => -champ(a, b) || num(a) - num(b) || a.key - b.key;
     case 'skins': {
-      const count = (c: CardView): number => index.skinsOf.get(c.champion.id)?.length ?? 0;
+      const count = (c: CardView): number => (c.kind === 'skin' ? (index.skinsOf.get(c.champion.id)?.length ?? 0) : 0);
       return (a, b) => count(b) - count(a) || tail(a, b);
     }
     case 'skin':
       // Les bases (« Base skin ») ne s'entassent pas sous B : elles viennent après les skins, par champion.
-      return (a, b) => Number(a.skin.isBase) - Number(b.skin.isBase) || collator.compare(a.skin.name, b.skin.name) || tail(a, b);
+      return (a, b) =>
+        a.kind === 'skin' && b.kind === 'skin'
+          ? Number(a.skin.isBase) - Number(b.skin.isBase) || collator.compare(a.skin.name, b.skin.name) || tail(a, b)
+          : tail(a, b);
     case 'rarity':
-      return (a, b) => rarityRank(a.skin) - rarityRank(b.skin) || tail(a, b);
+      return (a, b) => rarityRank(a) - rarityRank(b) || tail(a, b);
+    case 'newest':
+    case 'oldest': {
+      // Date inconnue : en dernier dans les deux sens. À date égale : le nom affiché (champion pour une base), puis la clé.
+      const dir = sort === 'newest' ? -1 : 1;
+      const name = (c: CardView): string => (c.kind !== 'skin' ? c.item.name : mode === 'best' || c.skin.isBase ? c.champion.name : c.skin.name);
+      const byName: Compare = (a, b) => collator.compare(name(a), name(b)) || tail(a, b);
+      return (a, b) => {
+        const x = releaseOf(catalog, a)?.date;
+        const y = releaseOf(catalog, b)?.date;
+        if (x === undefined || y === undefined) return Number(x === undefined) - Number(y === undefined) || byName(a, b);
+        return x === y ? byName(a, b) : x < y ? -dir : dir;
+      };
+    }
   }
 }
 
@@ -199,7 +289,7 @@ function groupBy(items: readonly CardView[], keyOf: (c: CardView) => string, lab
  * En `best`, rareté, nom et tri `skin` utilisent le skin choisi (T09).
  */
 export function pool(draft: Draft, catalog: Catalog, options: PoolOptions = {}): PoolView {
-  const { search = '', sort = 'az', group = 'none', rarity = null, gender = null } = options;
+  const { search = '', sort = 'az', group = 'none', rarity = null, gender = null, teams = false } = options;
   const eligible = eligibleFor(catalog, draft);
   const ranked = new Set(rankedKeys(draft));
   const tokens = queryTokens(search);
@@ -211,18 +301,19 @@ export function pool(draft: Draft, catalog: Catalog, options: PoolOptions = {}):
     unranked++;
     const card = resolveCard(catalog, draft, key);
     if (!card.available) continue;
-    if (rarity !== null && (rarity === 'base' ? !card.skin.isBase : card.skin.isBase || card.skin.rarityId !== rarity)) continue;
-    if (!matchesGender(card.champion.alias, gender)) continue;
+    const isBase = card.kind === 'skin' && card.skin.isBase;
+    if (rarity !== null && (rarity === 'base' ? !isBase : isBase || rarityOf(card) !== rarity)) continue;
+    if (card.kind === 'skin' ? !matchesGender(card.champion.alias, gender) : teams && card.item.team === null) continue;
     // Le texte cherchable contient le nom du champion : en `best`, celui du skin affiché suffit.
     if (tokens.length) {
-      const hay = haystackOf(catalog, card.skin);
+      const hay = card.kind === 'skin' ? haystackOf(catalog, card.skin) : itemHaystack(card.item);
       if (!tokens.every((t) => hay.includes(t))) continue;
     }
     items.push(card);
   }
-  items.sort(comparator(catalog, sort));
+  items.sort(comparator(catalog, sort, draft.mode));
 
-  const grouping = sort === 'rarity' ? 'rarity' : group === 'champion' && draft.mode !== 'best' ? 'champion' : 'none';
+  const grouping = sort === 'rarity' ? 'rarity' : group === 'champion' && draft.mode !== 'best' && !collectibleTypeOf(draft.mode) ? 'champion' : 'none';
   const view = { grouping, eligible: eligible.length, unranked, matched: items.length } as const;
   if (!items.length) return { ...view, groups: [] };
   switch (grouping) {
@@ -231,12 +322,15 @@ export function pool(draft: Draft, catalog: Catalog, options: PoolOptions = {}):
         ...view,
         groups: groupBy(
           items,
-          (c) => (c.skin.isBase ? 'base' : (c.skin.rarityId ?? 'unknown')),
-          (c) => (c.skin.isBase ? 'Base skins' : c.skin.rarityId === null ? 'Unknown rarity' : (RARITY_LABEL.get(c.skin.rarityId) ?? c.skin.rarityId)),
+          (c) => (c.kind === 'skin' && c.skin.isBase ? 'base' : (rarityOf(c) ?? 'unknown')),
+          (c) => {
+            const id = rarityOf(c);
+            return c.kind === 'skin' && c.skin.isBase ? 'Base skins' : id === null ? 'Unknown rarity' : (RARITY_LABEL.get(id) ?? id);
+          },
         ),
       };
     case 'champion':
-      return { ...view, groups: groupBy(items, (c) => `champion-${c.champion.id}`, (c) => c.champion.name) };
+      return { ...view, groups: groupBy(items, (c) => (c.kind === 'skin' ? `champion-${c.champion.id}` : 'all'), (c) => (c.kind === 'skin' ? c.champion.name : 'All')) };
     case 'none':
       return { ...view, groups: [{ id: 'all', label: 'Unranked', items }] };
   }

@@ -2,17 +2,19 @@ import { type ReactNode, useId } from 'react';
 import type { ChampionGender } from '../catalog/genders.ts';
 import { RARITIES } from '../catalog/schema.ts';
 import { Select, type SelectOption } from '../components/Select.tsx';
-import type { ModeId, PoolRarityFilter, PoolSort } from '../domain/index.ts';
+import { collectibleTypeOf, type ModeId, type PoolRarityFilter, type PoolSort } from '../domain/index.ts';
 import type { PoolState } from './poolState.ts';
 import { RarityIcon } from './RarityIcon.tsx';
 
 /** Tris de la réserve (maquette : liste « Sort »). */
-const SORTS: readonly { readonly id: PoolSort; readonly label: string }[] = [
+const SORTS: readonly { readonly id: PoolSort; readonly label: string; readonly wide?: boolean }[] = [
   { id: 'az', label: 'A → Z' },
   { id: 'za', label: 'Z → A' },
   { id: 'skins', label: 'Most skins' },
   { id: 'skin', label: 'Skin name' },
   { id: 'rarity', label: 'Rarity' },
+  { id: 'newest', label: 'Release date: newest first', wide: true },
+  { id: 'oldest', label: 'Release date: oldest first', wide: true },
 ];
 
 /** Filtre de rareté (maquette : liste « Rarity » : All, les raretés, puis les bases), avec la gemme de chaque rareté. */
@@ -21,6 +23,11 @@ const RARITY_OPTIONS: readonly SelectOption<PoolRarityFilter | 'all'>[] = [
   ...RARITIES.map((r) => ({ value: r.id, label: r.label, icon: <RarityIcon rarity={r.id} className="los-select-gem" /> })),
   { value: 'base', label: 'Base skins', icon: <RarityIcon rarity={null} base className="los-select-gem" /> },
 ];
+
+/** Emotes et icônes : pas de skins de base (T19). */
+const ITEM_RARITY_OPTIONS = RARITY_OPTIONS.filter((o) => o.value !== 'base');
+
+const PLACEHOLDER: Partial<Record<ModeId, string>> = { best: 'Search champions or skins', emotes: 'Search emotes', icons: 'Search summoner icons' };
 
 /** Interrupteur à trois positions (demande du 29/11) : gauche Female, milieu Both, droite Male ; icônes (♀, mixte, ♂). */
 const GENDERS: readonly { readonly id: ChampionGender | null; readonly label: string; readonly key: string; readonly icon: ReactNode }[] = [
@@ -91,6 +98,8 @@ function GenderSwitch({ value, onChange, controls }: { value: ChampionGender | n
 
 interface PoolToolbarProps {
   mode: ModeId;
+  /** Tris disponibles dans ce mode (`poolSorts`) : la rareté et la date seulement si une source fiable les donne. */
+  sorts: readonly PoolSort[];
   state: PoolState;
   onChange: (next: PoolState) => void;
   /** Id de la zone des cartes, pour `aria-controls`. */
@@ -105,11 +114,12 @@ interface PoolToolbarProps {
  * (29/11, hors maquette : un champion sans genre connu apparaît dans les deux cas) et, hors mode
  * Best et hors tri par rareté (qui groupe déjà), « Group by champion ». Ne touche jamais les rangs.
  */
-export function PoolToolbar({ mode, state, onChange, controls, chosenSkins = 0, onResetSkins }: PoolToolbarProps) {
+export function PoolToolbar({ mode, sorts, state, onChange, controls, chosenSkins = 0, onResetSkins }: PoolToolbarProps) {
   const set = (patch: Partial<PoolState>) => {
     onChange({ ...state, ...patch });
   };
-  const canGroup = mode !== 'best' && state.sort !== 'rarity';
+  const items = collectibleTypeOf(mode) !== null;
+  const canGroup = !items && mode !== 'best' && state.sort !== 'rarity';
 
   return (
     <>
@@ -123,7 +133,7 @@ export function PoolToolbar({ mode, state, onChange, controls, chosenSkins = 0, 
           type="search"
           aria-label="Search unranked cards"
           aria-controls={controls}
-          placeholder={mode === 'best' ? 'Search champions or skins' : 'Search skins or champions'}
+          placeholder={PLACEHOLDER[mode] ?? 'Search skins or champions'}
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
@@ -159,28 +169,40 @@ export function PoolToolbar({ mode, state, onChange, controls, chosenSkins = 0, 
         ariaLabel="Sort unranked cards"
         controls={controls}
         value={state.sort}
-        options={SORTS.map((o) => ({ value: o.id, label: o.label }))}
+        options={SORTS.filter((o) => sorts.includes(o.id)).map((o) => ({ value: o.id, label: o.label, wide: o.wide ?? false }))}
         onChange={(sort) => {
           set({ sort });
         }}
       />
-      <Select
+      {sorts.includes('rarity') && <Select
         label="Rarity"
         ariaLabel="Filter by rarity"
         controls={controls}
         value={state.rarity ?? 'all'}
-        options={RARITY_OPTIONS}
+        options={items ? ITEM_RARITY_OPTIONS : RARITY_OPTIONS}
         onChange={(v) => {
           set({ rarity: v === 'all' ? null : v });
         }}
-      />
-      <GenderSwitch
+      />}
+      {items ? (
+        <label className="los-toggle">
+          <input
+            type="checkbox"
+            checked={state.teams}
+            aria-controls={controls}
+            onChange={(e) => {
+              set({ teams: e.target.checked });
+            }}
+          />
+          Esports teams only
+        </label>
+      ) : (<GenderSwitch
         value={state.gender}
         controls={controls}
         onChange={(gender) => {
           set({ gender });
         }}
-      />
+      />)}
       {mode === 'best' && onResetSkins && (
         <button
           id="pool-reset-skins"

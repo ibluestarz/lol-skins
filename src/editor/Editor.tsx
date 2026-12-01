@@ -34,7 +34,9 @@ import {
   moveTier,
   place,
   pool,
+  poolSorts,
   rankedKeys,
+  releaseOf,
   recolorTier,
   renameTier,
   defaultTitle,
@@ -54,8 +56,8 @@ import {
 import { useAnnounce, useToast } from '../feedback/context.ts';
 import { scrollBehavior, useReducedMotion, withViewTransition } from '../ui/motion.ts';
 import { CardFace } from './Card.tsx';
-import { CardBadgeContext } from './cardBadge.ts';
-import { cardText, familyBadge } from './cardText.ts';
+import { CardBadgeContext, CardReleaseContext } from './cardBadge.ts';
+import { cardText, familyBadge, releaseLabel } from './cardText.ts';
 import { commitDrop, containerOf, describePlace, describePosition, parseDndId, previewOver } from './dnd.ts';
 import { takeCarryNotice, takeRestoreNotice, useDraft, useHistory } from './draftStore.ts';
 import { type DialogsHandle, EditorDialogs } from './EditorDialogs.tsx';
@@ -150,7 +152,15 @@ export function Editor({ catalog, selection }: EditorProps) {
   const options = useDeferredValue(poolState);
   const shown = drag?.preview ?? draft;
   const view = useMemo(() => pool(shown, catalog, options), [shown, catalog, options]);
-  const viewKey = `${options.search.trim()}|${options.sort}|${options.group}|${options.rarity ?? ''}|${options.gender ?? ''}`;
+  const viewKey = `${options.search.trim()}|${options.sort}|${options.group}|${options.rarity ?? ''}|${options.gender ?? ''}|${String(options.teams)}`;
+  const sorts = useMemo(() => poolSorts(catalog, selection.mode), [catalog, selection.mode]);
+  const releaseLabelOf = useCallback(
+    (v: CardView) => {
+      const r = releaseOf(catalog, v);
+      return r && releaseLabel(r);
+    },
+    [catalog],
+  );
 
   /** Badge de gamme : Skin Lines à plusieurs familles seulement (scénario Star Guardian + PROJECT). */
   const badgeFamilies = useMemo(() => {
@@ -158,7 +168,7 @@ export function Editor({ catalog, selection }: EditorProps) {
     const { families } = indexCatalog(catalog);
     return selection.scope.map((id) => ({ id, name: families.get(id)?.name ?? id }));
   }, [catalog, selection]);
-  const badgeOf = useCallback((v: CardView) => (badgeFamilies ? familyBadge(v.skin.familyIds, badgeFamilies) : null), [badgeFamilies]);
+  const badgeOf = useCallback((v: CardView) => (badgeFamilies && v.kind === 'skin' ? familyBadge(v.skin.familyIds, badgeFamilies) : null), [badgeFamilies]);
   const stats = useMemo(() => scopeStats(catalog, selection), [catalog, selection]);
   /** Cartes classées qui comptent encore dans le périmètre (une entrée indisponible n'avance pas la jauge). */
   const eligibleSet = useMemo(() => new Set(eligibleFor(catalog, selection)), [catalog, selection]);
@@ -407,9 +417,9 @@ export function Editor({ catalog, selection }: EditorProps) {
     const next = chooseSkin(draft, catalog, key, skinId);
     if (next === draft || before === null) return;
     const view = resolveCard(catalog, next, key);
-    const id = update(() => next, { label: view.available ? `${view.champion.name} shown as ${view.skin.isBase ? 'Base skin' : view.skin.name}` : 'Skin changed', card: key });
+    const id = update(() => next, { label: view.available && view.kind === 'skin' ? `${view.champion.name} shown as ${view.skin.isBase ? 'Base skin' : view.skin.name}` : 'Skin changed', card: key });
     setDropped(key);
-    if (!view.available) return;
+    if (!view.available || view.kind !== 'skin') return;
     // Le toast (role=status) est l'annonce : pas de doublon dans la région invisible.
     toast({
       id: 'skin',
@@ -635,6 +645,7 @@ export function Editor({ catalog, selection }: EditorProps) {
 
   return (
     <CardBadgeContext.Provider value={badgeOf}>
+      <CardReleaseContext.Provider value={releaseLabelOf}>
       <section className="los-ed" aria-labelledby="editor-title" data-dragging={drag ? '' : undefined}>
         <div className="los-ed-head">
           <h1 id="editor-title" className="los-sr">
@@ -749,12 +760,13 @@ export function Editor({ catalog, selection }: EditorProps) {
             search={options.search}
             filtering={isFiltering(options)}
             onClearFilters={() => {
-              setPoolState((st) => ({ ...st, search: '', rarity: null, gender: null }));
+              setPoolState((st) => ({ ...st, search: '', rarity: null, gender: null, teams: false }));
               focusSelector('#pool-search');
             }}
             toolbar={
               <PoolToolbar
                 mode={draft.mode}
+                sorts={sorts}
                 state={poolState}
                 onChange={setPoolState}
                 controls={POOL_RESULTS_ID}
@@ -789,6 +801,7 @@ export function Editor({ catalog, selection }: EditorProps) {
           focusSelector={focusSelector}
         />
       </section>
+      </CardReleaseContext.Provider>
     </CardBadgeContext.Provider>
   );
 }

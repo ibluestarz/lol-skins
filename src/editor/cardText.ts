@@ -2,7 +2,7 @@
 // TS pur (vérifié aussi par tsconfig.node.json).
 
 import { RARITIES } from '../catalog/schema.ts';
-import type { CardView, ModeId, RarityId, UnavailableCard } from '../domain/index.ts';
+import type { CardView, ModeId, RarityId, Release, UnavailableCard } from '../domain/index.ts';
 
 const RARITY_LABEL = new Map<RarityId, string>(RARITIES.map((r) => [r.id, r.label]));
 
@@ -34,8 +34,14 @@ export interface CardText {
 /**
  * Mode `best` : la carte est le champion, le sous-titre est le skin affiché.
  * Modes par skin : la carte est le skin ; une base porte le nom du champion et « Base skin ».
+ * Emotes et icônes (T19) : la carte est l'objet, avec sa rareté si elle est connue.
  */
 export function cardText(mode: ModeId, card: CardView): CardText {
+  if (card.kind !== 'skin') {
+    const { name, rarityId } = card.item;
+    const label = rarityId ? (RARITY_LABEL.get(rarityId) ?? null) : null;
+    return { title: name, year: null, subtitle: label, rarity: rarityId, rarityLabel: label, name, short: name };
+  }
   const rarity = card.skin.isBase ? null : card.skin.rarityId;
   const rarityLabel = rarity ? (RARITY_LABEL.get(rarity) ?? null) : null;
   const { name: skinName, year } = splitYear(card.skin.name);
@@ -85,6 +91,10 @@ export function cardTitle(mode: ModeId, view: CardView | UnavailableCard): strin
   const t = cardText(mode, view);
   // Infobulle : le nom complet, année comprise (« Prestige K/DA Kai'Sa (2022) — Mythic »).
   const withYear = (s: string): string => (t.year ? `${s} (${t.year})` : s);
-  if (mode === 'best') return t.subtitle ? `${t.title} — ${view.skin.isBase ? t.subtitle : withYear(t.subtitle)}` : t.title;
+  if (mode === 'best' && view.kind === 'skin') return t.subtitle ? `${t.title} — ${view.skin.isBase ? t.subtitle : withYear(t.subtitle)}` : t.title;
   return t.subtitle ? `${withYear(t.title)} — ${t.subtitle}` : withYear(t.title);
 }
+
+/** Sortie en clair (T19), à la précision de la source : « Patch 26.23 » pour un skin, le jour pour une base. */
+export const releaseLabel = (release: Release): string =>
+  release.patch ? `Patch ${release.patch}` : `Released ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(release.date))}`;

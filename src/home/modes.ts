@@ -1,6 +1,7 @@
-// Les six modes de docs/regles.md §1, tels que présentés à l'accueil.
+// Les huit modes de docs/regles.md §1, tels que présentés à l'accueil.
 // Les identifiants (`id`) sont ceux du contrat T01 : les clés de brouillon en dépendent, ne pas les renommer.
 
+import { collectibleImageUrl } from '../catalog/images.ts';
 import { type ModeId, MODE_TITLES } from '../domain/model.ts';
 
 export type { ModeId };
@@ -15,6 +16,8 @@ export interface ModeInfo {
   action: string;
   /** `edit` : le mode n'a pas de périmètre et ouvre l'éditeur ; `select` : il passe par un sélecteur. */
   entry: 'edit' | 'select';
+  /** Emotes ou icônes montrées à la place d'un splash (T19), sur un patch CommunityDragon figé. */
+  thumbs?: readonly string[];
   /** Splash Data Dragon `{alias}_{num}`, lié en direct (docs/policy.md Q1). */
   splash: string;
   /** Nom du skin illustré, en étiquette sur la carte. */
@@ -22,6 +25,15 @@ export interface ModeInfo {
   /** Point focal (object-position) de la maquette. */
   focal: string;
 }
+
+const asset = (path: string): string => collectibleImageUrl('16.23', path);
+const EMOTE_THUMBS = [
+  'assets/loadouts/summoneremotes/flairs/poro_happy_taunt_inventory.png',
+  'assets/loadouts/summoneremotes/flairs/penguin_happy_greetings_inventory.png',
+  'assets/loadouts/summoneremotes/flairs/em_bee_happy_inventory.png',
+  'assets/loadouts/summoneremotes/events/poolparty/em_pool_party_pengu_01_inventory.png',
+].map(asset);
+const ICON_THUMBS = [28, 23, 7, 9].map((id) => asset(`v1/profile-icons/${id}.jpg`));
 
 /** Ordre et contenu de l'accueil de la maquette (design/claude/LEAGUE OF SKINS.html, « Home ») : grande carte, 2 × 2, bandeau. */
 export const MODES: readonly ModeInfo[] = [
@@ -85,6 +97,29 @@ export const MODES: readonly ModeInfo[] = [
     art: 'Risen Legend Ahri',
     focal: '50% 26%',
   },
+  // T19 : hors maquette, sur leur propre rangée sous le bandeau.
+  {
+    id: 'emotes',
+    title: MODE_TITLES.emotes,
+    blurb: 'Rank every emote in League of Legends, from Poros to esports.',
+    action: 'Open editor',
+    entry: 'edit',
+    splash: '',
+    thumbs: EMOTE_THUMBS,
+    art: 'Emotes',
+    focal: '50% 50%',
+  },
+  {
+    id: 'icons',
+    title: MODE_TITLES.icons,
+    blurb: 'Rank every summoner icon, old and new, each on its own card.',
+    action: 'Open editor',
+    entry: 'edit',
+    splash: '',
+    thumbs: ICON_THUMBS,
+    art: 'Summoner Icons',
+    focal: '50% 50%',
+  },
 ];
 
 const BY_ID = new Map<string, ModeInfo>(MODES.map((m) => [m.id, m]));
@@ -93,7 +128,7 @@ export function findMode(id: string | undefined): ModeInfo | undefined {
   return id === undefined ? undefined : BY_ID.get(id);
 }
 
-/** Lien de départ depuis l'accueil : Full et Best ouvrent l'éditeur, les autres leur sélecteur. */
+/** Lien de départ depuis l'accueil : Full, Best, Emotes et Summoner Icons ouvrent l'éditeur, les autres leur sélecteur. */
 export function modeHref(mode: ModeInfo): string {
   return mode.entry === 'edit' ? `/edit/${mode.id}` : `/select/${mode.id}`;
 }

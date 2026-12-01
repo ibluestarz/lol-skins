@@ -10,22 +10,25 @@ import {
   type ModeId,
   type RarityId,
   type Selection,
+  type UnscopedMode,
   byCodePoint,
+  collectibleTypeOf,
   indexCatalog,
   isModeId,
+  isUnscoped,
   MODE_TITLES,
 } from './model.ts';
 
-/** Grammaire de la clé de brouillon (§5.1), identique à la référence T01. */
+/** Grammaire de la clé de brouillon (§5.1) : celle de la référence T01, plus `emotes:all` et `icons:all` (T19). */
 export const DRAFT_KEY_RE =
-  /^(?:(?:full|best):all|single:[1-9]\d*|multi:[1-9]\d*(?:\+[1-9]\d*)+|(?:lines|rarity):[a-z0-9]+(?:-[a-z0-9]+)*(?:\+[a-z0-9]+(?:-[a-z0-9]+)*)*)$/;
+  /^(?:(?:full|best|emotes|icons):all|single:[1-9]\d*|multi:[1-9]\d*(?:\+[1-9]\d*)+|(?:lines|rarity):[a-z0-9]+(?:-[a-z0-9]+)*(?:\+[a-z0-9]+(?:-[a-z0-9]+)*)*)$/;
 
 /** Périmètre brut (sélecteur, URL convertie, stockage) : pas encore dédoublonné ni validé. */
 export type ScopeInput = readonly (number | string)[];
 
 export type ScopeIssue =
   | { readonly code: 'unknown-mode'; readonly mode: string }
-  | { readonly code: 'scope-not-allowed'; readonly mode: 'full' | 'best' }
+  | { readonly code: 'scope-not-allowed'; readonly mode: UnscopedMode }
   | { readonly code: 'empty'; readonly mode: 'single' | 'multi' | 'lines' | 'rarity' }
   | { readonly code: 'single-arity'; readonly count: number }
   | { readonly code: 'unknown-ids'; readonly mode: 'single' | 'multi' | 'lines' | 'rarity'; readonly unknown: ScopeInput };
@@ -77,6 +80,8 @@ export function tryCanonicalize(catalog: Catalog, mode: string, scope: ScopeInpu
   switch (mode) {
     case 'full':
     case 'best':
+    case 'emotes':
+    case 'icons':
       return scope.length ? fail({ code: 'scope-not-allowed', mode }) : { ok: true, value: { mode, scope: [] } };
     case 'single':
     case 'multi': {
@@ -120,6 +125,8 @@ function isCanonicalShape(sel: Selection): boolean {
   switch (sel.mode) {
     case 'full':
     case 'best':
+    case 'emotes':
+    case 'icons':
       return s.length === 0;
     case 'single':
       return s.length === 1;
@@ -149,7 +156,7 @@ export function parseDraftKey(key: string): { readonly mode: ModeId; readonly sc
   const sep = key.indexOf(':');
   const mode = key.slice(0, sep) as ModeId;
   const rest = key.slice(sep + 1);
-  if (mode === 'full' || mode === 'best') return { mode, scope: [] };
+  if (isUnscoped(mode)) return { mode, scope: [] };
   const parts = rest.split('+');
   return { mode, scope: mode === 'single' || mode === 'multi' ? parts.map(Number) : parts };
 }
@@ -175,6 +182,12 @@ export function eligibleFor(catalog: Catalog, sel: Selection): readonly CardKey[
       break;
     case 'best':
       keys = catalog.champions.map((c) => c.id);
+      break;
+    case 'emotes':
+      keys = (catalog.collectibles?.emote ?? []).map((c) => c.id);
+      break;
+    case 'icons':
+      keys = (catalog.collectibles?.icon ?? []).map((c) => c.id);
       break;
     case 'single':
     case 'multi': {
@@ -217,6 +230,7 @@ export interface ScopeStats {
 export function scopeStats(catalog: Catalog, sel: Selection): ScopeStats {
   const keys = eligibleFor(catalog, sel);
   if (sel.mode === 'best') return { cards: keys.length, champions: keys.length, bases: 0 };
+  if (collectibleTypeOf(sel.mode)) return { cards: keys.length, champions: 0, bases: 0 };
   const { skins } = indexCatalog(catalog);
   const champions = new Set<ChampionId>();
   let bases = 0;
@@ -239,6 +253,8 @@ export function defaultTitle(catalog: Catalog, sel: Selection): string {
   switch (sel.mode) {
     case 'full':
     case 'best':
+    case 'emotes':
+    case 'icons':
       return `My ${MODE_TITLES[sel.mode]}`;
     case 'single':
       return `${index.champions.get(sel.scope[0])?.name ?? String(sel.scope[0])} skins`;

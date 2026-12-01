@@ -20,6 +20,7 @@ import {
   type TierId,
   indexCatalog,
   isSkinKeyed,
+  keyFits,
 } from './model.ts';
 import { canonicalize, defaultTitle, draftKey, eligibleFor, type ScopeInput } from './scope.ts';
 
@@ -41,10 +42,9 @@ function tierIndex(draft: Draft, tierId: TierId): number {
   return i;
 }
 
-/** Une clé d'un brouillon `best` est un championId, sinon un skinId (§3 : jamais de mélange). */
+/** Clé du bon espace (§3 : jamais de mélange) : championId en `best`, ID d'objet en `emotes` / `icons`, sinon skinId. */
 function assertKeyFits(draft: Draft, key: CardKey): void {
-  const ok = Number.isSafeInteger(key) && (draft.mode === 'best' ? key > 0 && key < 1000 : key >= 1000);
-  if (!ok) throw new TypeError(`card key ${key} does not fit a ${draft.mode} draft`);
+  if (!keyFits(draft.mode, key)) throw new TypeError(`card key ${key} does not fit a ${draft.mode} draft`);
 }
 
 function withSelection(sel: Selection, data: Omit<Draft, 'mode' | 'scope'>): Draft {

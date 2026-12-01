@@ -4,7 +4,7 @@ import { catalog } from './__fixtures__/catalog.ts';
 import { canonicalize, newDraft, pool } from './index.ts';
 
 const aliases = new Set(catalog.champions.map((c) => c.alias));
-const names = (view: ReturnType<typeof pool>) => new Set(view.groups.flatMap((g) => g.items.map((c) => c.champion.alias)));
+const names = (view: ReturnType<typeof pool>) => new Set(view.groups.flatMap((g) => g.items.map((c) => (c.kind === 'skin' ? c.champion.alias : ''))));
 
 describe('champion gender filter (29/11)', () => {
   it('the table names real champions, each once', () => {
@@ -44,6 +44,6 @@ describe('champion gender filter (29/11)', () => {
     const d = newDraft(catalog, sel.mode, sel.scope);
     const v = pool(d, catalog, { gender: 'male' });
     expect(v.matched).toBeLessThan(v.unranked);
-    for (const g of v.groups) for (const c of g.items) expect(matchesGender(c.champion.alias, 'male')).toBe(true);
+    for (const g of v.groups) for (const c of g.items) expect(c.kind === 'skin' && matchesGender(c.champion.alias, 'male')).toBe(true);
   });
 });

@@ -11,6 +11,7 @@
 
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateCollectibles } from './catalog/collectibles.ts';
 import { validatePublished } from './catalog/published.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,4 +31,8 @@ if (r.catalog && r.manifest) {
   console.error(`${r.errors.length ? '✘' : '✔'} ${r.manifest.version} · ${r.catalog.champions.length} champions · ${r.catalog.skins.length} entrées (${bases} bases) · ${r.catalog.contentHash}`);
   if (r.images) console.error(`  images : ${r.images.checked - r.images.failed.length}/${r.images.checked} → 200`);
 }
-if (r.errors.length) process.exit(1);
+// T19 : emotes, icônes et dates de sortie publiées.
+const extras = await validateCollectibles(ROOT);
+for (const e of extras.errors) console.error(`✘ ${e}`);
+if (extras.manifest) console.error(`${extras.errors.length ? '✘' : '✔'} ${extras.manifest.emote.total} emotes, ${extras.manifest.icon.total} icônes, ${extras.manifest.releases.skins} skins et ${extras.manifest.releases.champions} champions datés`);
+if (r.errors.length || extras.errors.length) process.exit(1);

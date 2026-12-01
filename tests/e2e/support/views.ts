@@ -126,7 +126,7 @@ export const VIEWS: readonly View[] = [
     theme: 'dark',
     setup: async (page) => {
       await page.goto('/');
-      await expect(page.locator('a.los-mode')).toHaveCount(6);
+      await expect(page.locator('a.los-mode')).toHaveCount(8);
     },
   },
   {
@@ -137,7 +137,7 @@ export const VIEWS: readonly View[] = [
     theme: 'light',
     setup: async (page) => {
       await page.goto('/');
-      await expect(page.locator('a.los-mode')).toHaveCount(6);
+      await expect(page.locator('a.los-mode')).toHaveCount(8);
     },
   },
   {
@@ -269,7 +269,7 @@ export const VIEWS: readonly View[] = [
     theme: 'light',
     setup: async (page) => {
       await page.goto('/');
-      await expect(page.locator('a.los-mode')).toHaveCount(6);
+      await expect(page.locator('a.los-mode')).toHaveCount(8);
     },
   },
   {

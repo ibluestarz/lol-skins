@@ -22,3 +22,10 @@
 # Préfixe distinct de /catalog/* : deux règles qui se recoupent cumuleraient leurs Cache-Control.
 /catalog-files/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Emotes, icônes et dates de sortie (T19) : manifeste revalidé, fichiers à empreinte immuables.
+/collectibles/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/collectibles-files/*
+  Cache-Control: public, max-age=31536000, immutable

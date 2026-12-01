@@ -42,6 +42,8 @@ export function scopeSegment(catalog: Catalog, sel: Selection): string | undefin
   switch (sel.mode) {
     case 'full':
     case 'best':
+    case 'emotes':
+    case 'icons':
       return undefined;
     case 'single':
     case 'multi': {

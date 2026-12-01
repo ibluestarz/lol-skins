@@ -17,10 +17,11 @@ import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { type CollectiblesResult, syncCollectibles, validateCollectibles } from './catalog/collectibles.ts';
 import { FamilyMapSchema, type ReconcileReport } from './catalog/families.ts';
 import { TargetFamiliesSchema } from './catalog/families-check.ts';
 import { getJson } from './catalog/net.ts';
-import { decide, readRemoteManifest, renderSmoke, rollbackCatalog, smoke, waitForHash } from './catalog/pipeline.ts';
+import { decide, readRemoteManifest, renderSmoke, rollbackCatalog, smoke, smokeCollectibles, waitForHash } from './catalog/pipeline.ts';
 import { addTargets, proposeFamilies, renderProposals } from './catalog/proposals.ts';
 import {
   FAMILIES_DIFF_PATH,
@@ -86,16 +87,25 @@ async function plan(): Promise<number> {
   const { report } = result;
   const published = await readPublished(ROOT);
   const repo = published.state === 'ok' ? published.manifest : null;
+  // T19 : emotes, icônes et dates, une fois le catalogue connu. Un échec ici ne bloque jamais les skins.
+  let extras: CollectiblesResult | null = null;
+  if (result.status !== 'failed' && published.state === 'ok') {
+    extras = await syncCollectibles({ root: ROOT, fetch: (u, i) => fetch(u, i), catalog: published.catalog, log });
+    for (const w of extras.warnings) console.error(`⚠ ${w}`);
+  }
   const prod = prodUrl ? await readRemoteManifest(prodUrl, (u, i) => fetch(u, i)) : null;
   if (prodUrl && !prod) console.error(`⚠ production ${prodUrl} : current.json illisible, comparaison impossible`);
   const committed = (await git.run(['log', '-1', '--format=%ct', '--', 'public/catalog/current.json']).catch(() => '')).trim();
-  const decision = decide({
+  const skins = decide({
     status: result.status,
     prodHash: prod?.contentHash ?? null,
     repoHash: repo?.contentHash ?? null,
     repoCommittedAt: committed ? Number(committed) * 1000 : null,
     now: Date.now(),
   });
+  const decision = extras?.status === 'published' && skins.action !== 'fail' && skins.action !== 'publish'
+    ? { action: 'publish' as const, reason: 'emotes, icônes ou dates de sortie mises à jour' }
+    : skins;
   const reconcileText = report.version ? await readTextOrNull(join(ROOT, reconcilePath(report.version))) : null;
   const unknown = reconcileText ? (JSON.parse(reconcileText) as ReconcileReport).unknownLines : [];
   const families = result.status === 'failed' ? null : await checkPublishedFamilies(ROOT);
@@ -122,13 +132,14 @@ async function plan(): Promise<number> {
     `| Main | \`${repo?.contentHash ?? '—'}\` |`,
     `| Production | ${prodUrl ? `\`${prod?.contentHash ?? 'illisible'}\` (${prodUrl})` : 'non configurée'} |`,
     `| Écart | ${d ? `+${d.skinsAdded.length} / −${d.skinsRemoved.length} entrées, +${d.championsAdded.length} champions` : '—'} |`,
+    `| Emotes, icônes, dates | ${extras ? `${extras.status}${extras.manifest ? ` : ${extras.manifest.emote.total} emotes, ${extras.manifest.icon.total} icônes, ${extras.manifest.releases.skins} skins datés` : ''}` : 'non lancées'} |`,
     `| Couverture des gammes | ${report.familiesCoverage ? `${(report.familiesCoverage.coverage * 100).toFixed(2)} %${report.familiesCoverage.namesVerified ? '' : ', **skinlines.json indisponible**'}` : '—'} |`,
     `| Lignes inconnues (PR) | ${unknown.length ? unknown.map((u) => `${u.lineId} ${u.name ?? '?'}`).join(', ') : '0'} |`,
     `| Familles à ajouter à la liste cible (PR) | ${toAdd.length ? toAdd.join(', ') : '0'} |`,
     `| Durée | ${report.durationsMs.total ?? 0} ms |`,
     '',
     '### Erreurs', '', list(report.errors), '',
-    '### Avertissements', '', list(report.warnings), '',
+    '### Avertissements', '', list([...report.warnings, ...(extras?.warnings ?? [])]), '',
   ].join('\n'), opt('summary-out'));
   return decision.action === 'fail' ? 1 : 0;
 }
@@ -151,6 +162,9 @@ async function smokeCmd(): Promise<number> {
   const wait = Number(opt('wait') ?? 0);
   const f = (u: string, i?: RequestInit): Promise<Response> => fetch(u, i);
   const r = hash && wait > 0 ? await waitForHash(url, hash, f, { timeoutMs: wait * 1000, log }) : await smoke(url, hash, f);
+  const extras = flag('expect-repo') ? (await validateCollectibles(ROOT)).manifest : null;
+  r.checks.push(...(await smokeCollectibles(url, extras, f, { timeoutMs: wait * 1000 })));
+  r.ok = r.checks.every((c) => c.ok);
   const md = renderSmoke(`Contrôle de ${url}`, r);
   console.error(md);
   await summary(md, opt('summary-out'));

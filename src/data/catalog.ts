@@ -16,7 +16,7 @@ export class CatalogLoadError extends Error {
 let pending: Promise<Catalog> | null = null;
 let failed = false;
 
-async function fetchJson(url: string): Promise<unknown> {
+export async function fetchJson(url: string): Promise<unknown> {
   let response: Response;
   try {
     response = await fetch(url, { headers: { Accept: 'application/json' } });

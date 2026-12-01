@@ -64,7 +64,7 @@ League of Skins was created under Riot Games' "Legal Jibber Jabber" policy using
 ### 3.3 Crédits des sources (rédaction propre, pas un texte Riot)
 
 ```text
-Game data and artwork: Data Dragon by Riot Games. Skin lines and rarities: CommunityDragon, a community project not affiliated with Riot Games.
+Game data and artwork: Data Dragon by Riot Games. Skin lines, rarities, emotes and summoner icons: CommunityDragon, a community project not affiliated with Riot Games.
 ```
 
 Règles d'implémentation (T04 et T15) :
@@ -141,7 +141,7 @@ Le pied de page du site affiche la même formule Legal Jibber Jabber :
 | C4 | Ni logo, ni marque Riot, ni icône du Press Kit dans l'UI, le favicon ou le partage social. Seules les illustrations de skins (Data Dragon) apparaissent, car elles sont la valeur même du produit | Core Policies, LJJ §5 |
 | C5 | Les deux mentions du §3 sur toutes les pages, à l'identique | Core Policies, LJJ §6 |
 | C6 | Pas d'application de store (iOS ou Android), uniquement un site web | LJJ §3 |
-| C7 | Données lues depuis Data Dragon (officiel). CommunityDragon ne sert qu'à la rareté et aux gammes, absentes de Data Dragon, et elle est créditée (§3.3). Voir Q2 | Product Registration (« supported services ») |
+| C7 | Données lues depuis Data Dragon (officiel). CommunityDragon sert à la rareté et aux gammes, absentes de Data Dragon, et depuis T19 aux noms, raretés et équipes des icônes, aux emotes et aux **illustrations** des deux types. Elle est créditée (§3.3). Dates de sortie : notes de patch et Universe (Riot). Voir Q2. **T19 est postérieur au dossier envoyé à Riot le 29/11 : voir C9** | Product Registration (« supported services ») |
 | C8 | Aucune fonction de pari, de classement compétitif ou d'avantage en jeu | Monetization, Game Integrity |
 | C9 | Toute nouvelle fonction après l'enregistrement repasse par l'audit du portail | Product Registration |
 
@@ -153,7 +153,7 @@ Le pied de page du site affiche la même formule Legal Jibber Jabber :
 |---|---|---|---|
 | R1 | **Le nom « League of Skins » et son futur domaine sont-ils acceptables ?** | LJJ §5 interdit les noms de domaine et comptes qui utilisent « any of our trademarks, trade names ». « League » renvoie directement à *League of Legends* | Le nom reste une variable (§3). Aucun domaine ni compte social n'est réservé avant la réponse. Un nom neutre de secours doit être prêt (T15) |
 | Q1 | Peut-on **héberger nos propres copies** (redimensionnées, en WebP ou AVIF) des splash arts et des écrans de chargement Data Dragon, au lieu de les lier en direct ? | Les URL d'image Data Dragon ne sont pas versionnées (gaps G05). Les performances (T12) demandent des formats modernes | Liens directs vers `ddragon.leagueoflegends.com`, sans recompression, jusqu'à la réponse |
-| Q2 | CommunityDragon (`skins.json`, `skinlines.json`) est-il acceptable pour la **rareté** et les **gammes**, qu'aucun service Riot n'expose ? | « Products should use supported services from Riot Games for data ingestion » | Oui, avec crédit. Sans cette source, les modes Skin Lines et Skin Rarity tombent. Repli prévu par T06 |
+| Q2 | CommunityDragon (`skins.json`, `skinlines.json`, et depuis T19 `summoner-emotes.json`, `summoner-icons.json` et leurs illustrations) est-il acceptable pour la **rareté**, les **gammes**, les **emotes** et les **icônes**, qu'aucun service Riot n'expose ? | « Products should use supported services from Riot Games for data ingestion » | Oui, avec crédit. Sans cette source, les modes Skin Lines et Skin Rarity tombent. Repli prévu par T06 |
 | Q3 | Un classement personnel de skins (tier list) sur un site web compte-t-il comme « app » au sens de LJJ §3 ? | LJJ §3 interdit l'IP dans les « games and apps » sans clé d'API ni licence | Non, c'est un projet fan web, gratuit et sans store. L'enregistrement prévu en T15 couvre aussi ce cas |
 | Q4 | Faut-il une clé d'API (personnelle ou de production) alors que le produit n'appelle aucune API Riot ? | L'enregistrement passe par le portail, mais les cas d'usage décrits supposent une clé | Enregistrement sans clé, si le portail le permet |
 | Q5 | Le partage d'un classement en image doit-il porter les mentions ? | L'export en image existe depuis le 29/11/2026 (T16) : l'image circule hors du site | **Décision de Tristan (29/11/2026)** : pas de mention sur l'image tant que le site n'est pas diffusé (seule l'adresse du site y figure). À revoir avec la réponse de Riot (question 6 envoyée avec l'enregistrement) et avant toute diffusion publique |

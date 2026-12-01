@@ -4,7 +4,7 @@
     - list "Tier S":
       - listitem "Atlantean Fizz — Standard":
         - button "Atlantean Fizz, Standard, tier S, position 1 of 2": Atlantean Fizz Standard
-      - listitem "Fizz — Base skin":
+      - listitem /Fizz — Base skin · Released \d+ Nov \d+/:
         - button "Fizz, Base skin, tier S, position 2 of 2": Fizz Base skin
     - text: 2 cards
     - button "Edit tier S"

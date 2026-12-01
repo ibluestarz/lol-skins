@@ -15,6 +15,8 @@ const CARDS = [
   { name: 'Single Champion', href: '/select/single' },
   { name: 'Selected Champions', href: '/select/multi' },
   { name: 'Skin Rarity', href: '/select/rarity' },
+  { name: 'Emotes', href: '/edit/emotes' },
+  { name: 'Summoner Icons', href: '/edit/icons' },
 ] as const;
 
 function modeCards(page: Page) {
@@ -22,7 +24,7 @@ function modeCards(page: Page) {
 }
 
 test.describe('home', () => {
-  test('renders the brand, the prompt and six mode cards in reading order @smoke', async ({ page }) => {
+  test('renders the brand, the prompt and eight mode cards in reading order @smoke', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
@@ -34,7 +36,7 @@ test.describe('home', () => {
     await expect(page.getByText(`${TOTAL.champions} champions · ${TOTAL.skins} skins · ${TOTAL.lines} skin lines`)).toBeVisible();
 
     const cards = modeCards(page);
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(CARDS.length);
     for (const [i, card] of CARDS.entries()) {
       // Nom = texte visible : le titre d'abord, puis la phrase courte.
       await expect(cards.nth(i)).toHaveAccessibleName(new RegExp(`^${card.name} \\S`));
@@ -54,10 +56,10 @@ test.describe('home', () => {
   test('every card is reachable with Tab and opens with Enter', async ({ page }) => {
     for (const card of CARDS) {
       await page.goto('/');
-      await expect(modeCards(page)).toHaveCount(6);
+      await expect(modeCards(page)).toHaveCount(CARDS.length);
       // Depuis le début du document : lien d'évitement, logo, bascule de thème, puis les cartes dans l'ordre.
       let reached = false;
-      for (let i = 0; i < 12 && !reached; i++) {
+      for (let i = 0; i < 4 + CARDS.length && !reached; i++) {
         await page.keyboard.press('Tab');
         reached = await page.evaluate((href) => document.activeElement?.getAttribute('href') === href, card.href);
       }
@@ -71,24 +73,24 @@ test.describe('home', () => {
 
   test('tab order follows the visual order', async ({ page }) => {
     await page.goto('/');
-    await expect(modeCards(page)).toHaveCount(6);
+    await expect(modeCards(page)).toHaveCount(CARDS.length);
     const order: string[] = [];
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 3 + CARDS.length; i++) {
       await page.keyboard.press('Tab');
       order.push(await page.evaluate(() => document.activeElement?.getAttribute('href') ?? document.activeElement?.getAttribute('aria-label') ?? ''));
     }
-    // Lien d'évitement, logo (retour à l'accueil), bascule de thème, puis les six cartes.
+    // Lien d'évitement, logo (retour à l'accueil), bascule de thème, puis les huit cartes.
     expect(order[0]).toBe('#main');
     expect(order[1]).toBe('/');
     expect(order[2]).toMatch(/^Switch to (dark|light) mode$/);
     expect(order.slice(3)).toEqual(CARDS.map((c) => c.href));
   });
 
-  test('desktop layout: large Best card on the left, 2 × 2 on the right, Rarity banner below', async ({ page }, info) => {
+  test('desktop layout: large Best card on the left, 2 × 2 on the right, Rarity banner, then Emotes and Summoner Icons', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-1440', 'desktop layout only');
     await page.goto('/');
     // Mesurer après l'entrée décalée (.reveal, translateY) : en cours d'animation, deux cartes d'une même rangée diffèrent de quelques px.
-    await expect(modeCards(page)).toHaveCount(6);
+    await expect(modeCards(page)).toHaveCount(CARDS.length);
     await page.waitForFunction(() =>
       document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
     );
@@ -98,6 +100,7 @@ test.describe('home', () => {
       return b;
     };
     const [best, full, lines, single, multi, rarity] = [await box(0), await box(1), await box(2), await box(3), await box(4), await box(5)];
+    const [emotes, icons] = [await box(6), await box(7)];
 
     expect(best.x).toBeLessThan(full.x);
     expect(best.width).toBeGreaterThan(full.width);
@@ -107,15 +110,20 @@ test.describe('home', () => {
     expect(single.y).toBeGreaterThan(full.y);
     expect(rarity.y).toBeGreaterThan(best.y + best.height);
     expect(Math.abs(rarity.width - (lines.x + lines.width - best.x))).toBeLessThan(1);
+    // T19 : la dernière rangée suit les colonnes de la maquette.
+    expect(emotes.y).toBeGreaterThan(rarity.y + rarity.height);
+    expect(Math.abs(emotes.y - icons.y)).toBeLessThan(1);
+    expect(Math.abs(emotes.width - best.width)).toBeLessThan(1);
+    expect(Math.abs(icons.x + icons.width - (lines.x + lines.width))).toBeLessThan(1);
   });
 
-  test('mobile layout: six stacked 128 px cards, no horizontal scroll', async ({ page }, info) => {
+  test('mobile layout: eight stacked 128 px cards, no horizontal scroll', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile-360', 'mobile layout only');
     await page.goto('/');
     const cards = modeCards(page);
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(CARDS.length);
     let previousBottom = 0;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < CARDS.length; i++) {
       const box = await cards.nth(i).boundingBox();
       expect(box?.height).toBeCloseTo(128, 0);
       expect(box?.y).toBeGreaterThan(previousBottom);
@@ -178,7 +186,7 @@ test.describe('routes', () => {
     await expect(page.locator('.los-crumb')).toHaveText('Best Skin per Champion');
     await page.getByRole('link', { name: 'LEAGUE OF SKINS, back to home' }).click();
     await expect(page).toHaveURL('/');
-    await expect(modeCards(page)).toHaveCount(6);
+    await expect(modeCards(page)).toHaveCount(CARDS.length);
   });
 
   test('moves focus to the main content after navigation', async ({ page }) => {

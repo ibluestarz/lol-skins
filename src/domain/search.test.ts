@@ -4,10 +4,14 @@ import { catalog, FIZZ, SWAIN } from './__fixtures__/catalog.ts';
 import { type Draft, indexCatalog } from './model.ts';
 import { chooseSkin, newDraft, place } from './ranking.ts';
 import { eligibleKeys } from './scope.ts';
-import { norm, pool, type PoolView, queryTokens, resolveCard } from './search.ts';
+import { type CardView, norm, pool, type PoolView, queryTokens, resolveCard, type SkinCardView } from './search.ts';
 
 const index = indexCatalog(catalog);
 const keys = (v: PoolView): number[] => v.groups.flatMap((g) => g.items.map((c) => c.key));
+const asSkin = (c: CardView | undefined): SkinCardView => {
+  if (c?.kind !== 'skin') throw new Error('expected a skin card');
+  return c;
+};
 const multi = (): Draft => newDraft(catalog, 'multi', [SWAIN, FIZZ]);
 
 describe('norm and queryTokens', () => {
@@ -67,16 +71,16 @@ describe('pool', () => {
 
   describe('sorts', () => {
     const full = newDraft(catalog, 'full');
-    const names = (v: PoolView): string[] => v.groups.flatMap((g) => g.items.map((c) => c.champion.name));
+    const names = (v: PoolView): string[] => v.groups.flatMap((g) => g.items.map((c) => asSkin(c).champion.name));
 
     it('A→Z and Z→A by champion, base first within a champion', () => {
       const az = pool(full, catalog, { sort: 'az' });
-      const first = az.groups[0]?.items.slice(0, 2).map((c) => c.skin);
+      const first = az.groups[0]?.items.slice(0, 2).map((c) => asSkin(c).skin);
       expect(names(az)[0]).toBe('Aatrox');
       expect(first?.[0]?.isBase).toBe(true);
       expect((first?.[1]?.num ?? 0) > 0).toBe(true);
       expect(names(pool(full, catalog, { sort: 'za' }))[0]).toBe('Zyra');
-      expect(pool(full, catalog, { sort: 'za' }).groups[0]?.items[0]?.skin.isBase).toBe(true);
+      expect(asSkin(pool(full, catalog, { sort: 'za' }).groups[0]?.items[0]).skin.isBase).toBe(true);
     });
 
     it('by number of skins, most first', () => {
@@ -90,7 +94,7 @@ describe('pool', () => {
       const v = pool(multi(), catalog, { sort: 'skin' });
       const items = v.groups.flatMap((g) => g.items);
       expect(items.slice(-2).map((c) => c.key)).toEqual([105000, 50000]);
-      expect(items[0]?.skin.name).toBe('Astronaut Fizz');
+      expect(asSkin(items[0]).skin.name).toBe('Astronaut Fizz');
     });
 
     it('Rarity groups from Transcendent to Standard, then Base skins, ignoring Group by champion', () => {
@@ -123,7 +127,7 @@ describe('pool', () => {
     it('keeps only the chosen rarity (bases never match a rarity)', () => {
       const v = pool(full, catalog, { rarity: 'mythic' });
       expect(v.matched).toBe(173);
-      expect(v.groups.flatMap((g) => g.items).every((c) => c.skin.rarityId === 'mythic' && !c.skin.isBase)).toBe(true);
+      expect(v.groups.flatMap((g) => g.items).every((c) => asSkin(c).skin.rarityId === 'mythic' && !asSkin(c).skin.isBase)).toBe(true);
       expect(v).toMatchObject({ eligible: 2145, unranked: 2145 });
     });
 
@@ -133,7 +137,7 @@ describe('pool', () => {
     });
 
     it('combines with search and sort, and in best mode uses the displayed skin', () => {
-      expect(pool(full, catalog, { rarity: 'standard', search: 'annie' }).groups.flatMap((g) => g.items).every((c) => c.champion.name === 'Annie')).toBe(true);
+      expect(pool(full, catalog, { rarity: 'standard', search: 'annie' }).groups.flatMap((g) => g.items).every((c) => asSkin(c).champion.name === 'Annie')).toBe(true);
       const d = chooseSkin(newDraft(catalog, 'best'), catalog, SWAIN, 50033);
       expect(keys(pool(d, catalog, { rarity: 'mythic' }))).toEqual([SWAIN]);
       expect(pool(d, catalog, { rarity: 'base' }).matched).toBe(172);

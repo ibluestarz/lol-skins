@@ -20,7 +20,7 @@ interface ScopeBarProps {
 export function ScopeBar({ catalog, selection, draft }: ScopeBarProps) {
   const navigate = useNavigate();
   const toast = useToast();
-  if (selection.mode === 'full' || selection.mode === 'best') return null;
+  if (selection.mode === 'full' || selection.mode === 'best' || selection.mode === 'emotes' || selection.mode === 'icons') return null;
 
   const chips = scopeChips(catalog, selection);
   const removable = chips.length > 1;

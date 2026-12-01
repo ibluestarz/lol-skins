@@ -5,11 +5,11 @@
 
 import { Link } from 'react-router';
 import { EDIT, NOUN } from '../editor/scopeLabels.ts';
-import { DEFAULT_TIERS } from '../domain/model.ts';
+import { DEFAULT_TIERS, isUnscoped } from '../domain/model.ts';
 import type { ModeInfo } from '../home/modes.ts';
 import { COPY } from '../selector/selectorCopy.ts';
 
-const isScoped = (id: ModeInfo['id']): id is keyof typeof NOUN => id !== 'full' && id !== 'best';
+const isScoped = (id: ModeInfo['id']): id is keyof typeof NOUN => !isUnscoped(id);
 
 /** Éditeur en chargement (maquette : State — loading) : en-tête, rangs vides, barre de la réserve, cartes fantômes. */
 export function EditorSkeleton({ mode }: { mode: ModeInfo }) {
@@ -22,7 +22,7 @@ export function EditorSkeleton({ mode }: { mode: ModeInfo }) {
         </h1>
         <input className="los-title" value={title} readOnly tabIndex={-1} aria-hidden="true" />
         <p className="los-progress" role="status">
-          Loading the skin catalog…
+          Loading the catalog…
         </p>
         <span className="los-meter" aria-hidden="true">
           <span style={{ width: '0%' }} />

@@ -19,6 +19,8 @@ import {
   DRAFT_SCHEMA_VERSION,
   type DraftData,
   indexCatalog,
+  keyFits,
+  type ModeId,
   type SkinId,
   type Tier,
   TIER_COLORS,
@@ -93,10 +95,9 @@ function cleanLabel(raw: unknown, fallback: string): string {
 }
 
 /** Rangs réparés : id valide, libellé non vide, couleur `#RRGGBB`, clés entières du bon espace (§3). */
-function cleanTiers(raw: LooseDraft['tiers'], best: boolean): { tiers: Tier[]; dropped: number } {
+function cleanTiers(raw: LooseDraft['tiers'], mode: ModeId): { tiers: Tier[]; dropped: number } {
   let dropped = 0;
-  const fits = (k: unknown): k is number =>
-    typeof k === 'number' && Number.isSafeInteger(k) && (best ? k > 0 && k < 1000 : k >= 1000);
+  const fits = (k: unknown): k is number => typeof k === 'number' && keyFits(mode, k);
   const tiers = raw.map((t, i): Tier => {
     const items = t.items.filter(fits);
     dropped += t.items.length - items.length;
@@ -167,7 +168,7 @@ export function migrateDraft(key: string, stored: unknown, catalog: Catalog): Mi
 
   const sel = scope.value;
   const best = sel.mode === 'best';
-  const { tiers, dropped: droppedKeys } = cleanTiers(data.tiers, best);
+  const { tiers, dropped: droppedKeys } = cleanTiers(data.tiers, sel.mode);
   const { choice, dropped: droppedChoices } = cleanChoice(data.choice, best);
   const title = typeof data.title === 'string' && data.title.trim() ? data.title : defaultTitle(catalog, sel);
   const draft0: Draft = { ...sel, schemaVersion: DRAFT_SCHEMA_VERSION, catalogVersion: catalog.version, title, tiers, choice };

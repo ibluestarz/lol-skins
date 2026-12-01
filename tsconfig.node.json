@@ -26,6 +26,7 @@
     "worker",
     "src/editor/dnd.ts",
     "src/editor/cardText.ts",
+    "src/editor/cardImage.ts",
     "src/editor/skinPicker.ts",
     "src/editor/*.test.ts",
     "src/editor/history.ts",

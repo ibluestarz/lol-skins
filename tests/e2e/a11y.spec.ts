@@ -63,8 +63,19 @@ const STATES: { name: string; setup: (page: Page) => Promise<void> }[] = [
     name: 'home',
     setup: async (page) => {
       await page.goto('/');
-      await expect(page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link')).toHaveCount(6);
+      await expect(page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link')).toHaveCount(8);
     },
+  },
+  {
+    name: 'editor — Summoner Icons, Esports teams only',
+    setup: async (page) => {
+      await openEditor(page, '/edit/icons');
+      await page.getByRole('checkbox', { name: 'Esports teams only' }).check();
+    },
+  },
+  {
+    name: 'editor — Emotes',
+    setup: (page) => openEditor(page, '/edit/emotes'),
   },
   {
     name: 'selector — Skin Lines, empty',

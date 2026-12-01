@@ -41,6 +41,7 @@ on:
       - scripts/family-map.json
       - scripts/overrides.json
       - data/target-families.json
+      - data/esports-teams.json
 
 permissions:
   contents: read
@@ -184,7 +185,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/catalog public/catalog-files reports/families-diff.md "reports/sync-$VERSION.json" "reports/reconcile-$VERSION.json"
+          git add -A public/catalog public/catalog-files public/collectibles public/collectibles-files data/skin-releases.json reports/families-diff.md "reports/sync-$VERSION.json" "reports/reconcile-$VERSION.json"
           git commit -m "chore(catalog): publish $VERSION (${HASH:7:12})" -m "Synchro automatique T14, run $RUN_URL"
           for attempt in 1 2 3; do
             git push origin HEAD:main && exit 0
@@ -315,7 +316,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -B "$BRANCH"
-          git add scripts/family-map.json data/target-families.json public/catalog public/catalog-files reports/families-diff.md reports/reconcile-*.json
+          git add -A scripts/family-map.json data/target-families.json public/catalog public/catalog-files public/collectibles public/collectibles-files data/skin-releases.json reports/families-diff.md reports/reconcile-*.json
           git commit -m "$TITLE" -m "Proposition automatique T14, run $RUN_URL"
           # Branche glissante : régénérée depuis main, poussée seulement si main a avancé ou si la proposition
           # relue (table, liste cible) change ; le catalogue resynchronisé, lui, change à chaque passage (syncedAt).

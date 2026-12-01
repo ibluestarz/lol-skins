@@ -4,8 +4,9 @@
 
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { CollectiblesFileSchema, type CollectiblesManifest, CollectiblesManifestSchema, ReleasesFileSchema } from '../../src/catalog/collectibles.ts';
 import { type Catalog, CatalogSchema, type Manifest, ManifestSchema } from '../../src/catalog/schema.ts';
-import { catalogHash } from './canonical-json.ts';
+import { catalogHash, sha256 } from './canonical-json.ts';
 import type { FetchLike } from './net.ts';
 import { CATALOG_FILES_DIR, CURRENT_PATH, REJECTED_PATH, type Rejected, readRejected } from './published.ts';
 import type { SyncStatus } from './sync.ts';
@@ -143,6 +144,52 @@ export async function waitForHash(
     }
     opts.log?.(`en attente de ${expectedHash.slice(0, 19)}… (sert ${m?.contentHash.slice(0, 19) ?? '—'}…)`);
     await sleep(opts.intervalMs ?? 15_000);
+  }
+}
+
+/**
+ * T19 — Emotes, icônes et dates servies par `siteUrl` : manifeste attendu, puis chaque fichier (schéma, empreinte,
+ * cache). Avec `timeoutMs`, attend que le site serve `expected` (publication sans nouveau catalogue de skins).
+ */
+export async function smokeCollectibles(
+  siteUrl: string,
+  expected: CollectiblesManifest | null,
+  fetch: FetchLike,
+  opts: { timeoutMs?: number; intervalMs?: number; sleep?: (ms: number) => Promise<void>; now?: () => number } = {},
+): Promise<SmokeResult['checks']> {
+  const url = base(siteUrl);
+  const now = opts.now ?? Date.now;
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const deadline = now() + (opts.timeoutMs ?? 0);
+  const checks: SmokeResult['checks'] = [];
+  for (;;) {
+    let manifest: CollectiblesManifest | null = null;
+    let detail = '';
+    try {
+      const m = await getText(fetch, `${url}/collectibles/current.json?t=${Date.now()}`);
+      detail = `HTTP ${m.status}`;
+      if (m.status === 200) manifest = CollectiblesManifestSchema.parse(JSON.parse(m.text));
+    } catch (err) {
+      detail = err instanceof Error ? err.message.slice(0, 120) : String(err);
+    }
+    const ok = manifest !== null && (expected === null || JSON.stringify(manifest) === JSON.stringify(expected));
+    if (!ok && now() < deadline) {
+      await sleep(opts.intervalMs ?? 15_000);
+      continue;
+    }
+    checks.push({ name: 'emotes et icônes', ok, detail: manifest && !ok ? 'version attendue pas encore servie' : detail });
+    if (!manifest) return checks;
+    for (const [name, schema] of [['emote', CollectiblesFileSchema], ['icon', CollectiblesFileSchema], ['releases', ReleasesFileSchema]] as const) {
+      try {
+        const f = await getText(fetch, `${url}${manifest[name].path}`);
+        const valid = f.status === 200 && schema.safeParse(JSON.parse(f.text)).success && sha256(f.text) === manifest[name].contentHash;
+        const cached = (f.headers.get('cache-control') ?? '').includes('immutable');
+        checks.push({ name: `fichier ${name}`, ok: valid && cached, detail: `${manifest[name].path} HTTP ${f.status}${cached ? '' : ', cache non immuable'}` });
+      } catch (err) {
+        checks.push({ name: `fichier ${name}`, ok: false, detail: err instanceof Error ? err.message.slice(0, 120) : String(err) });
+      }
+    }
+    return checks;
   }
 }
 

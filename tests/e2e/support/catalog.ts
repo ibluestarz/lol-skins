@@ -3,6 +3,7 @@
 // on remplace les deux, avec un chemin conforme à `/catalog-files/<16 hex>.json` (T12).
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
+import type { CollectiblesFile, CollectiblesManifest, CollectibleType, ReleasesFile } from '../../../src/catalog/collectibles.ts';
 import type { Catalog, Family, Manifest, Skin } from '../../../src/catalog/schema.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
@@ -26,12 +27,40 @@ export const publishedCatalog = (): Catalog =>
 /** Totaux du catalogue servi aux tests (jamais en dur : ils changent à chaque patch en mode `live`). */
 export const catalogTotals = () => publishedManifest().totals;
 
+/** T19 — Emotes, icônes et dates : sous-ensemble réel figé, ou fichiers publiés en mode `live`. */
+export const frozenCollectibles = () =>
+  structuredClone(read('tests/fixtures/collectibles-16.23.json')) as Record<CollectibleType, CollectiblesFile> & { releases: ReleasesFile };
+
+async function serveFrozenCollectibles(page: Page) {
+  const data = frozenCollectibles();
+  const parts = { emote: 'e'.repeat(16), icon: 'c'.repeat(16), releases: 'd'.repeat(16) };
+  const ref = (name: keyof typeof parts) => ({ path: `/collectibles-files/${parts[name]}.json`, contentHash: `sha256-${parts[name].repeat(4)}` });
+  const typeRef = (type: CollectibleType) => ({
+    ...ref(type),
+    total: data[type].items.length,
+    withRarity: data[type].items.filter((i) => i.rarityId).length,
+    withTeam: data[type].items.filter((i) => i.team).length,
+  });
+  const manifest: CollectiblesManifest = {
+    schemaVersion: 1,
+    cdragonPatch: data.icon.cdragonPatch,
+    emote: typeRef('emote'),
+    icon: typeRef('icon'),
+    releases: { ...ref('releases'), skins: data.releases.patches.reduce((n, p) => n + p.skins.length, 0), champions: Object.keys(data.releases.champions).length },
+  };
+  await page.route('**/collectibles/current.json', (route) => route.fulfill({ json: manifest }));
+  for (const name of ['emote', 'icon', 'releases'] as const) {
+    await page.route(`**${manifest[name].path}`, (route) => route.fulfill({ json: data[name] }));
+  }
+}
+
 /** Sert le catalogue figé à la place du catalogue publié (fixture `frozenCatalog`, activée par défaut). */
 export async function serveFrozenCatalog(page: Page) {
   const manifest = publishedManifest();
   const catalog = publishedCatalog();
   await page.route('**/catalog/current.json', (route) => route.fulfill({ json: manifest }));
   await page.route('**/catalog-files/*.json', (route) => route.fulfill({ json: catalog }));
+  await serveFrozenCollectibles(page);
 }
 
 /** Sert `catalog` comme catalogue courant. `fileId` : 16 caractères hexadécimaux, distincts par catalogue. */

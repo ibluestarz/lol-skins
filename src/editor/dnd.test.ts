@@ -106,7 +106,7 @@ describe('positions', () => {
 describe('cardText', () => {
   const view = (d: Draft, key: CardKey) => {
     const v = resolveCard(catalog, d, key);
-    if (!v.available) throw new Error(`unavailable ${key}`);
+    if (!v.available || v.kind !== 'skin') throw new Error(`unavailable ${key}`);
     return v;
   };
 

@@ -12,7 +12,7 @@ interface Fixture {
 const fixture = JSON.parse(readFileSync(new URL('../../reports/rules-examples.json', import.meta.url), 'utf8')) as Fixture;
 
 describe('draft key grammar (T01 contract)', () => {
-  it('covers the six modes', () => {
+  it('covers the six skin modes', () => {
     const modes = new Set(fixture.examples.map((e) => e.mode));
     expect([...modes].sort()).toEqual(['best', 'full', 'lines', 'multi', 'rarity', 'single']);
   });

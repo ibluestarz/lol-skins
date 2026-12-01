@@ -24,6 +24,8 @@
       "!/assets/*",
       "!/catalog/*",
       "!/catalog-files/*",
+      "!/collectibles/*",
+      "!/collectibles-files/*",
       "!/favicon.svg",
       "!/riot.txt",
       "!/robots.txt",

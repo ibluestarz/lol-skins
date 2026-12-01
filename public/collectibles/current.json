@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "cdragonPatch": "16.23",
+  "emote": {
+    "path": "/collectibles-files/8afaf22db17b146c.json",
+    "contentHash": "sha256-8afaf22db17b146cd3278eb3a70599e5999472d174236ef3e61c4f173d24bd02",
+    "total": 2444,
+    "withRarity": 0,
+    "withTeam": 618
+  },
+  "icon": {
+    "path": "/collectibles-files/a24eb6070a885aa2.json",
+    "contentHash": "sha256-a24eb6070a885aa2d252e998ef606db9f0125d812fcc5840cfca9f27d04551e5",
+    "total": 5128,
+    "withRarity": 5002,
+    "withTeam": 1299
+  },
+  "releases": {
+    "path": "/collectibles-files/6fa7a556cb404316.json",
+    "contentHash": "sha256-6fa7a556cb404316fdd2324b202b41aec99fc159518509bb3bef487bd5a5cd9d",
+    "skins": 874,
+    "champions": 173
+  }
+}
