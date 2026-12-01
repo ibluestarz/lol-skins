@@ -132,6 +132,38 @@ dialog.los-pop.is-gallery.is-sheet {
     padding: 0;
   }
 
+  /* Galerie en panneau bas (retour iPhone du 01/12 : Safari et Chrome iOS affichaient le titre et « Move … to… »,
+     mais une grille de hauteur nulle). Hauteur explicite (la seule `max-height` laissait iOS calculer un espace libre
+     nul pour un corps en `flex: 1` à base 0) ; corps et grille prennent leur taille naturelle et rétrécissent entre
+     l'en-tête et le pied (`flex: 1 1 auto`, `min-height: 0`), puis la grille défile. */
+  dialog.los-pop.is-gallery[open] {
+    height: 86vh;
+    height: 86dvh;
+    max-height: 86dvh;
+    flex-direction: column;
+  }
+
+  dialog.los-pop.is-gallery .los-gal-head,
+  dialog.los-pop.is-gallery .los-pop-foot {
+    flex: none;
+  }
+
+  dialog.los-pop.is-gallery .los-gal-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  dialog.los-pop.is-gallery .los-gal-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
   dialog.los-pop .los-grip {
     display: block;
   }

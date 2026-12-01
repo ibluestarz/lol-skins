@@ -25,3 +25,9 @@
 - Domaine : `resetChoices` et `chosenSkinCount` (`src/domain/ranking.ts`), testés.
 - E2E `filters.spec.ts` : bouton grisé qui explique, Cancel sans effet et focus rendu, confirmation, Undo, absent hors mode Best, axe sur la confirmation.
 
+## 5. Galerie de skins vide sur iPhone (retour du 01/12)
+- Symptôme (capture de Tristan, Safari et Chrome iOS) : en Best, toucher Annie ouvre la galerie ; titre, « 20 skins » et « Move Annie to… » visibles, grille absente. C'était aussi le « il ne voit pas les skins » de l'ami de Tristan.
+- Cause : en panneau bas, la galerie n'avait qu'une `max-height` ; son corps (`flex: 1`, base 0) recevait sur iOS un espace libre nul, donc une grille de hauteur 0.
+- Correctif (`src/ui/app.css`, sous 700 px) : hauteur explicite du panneau (86dvh, repli 86vh) ; corps et grille en `flex: 1 1 auto`, `min-height: 0`, la grille défile entre l'en-tête et le pied.
+- Test E2E `skin-picker.spec.ts` (mobile-360 et WebKit iPhone 13, `@smoke`) : grille d'au moins 200 px occupant l'espace entre en-tête et pied, première carte visible à l'écran, défilement jusqu'à la dernière, choix au toucher. Limite : le WebKit de Playwright (Linux) ne reproduisait pas le bug avant correctif ; la validation finale est sur iPhone réel.
+

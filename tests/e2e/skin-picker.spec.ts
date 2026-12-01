@@ -1,7 +1,7 @@
 // T10 (E1) — Sélecteur du meilleur skin (mode Best) : choisir l'illustration sans jamais changer la place.
 // Les callbacks de page.evaluate s'exécutent dans le navigateur.
 /// <reference lib="dom" />
-import { axeBlocking, cardOf, expect, keysIn, type Page, test, tierCards, tierList } from './support/index.ts';
+import { axeBlocking, cardOf, expect, keysIn, openEditor, type Page, test, tierCards, tierList } from './support/index.ts';
 
 const SWAIN = 50;
 const FIZZ = 105;
@@ -209,4 +209,46 @@ test.describe('E1 — skin picker', () => {
       expect(await axeBlocking(page)).toEqual([]);
     });
   }
+});
+
+test.describe('gallery on a phone (iPhone report of 01/12)', () => {
+  test('Annie: the first skin is visible on screen, the grid scrolls to the last one, and it can be chosen @smoke', async ({ page }, info) => {
+    test.skip(!info.project.name.includes('mobile'), 'phone layout');
+    await openEditor(page, '/edit/best');
+    await page.getByRole('searchbox', { name: 'Search unranked cards' }).fill('annie');
+    const annie = page.locator('[data-card-key="1"]');
+    await annie.click();
+    const gallery = page.getByRole('dialog', { name: /^Choose a skin for Annie/ });
+    await expect(gallery).toBeVisible();
+    const grid = gallery.locator('.los-gal-grid');
+    const picks = grid.locator('.los-pick');
+    const count = await picks.count();
+    expect(count).toBeGreaterThan(10);
+
+    // Géométrie réelle, pas seulement le HTML : la grille a une hauteur, et la première carte y est visible à l'écran.
+    const geo = await gallery.evaluate((d) => {
+      const box = (sel: string) => (d.querySelector(sel) as HTMLElement).getBoundingClientRect();
+      const g = box('.los-gal-grid');
+      const first = box('.los-gal-grid .los-pick');
+      const head = box('.los-gal-head');
+      const foot = box('.los-pop-foot');
+      return { grid: g.height, gap: foot.top - head.bottom, firstTop: first.top, firstBottom: first.bottom, gridTop: g.top, gridBottom: g.bottom, vh: innerHeight };
+    });
+    expect(geo.grid).toBeGreaterThan(200);
+    expect(geo.grid).toBeGreaterThanOrEqual(geo.gap - 1);
+    expect(geo.firstTop).toBeGreaterThanOrEqual(geo.gridTop - 1);
+    expect(geo.firstBottom).toBeLessThanOrEqual(Math.min(geo.gridBottom, geo.vh) + 1);
+    await expect(picks.first()).toBeInViewport();
+
+    // Défilement jusqu'à la dernière, puis choix au toucher.
+    await grid.evaluate((g) => {
+      g.scrollTop = g.scrollHeight;
+    });
+    const last = picks.nth(count - 1);
+    await expect(last).toBeInViewport();
+    const name = (await last.locator('.los-pick-name').textContent())?.trim() ?? '';
+    await last.click();
+    await expect(gallery).toBeHidden();
+    await expect(annie).toHaveAccessibleName(new RegExp(`^Annie, ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  });
 });
