@@ -27,6 +27,11 @@ body {
   font-family: 'Inter Variable', Inter, system-ui, sans-serif;
 }
 
+/* Logo de la barre (T20). */
+.los-logo {
+  flex: none;
+}
+
 /* Numéro de patch de la barre, sans le cercle de la maquette (demande du 01/12, T20). */
 .los-bar .los-pill {
   padding: 0;

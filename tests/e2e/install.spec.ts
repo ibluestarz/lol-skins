@@ -10,12 +10,10 @@ test('the site is installable: web app manifest with standalone display and 192/
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png');
 
-  // Logo (T20) : l'onglet et la barre montrent le même dessin.
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg?v=2');
-  const favicon = await (await request.get('/favicon.svg?v=2')).text();
-  const paths = await page.locator('.los-brand svg path').evaluateAll((els) => els.map((el) => el.getAttribute('d') ?? ''));
-  expect(paths).toHaveLength(2);
-  for (const d of paths) expect(favicon).toContain(`d="${d}"`);
+  // Logo (T20) : onglet et barre.
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.png');
+  expect(pngSize(await (await request.get('/favicon.png')).body())).toEqual({ width: 96, height: 96 });
+  await expect.poll(() => page.locator('.los-brand img').evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(120);
 
   const res = await request.get('/manifest.webmanifest');
   expect(res.ok()).toBe(true);
