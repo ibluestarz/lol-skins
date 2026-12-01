@@ -17,6 +17,9 @@ const SORTS: readonly { readonly id: PoolSort; readonly label: string; readonly 
   { id: 'oldest', label: 'Release date: oldest first', wide: true },
 ];
 
+/** Emotes et icônes (T20) : la source donne l'ajout aux fichiers du jeu, pas la sortie. */
+const ITEM_SORT_LABELS: Partial<Record<PoolSort, string>> = { newest: 'Date added: newest first', oldest: 'Date added: oldest first' };
+
 /** Filtre de rareté (maquette : liste « Rarity » : All, les raretés, puis les bases), avec la gemme de chaque rareté. */
 const RARITY_OPTIONS: readonly SelectOption<PoolRarityFilter | 'all'>[] = [
   { value: 'all', label: 'All' },
@@ -169,7 +172,7 @@ export function PoolToolbar({ mode, sorts, state, onChange, controls, chosenSkin
         ariaLabel="Sort unranked cards"
         controls={controls}
         value={state.sort}
-        options={SORTS.filter((o) => sorts.includes(o.id)).map((o) => ({ value: o.id, label: o.label, wide: o.wide ?? false }))}
+        options={SORTS.filter((o) => sorts.includes(o.id)).map((o) => ({ value: o.id, label: (items ? ITEM_SORT_LABELS[o.id] : undefined) ?? o.label, wide: o.wide ?? false }))}
         onChange={(sort) => {
           set({ sort });
         }}

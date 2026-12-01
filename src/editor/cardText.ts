@@ -1,6 +1,7 @@
 // T08 — Textes d'une carte : nom visible (deux lignes), sous-titre et rareté.
 // TS pur (vérifié aussi par tsconfig.node.json).
 
+import { riotPatchName } from '../catalog/patchName.ts';
 import { RARITIES } from '../catalog/schema.ts';
 import type { CardView, ModeId, RarityId, Release, UnavailableCard } from '../domain/index.ts';
 
@@ -95,6 +96,13 @@ export function cardTitle(mode: ModeId, view: CardView | UnavailableCard): strin
   return t.subtitle ? `${withYear(t.title)} — ${t.subtitle}` : withYear(t.title);
 }
 
-/** Sortie en clair (T19), à la précision de la source : « Patch 26.23 » pour un skin, le jour pour une base. */
+/**
+ * Date en clair, à la précision de la source : « Patch 26.23 » pour un skin, le jour pour une base (T19) ; patch
+ * d'ajout pour une emote ou une icône, sous le nom que Riot donne au patch (T20).
+ */
 export const releaseLabel = (release: Release): string =>
-  release.patch ? `Patch ${release.patch}` : `Released ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(release.date))}`;
+  release.kind === 'added'
+    ? `Added in ${release.atLatest ? 'or before ' : ''}patch ${riotPatchName(release.patch)}`
+    : release.patch
+      ? `Patch ${release.patch}`
+      : `Released ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(release.date))}`;

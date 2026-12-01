@@ -27,6 +27,13 @@ body {
   font-family: 'Inter Variable', Inter, system-ui, sans-serif;
 }
 
+/* Numéro de patch de la barre, sans le cercle de la maquette (demande du 01/12, T20). */
+.los-bar .los-pill {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
 /* Lecteurs d'écran : alias de .los-sr pour le texte masqué. */
 .visually-hidden {
   position: absolute;

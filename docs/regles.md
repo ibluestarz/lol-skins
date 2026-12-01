@@ -98,6 +98,7 @@ La rareté vient de CommunityDragon (`skins.json` → `rarity`) et n'est jamais 
 | 8 | `kNoRarity` | `standard` | Standard | 625 |
 | | | | **Total hors base** | **1 967** |
 
+- Tris par date de la réserve (T19, T20) : « Release date » dans les modes de skins (patch de sortie, ou date du champion pour une base), « Date added » pour les emotes et les icônes (patch d'ajout au jeu, comparé par numéros : 9.2 avant 10.1). Inconnus en dernier dans les deux sens, égalités par nom ; les rangs ne bougent jamais (`docs/catalogue.md` §10).
 - Les bases n'ont pas de rareté (`rarityId = null`). Elles ne sont jamais éligibles en mode `rarity` et se trient en dernier (« Base skins », T09).
 - `standard` regroupe les skins payants sans palier (`kNoRarity`), par exemple Goth Annie. Ce n'est pas la base.
 - Une valeur source inconnue, ou un skin absent de CommunityDragon, donne `rarityId = null` et une entrée au rapport d'écarts. Le skin reste dans les autres modes. En 16.23 : aucun écart.

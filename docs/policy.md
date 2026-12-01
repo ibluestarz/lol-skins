@@ -138,10 +138,10 @@ Le pied de page du site affiche la même formule Legal Jibber Jabber :
 | C1 | Gratuit, sans palier payant, sans don, sans financement participatif, sans publicité. Aucune structure commerciale derrière le projet | LJJ §2 (pas de projet commercial, ni de crowdfunding), Monetization |
 | C2 | Aucune monétisation tant que le statut n'est pas « Approved » ou « Acknowledged ». Même après, rien sans revue de cette page | Monetization |
 | C3 | Pas de compte, pas de télémétrie, pas de donnée joueur. Le stockage local seulement (T11) | Choix produit, et pas de désanonymisation (Game Integrity) |
-| C4 | Ni logo, ni marque Riot, ni icône du Press Kit dans l'UI, le favicon ou le partage social. Seules les illustrations de skins (Data Dragon) apparaissent, car elles sont la valeur même du produit | Core Policies, LJJ §5 |
+| C4 | Ni logo, ni marque Riot, ni icône du Press Kit dans l'UI, le favicon ou le partage social. Le logo du site (T20 : « LoS » et un masque) est un dessin maison, sans fichier ni logo de Riot ; à remplacer si Riot le demande. Seules les illustrations de skins (Data Dragon) apparaissent, car elles sont la valeur même du produit | Core Policies, LJJ §5 |
 | C5 | Les deux mentions du §3 sur toutes les pages, à l'identique | Core Policies, LJJ §6 |
 | C6 | Pas d'application de store (iOS ou Android), uniquement un site web | LJJ §3 |
-| C7 | Données lues depuis Data Dragon (officiel). CommunityDragon sert à la rareté et aux gammes, absentes de Data Dragon, et depuis T19 aux noms, raretés et équipes des icônes, aux emotes et aux **illustrations** des deux types. Elle est créditée (§3.3). Dates de sortie : notes de patch et Universe (Riot). Voir Q2. **T19 est postérieur au dossier envoyé à Riot le 29/11 : voir C9** | Product Registration (« supported services ») |
+| C7 | Données lues depuis Data Dragon (officiel). CommunityDragon sert à la rareté et aux gammes, absentes de Data Dragon, et depuis T19 aux noms, raretés et équipes des icônes, aux emotes et aux **illustrations** des deux types. Elle est créditée (§3.3). Dates de sortie : notes de patch et Universe (Riot). Voir Q2. Dates d'ajout des emotes et des icônes (T20) : CommunityDragon et Data Dragon. **T19 et T20 sont postérieurs au dossier envoyé à Riot le 29/11 : voir C9** | Product Registration (« supported services ») |
 | C8 | Aucune fonction de pari, de classement compétitif ou d'avantage en jeu | Monetization, Game Integrity |
 | C9 | Toute nouvelle fonction après l'enregistrement repasse par l'audit du portail | Product Registration |
 

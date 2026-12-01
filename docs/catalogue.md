@@ -252,7 +252,7 @@ Déclencheurs : `schedule` toutes les 6 heures, `workflow_dispatch`, et un push 
 | Secret `CATALOG_BOT_TOKEN` (jeton à portée `contents` + `pull-requests`) | idem | Non : pour que les PR de familles déclenchent la CI |
 
 
-## 10. Emotes, icônes d'invocateur et dates de sortie (T19)
+## 10. Emotes, icônes d'invocateur et dates (T19, T20)
 
 Fichiers à part du catalogue des skins : `public/collectibles/current.json` (revalidé) désigne trois copies à empreinte dans `public/collectibles-files/` (`immutable`). Schéma : `src/catalog/collectibles.ts`. L'éditeur ne télécharge que le fichier de son mode (gzip : emotes 58 Ko, icônes 81 Ko, dates 5 Ko).
 
@@ -265,7 +265,8 @@ Fichiers à part du catalogue des skins : `public/collectibles/current.json` (re
 | Illustration | CommunityDragon, même patch, CORS `*` (export en image) | 2 437, toutes en 200 ; les 7 emotes « Mastery » n'ont pas de chemin et s'affichent par leur nom | 5 128, toutes en 200 |
 | Rareté | Icônes : code `riot` traduit par la table du client officiel (`rcp-fe-common-libs`, `summonerIconRarityInformationByTier`) : 0 sans rareté (Standard), 1 Rare, 2 Epic, 3 Legendary, 4 Mythic, 5 Ultimate, 6 Exalted, 7 Transcendent | **aucune** : tri et filtre masqués | 5 002 ; 126 inconnues, en dernier |
 | Équipe esport | Icônes : champ `esportsTeam`, celui du regroupement « team » du client, moins `notTeams`. Emotes : table par ID | 618 | 1 299 |
-| Date de sortie | **aucune source fiable** (§10.3) : tri par date masqué | 0 | 0 |
+| Patch d'ajout (T20) | Première apparition dans les archives patch par patch (§10.4). **Ce n'est pas une date de sortie** : tri « Date added » | 2 444 | 5 102 ; 26 sans date, en dernier |
+| Date de sortie | **aucune source fiable** (§10.3) | 0 | 0 |
 
 Les objets gagnés dans TFT font partie du périmètre : l'inventaire est commun et ils s'utilisent dans League of Legends. Aucun champ ne les distingue, et un dossier ou un mot du nom ne suffit pas pour les classer. CommunityDragon n'indique pas non plus quelles emotes sont déjà disponibles : « live » veut dire présentes dans le patch live.
 
@@ -285,9 +286,25 @@ Les objets gagnés dans TFT font partie du périmètre : l'inventaire est commun
 
 - Rattachement par **égalité exacte** du nom normalisé. Une ligne qui cite plusieurs skins n'est retenue que si chacun est reconnu. Un skin cité par deux notes reste sans date (Viego Lunar Beast, 234001). Contrôle : sur 14 patchs et 79 skins, tous sont dans Data Dragon au patch annoncé et absents trois patchs avant.
 - Limites : les notes antérieures à 9.1 et celles de 9.4 à 9.17 ne sont plus à leurs adresses, et certaines notes n'ont pas de liste. Les dates Universe des premiers champions (21/02/2009) sont antérieures au lancement public : c'est la date que Riot publie.
-- **Sources écartées.** Le wiki officiel : son `robots.txt` refuse ClaudeBot, Claude-SearchBot, `?action=` et `api.php`. Meraki Analytics : ses dates de skins et de champions viennent de ce wiki (`pull_champions_wiki.py`). `yearReleased` (icônes) : une année seulement, souvent celle de l'ajout (« 2022 Spring LEC Icon » → 2021) et renseignée même pour un gabarit. La première apparition dans les données, un ID ou une position ne prouvent pas une sortie.
+- **Sources écartées.** Le wiki officiel : son `robots.txt` refuse ClaudeBot, Claude-SearchBot, `?action=` et `api.php`. Meraki Analytics : ses dates de skins et de champions viennent de ce wiki (`pull_champions_wiki.py`). `yearReleased` (icônes) : une année seulement, souvent celle de l'ajout (« 2022 Spring LEC Icon » → 2021) et renseignée même pour un gabarit. La première apparition dans les données, un ID ou une position ne prouvent pas une sortie ; la première sert seulement de date d'**ajout** (§10.4).
 
-### 10.4 Synchronisation
+### 10.4 Patch d'ajout des emotes et des icônes (T20, relevé du 01/12/2026)
+
+Historique versionné : `data/collectible-patches.json`, tenu par `scripts/catalog/added.ts`. Un objet peut être ajouté aux fichiers du jeu avant d'être disponible (« 2022 - Split 1 » dès 11.24) : l'interface dit « Date added » et « Added in patch … », jamais « Release ».
+
+| | Archives | Précision |
+|---|---|---|
+| Emotes | CommunityDragon `summoner-emotes.json`, de 7.11 (liste vide) à 16.23 | Patch. Fichier absent pour 11.7 et 13.3 : 14 emotes de 11.8 et 2 de 13.4 sont « in or before » |
+| Icônes | Data Dragon `profileicon.json`, dernière version de chaque patch, de 3.6 à 16.23 | Patch. Les icônes déjà présentes en 3.6 sont « in or before patch 3.6 » |
+
+- **Règles.** Un gabarit d'emote (sans nom, « DO NOT TRANSLATE » dans le nom, image `placeholder` ou `Templates`) ne compte pas : 5208 « K/DA Poro » était un « Mystery Emote » en 16.21, elle est datée de 16.22. Un « do_not_translate » dans le seul nom du fichier ne suffit pas : c'est le cas de vraies emotes (5200). Une archive qui perd plus de 5 % de ses objets est traitée comme manquante.
+- **`undated`** (icônes, relu à la main) : 29 et 663 ont désigné un autre objet ; 549-552, 657-662, 1663-1670, 3162 et 3167-3171 ont d'abord eu une image provisoire. Sans date plutôt qu'une date fausse.
+- **Contrôles.** Emotes renommées relues (fichier d'image comparé). Icônes antérieures à 8.24 : première image et image actuelle comparées (1 835 paires), les 230 moins ressemblantes (corrélation < 0,8) relues à l'œil. Titres de 4 936 icônes comparés à ceux de onze archives (8.24 à 16.12). Année du nom et année du patch : identiques pour 628 emotes sur 650 et 2 018 icônes sur 2 058. **Limites :** les images provisoires d'icônes ajoutées depuis 8.24 n'ont pas été cherchées ; pour certaines icônes d'équipe, le logo a changé entre-temps sans preuve de réattribution : elles gardent leur date.
+- **Mise à jour.** La synchro relit le dernier patch lu (`scanned`) puis chaque patch manqué. Un patch enregistré ne change jamais. Un 404 est un trou ; toute autre erreur laisse l'historique du type intact, avec un avertissement. Même patch : aucune requête de plus.
+- **Noms.** Les données disent 16.23, les notes de Riot 26.23 (2025 : 25.S1.1 à 25.S1.3, puis 25.04). `riotPatchName` (`src/catalog/patchName.ts`) convertit à l'affichage ; le tri compare les numéros des données.
+- **Compatibilité.** Les fichiers de T19 étaient lus par un schéma strict : une page ouverte avant T20 peut refuser les nouveaux jusqu'au rechargement. Depuis T20, le site ignore les champs inconnus ; `catalog:validate` les refuse toujours.
+
+### 10.5 Synchronisation
 
 `pnpm catalog:sync` et le pipeline (T14) lancent `syncCollectibles` après le catalogue des skins. Une source en panne, ou qui perd plus de 5 % de ses objets, garde la version publiée de sa partie (avertissement). Rien ici ne bloque les skins. Une mise à jour de cette partie seule déclenche une publication. La note du patch courant est relevée une fois ; si elle n'existe pas encore, elle est recherchée au passage suivant. Seules les nouvelles illustrations sont contrôlées (HEAD). `pnpm catalog:validate` et le contrôle d'un site servi (`catalog:smoke`) couvrent les trois fichiers.
 

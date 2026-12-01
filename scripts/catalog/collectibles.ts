@@ -6,8 +6,10 @@
 
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import {
+  type Added,
   type Collectible,
   COLLECTIBLES_SCHEMA_VERSION,
   type CollectiblesFile,
@@ -21,6 +23,7 @@ import {
 } from '../../src/catalog/collectibles.ts';
 import { collectibleImageUrl } from '../../src/catalog/images.ts';
 import type { Catalog, RarityId } from '../../src/catalog/schema.ts';
+import { ADDED_PATH, addedIndex, AddedHistorySchema, formatAdded, idsOf, updateHistory } from './added.ts';
 import { sha256 } from './canonical-json.ts';
 import { type FetchLike, getJson, getText, headStatus, HttpError, type NetOptions, pool } from './net.ts';
 import { readTextOrNull } from './published.ts';
@@ -150,11 +153,18 @@ async function readPublishedCollectibles(root: string): Promise<{ manifest: Coll
     if (sha256(body) !== ref.contentHash) throw new Error(`${ref.path} : empreinte différente du manifeste`);
     return JSON.parse(body) as unknown;
   };
+  // Les schémas ignorent les champs inconnus (pages ouvertes) ; un fichier publié, lui, ne doit en avoir aucun.
+  const strict = <T>(schema: z.ZodType<T>, raw: unknown): T => {
+    const parsed = schema.parse(raw);
+    if (!isDeepStrictEqual(parsed, raw)) throw new Error('champ inconnu dans un fichier publié');
+    return parsed;
+  };
+  strict(CollectiblesManifestSchema, JSON.parse(text));
   return {
     manifest,
-    emote: CollectiblesFileSchema.parse(await load(manifest.emote)),
-    icon: CollectiblesFileSchema.parse(await load(manifest.icon)),
-    releases: ReleasesFileSchema.parse(await load(manifest.releases)),
+    emote: strict(CollectiblesFileSchema, await load(manifest.emote)),
+    icon: strict(CollectiblesFileSchema, await load(manifest.icon)),
+    releases: strict(ReleasesFileSchema, await load(manifest.releases)),
   };
 }
 
@@ -169,7 +179,7 @@ export async function validateCollectibles(root: string): Promise<{ manifest: Co
       const ref = p.manifest[type];
       if (p[type].type !== type || items.some((i) => i.type !== type)) errors.push(`${type} : type d’objet inattendu`);
       if (items.some((i, k) => k > 0 && i.id <= (items[k - 1] as Collectible).id)) errors.push(`${type} : IDs en double ou non triés`);
-      if (ref.total !== items.length || ref.withRarity !== items.filter((i) => i.rarityId).length || ref.withTeam !== items.filter((i) => i.team).length) errors.push(`${type} : totaux du manifeste différents du fichier`);
+      if (ref.total !== items.length || ref.withRarity !== items.filter((i) => i.rarityId).length || ref.withTeam !== items.filter((i) => i.team).length || (ref.withAdded ?? 0) !== items.filter((i) => i.added).length) errors.push(`${type} : totaux du manifeste différents du fichier`);
     }
     return { manifest: p.manifest, errors };
   } catch (e) {
@@ -203,6 +213,40 @@ async function updateSkinReleases(opts: CollectiblesOptions, net: NetOptions, wa
   return notes;
 }
 
+/**
+ * Patchs d'ajout (T20). `current` : listes lues à ce passage (absentes pour une source en panne). Une archive en panne
+ * n'avance pas l'historique de son type ; un historique illisible garde les patchs déjà publiés.
+ */
+async function updateAdded(
+  root: string,
+  current: Partial<Record<CollectibleType, { patch: string; ids: readonly number[] }>>,
+  previous: Partial<Record<CollectibleType, CollectiblesFile>> | null,
+  net: NetOptions,
+  warnings: string[],
+): Promise<Record<CollectibleType, ReadonlyMap<number, Added>>> {
+  try {
+    const path = join(root, ADDED_PATH);
+    const text = await readFile(path, 'utf8');
+    const history = AddedHistorySchema.parse(JSON.parse(text));
+    for (const type of ['emote', 'icon'] as const) {
+      const now = current[type];
+      if (!now) continue;
+      try {
+        history[type] = await updateHistory(type, history[type], now, net);
+      } catch (e) {
+        warnings.push(`${type} : archives illisibles, patchs d’ajout inchangés : ${message(e)}`);
+      }
+    }
+    const next = formatAdded(history);
+    if (next !== text) await writeAtomic(path, next);
+    return { emote: addedIndex(history.emote), icon: addedIndex(history.icon) };
+  } catch (e) {
+    warnings.push(`${ADDED_PATH} illisible, patchs d’ajout publiés gardés : ${message(e)}`);
+    const published = (type: CollectibleType) => new Map(previous?.[type]?.items.flatMap((i) => (i.added ? [[i.id, i.added] as const] : [])));
+    return { emote: published('emote'), icon: published('icon') };
+  }
+}
+
 export const formatSkinReleases = (notes: z.infer<typeof SkinReleasesSchema>): string =>
   `{\n  "$comment": ${JSON.stringify(notes.$comment)},\n  "patches": [\n${notes.patches.map((p) => `    ${JSON.stringify(p)}`).join(',\n')}\n  ]\n}\n`;
 
@@ -231,13 +275,19 @@ export async function syncCollectibles(opts: CollectiblesOptions): Promise<Colle
         return prev;
       }
     };
-    const [emote, icon, universe] = await Promise.all([
-      part('emote', async () => buildEmotes(await getJson(`${base}/summoner-emotes.json`, net), teams)),
+    const current: Partial<Record<CollectibleType, { patch: string; ids: readonly number[] }>> = {};
+    const [builtEmote, builtIcon, universe] = await Promise.all([
+      part('emote', async () => {
+        const raw = await getJson(`${base}/summoner-emotes.json`, net);
+        current.emote = { patch: cdragonPatch, ids: idsOf.emote(raw) };
+        return buildEmotes(raw, teams);
+      }),
       part('icon', async () => {
         const [icons, dd] = await Promise.all([
           getJson(`${base}/summoner-icons.json`, net),
           getJson(`https://ddragon.leagueoflegends.com/cdn/${version}/data/en_US/profileicon.json`, net),
         ]);
+        current.icon = { patch: version.split('.').slice(0, 2).join('.'), ids: idsOf.icon(dd) };
         return buildIcons(icons, dd, teams);
       }),
       getJson(UNIVERSE_URL, net).catch((e: unknown) => {
@@ -245,6 +295,21 @@ export async function syncCollectibles(opts: CollectiblesOptions): Promise<Colle
         return null;
       }),
     ]);
+    // Une liste rejetée (objets perdus) ne compte pas comme un relevé.
+    if (builtEmote === previous?.emote) delete current.emote;
+    if (builtIcon === previous?.icon) delete current.icon;
+    const added = await updateAdded(opts.root, current, previous, net, warnings);
+    const withAdded = (file: CollectiblesFile): CollectiblesFile => ({
+      ...file,
+      items: file.items.map((i) => {
+        const item = { ...i };
+        delete item.added;
+        const patch = added[file.type].get(i.id);
+        return patch ? { ...item, added: patch } : item;
+      }),
+    });
+    const emote = withAdded(builtEmote);
+    const icon = withAdded(builtIcon);
     const notes = await updateSkinReleases(opts, net, warnings);
     const releases = buildReleases(opts.catalog, notes, universe, previous?.releases ?? null);
     if (releases.conflicting.length) warnings.push(`skins annoncés par deux notes, laissés sans date : ${releases.conflicting.join(', ')}`);
@@ -266,6 +331,7 @@ export async function syncCollectibles(opts: CollectiblesOptions): Promise<Colle
       total: file.items.length,
       withRarity: file.items.filter((i) => i.rarityId).length,
       withTeam: file.items.filter((i) => i.team).length,
+      withAdded: file.items.filter((i) => i.added).length,
     });
     const manifest = CollectiblesManifestSchema.parse({
       schemaVersion: COLLECTIBLES_SCHEMA_VERSION,

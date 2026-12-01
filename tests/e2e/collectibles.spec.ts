@@ -26,9 +26,11 @@ import { frozenCollectibles, LIVE_CATALOG } from './support/catalog.ts';
 
 const teamsOnly = { name: 'Esports teams only' };
 
+const DATE_SORTS = ['Date added: newest first', 'Date added: oldest first'] as const;
+
 const MODES = [
-  { title: 'Emotes', path: '/edit/emotes', key: 'emotes:all', type: 'emote', search: 'Search emotes', sorts: ['A → Z', 'Z → A'], team: 3532, generic: 3557, genericName: 'Worlds 2020', teamName: 'Fnatic' },
-  { title: 'Summoner Icons', path: '/edit/icons', key: 'icons:all', type: 'icon', search: 'Search summoner icons', sorts: ['A → Z', 'Z → A', 'Rarity'], team: 1000, generic: 1117, genericName: '2016 MSI: NA', teamName: '2016 LCL Hard Random' },
+  { title: 'Emotes', path: '/edit/emotes', key: 'emotes:all', type: 'emote', search: 'Search emotes', sorts: ['A → Z', 'Z → A', ...DATE_SORTS], team: 3532, generic: 3557, genericName: 'Worlds 2020', teamName: 'Fnatic' },
+  { title: 'Summoner Icons', path: '/edit/icons', key: 'icons:all', type: 'icon', search: 'Search summoner icons', sorts: ['A → Z', 'Z → A', 'Rarity', ...DATE_SORTS], team: 1000, generic: 1117, genericName: '2016 MSI: NA', teamName: '2016 LCL Hard Random' },
 ] as const;
 
 for (const m of MODES) {
@@ -42,7 +44,7 @@ for (const m of MODES) {
       const total = Number(((await unranked(page).textContent()) ?? '').replace(/\D/g, ''));
       if (!LIVE_CATALOG) expect(total).toBe(frozenCollectibles()[m.type].items.length);
 
-      // Tris et filtres de ce mode : ni genre, ni date ; la rareté seulement pour les icônes.
+      // Tris et filtres de ce mode : pas de genre ; ajout au jeu (T20) ; la rareté seulement pour les icônes.
       expect(await optionsOf(page, 'Sort unranked cards')).toEqual(m.sorts);
       await expect(page.getByRole('group', { name: 'Gender' })).toHaveCount(0);
       await expect(page.getByRole('checkbox', { name: 'Group by champion' })).toHaveCount(0);
@@ -124,6 +126,33 @@ test('icons of unknown rarity stay reachable, in the last group of the rarity so
   while (await more.isVisible()) await more.click();
   await expect(page.locator('.los-group').last()).toContainText('Unknown rarity');
 });
+
+for (const m of MODES) {
+  test(`${m.title}: “Date added” sorts both ways by patch number, unknown last, without moving a ranked card`, async ({ page }) => {
+    test.skip(LIVE_CATALOG, 'frozen data only');
+    const order = new Map(frozenCollectibles()[m.type].items.map((i) => {
+      const [major = 0, minor = 0] = (i.added?.patch ?? '').split('.').map(Number);
+      return [i.id, i.added ? major * 1000 + minor : null] as const;
+    }));
+    await openEditor(page, m.path);
+    await poolSearch(page).fill(m.teamName);
+    await expect(cardOf(page, m.team)).toBeVisible();
+    await expect(page.locator('.los-card', { has: cardOf(page, m.team) })).toHaveAttribute('title', / · Added in patch \d+\.\d+$/);
+    await moveWithDialog(page, cardOf(page, m.team), 'S');
+    await poolSearch(page).fill('');
+    for (const [label, dir] of [[DATE_SORTS[0], -1], [DATE_SORTS[1], 1]] as const) {
+      await choose(page, 'Sort unranked cards', label);
+      const more = page.getByRole('button', { name: /^Show more/ });
+      while (await more.isVisible()) await more.click();
+      await expect.poll(async () => {
+        const all = (await keysIn(poolCards(page))).map((k) => order.get(k) ?? null);
+        const known = all.filter((o) => o !== null);
+        return all.length === order.size - 1 && all.slice(known.length).every((o) => o === null) && known.every((o, i) => i === 0 || ((known[i - 1] as number) - o) * dir <= 0);
+      }).toBe(true);
+      await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([m.team]);
+    }
+  });
+}
 
 test.describe('release date sorts', () => {
   const NEWEST = 'Release date: newest first';

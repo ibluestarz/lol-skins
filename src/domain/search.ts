@@ -3,6 +3,7 @@
 
 import { RARITIES } from '../catalog/schema.ts';
 import { type ChampionGender, matchesGender } from '../catalog/genders.ts';
+import { patchOrder } from '../catalog/patchName.ts';
 import {
   type CardKey,
   type Catalog,
@@ -193,11 +194,16 @@ const rankOf = (rarityId: RarityId | null): number => (rarityId === null ? UNKNO
 const rarityRank = (c: CardView): number => (c.kind === 'skin' && c.skin.isBase ? BASE_RANK : rankOf(rarityOf(c)));
 const rarityOf = (c: CardView): RarityId | null => (c.kind === 'skin' ? c.skin.rarityId : c.item.rarityId);
 
-/** Sortie connue d'une carte : le jour sert au tri, le patch est la précision de la source pour un skin. */
-export interface Release {
-  readonly date: string;
-  readonly patch: string | null;
-}
+/**
+ * Date connue d'une carte. Skin (`released`) : le jour sert au tri, le patch est la précision de la source. Emote ou
+ * icône (`added`, T20) : patch d'ajout aux fichiers du jeu, qui n'est pas une sortie.
+ */
+export type Release =
+  | { readonly kind: 'released'; readonly date: string; readonly patch: string | null }
+  | { readonly kind: 'added'; readonly patch: string; readonly atLatest: boolean };
+
+/** Position dans le temps ; comparable entre cartes d'un même mode, donc de même nature. */
+const releaseOrder = (r: Release): number => (r.kind === 'added' ? patchOrder(r.patch) : Date.parse(r.date));
 
 const releaseIndexes = new WeakMap<Catalog, ReadonlyMap<SkinId, Release>>();
 
@@ -205,24 +211,35 @@ function releasesOf(catalog: Catalog): ReadonlyMap<SkinId, Release> {
   const cached = releaseIndexes.get(catalog);
   if (cached) return cached;
   const map = new Map<SkinId, Release>();
-  for (const p of catalog.releases?.patches ?? []) for (const id of p.skins) map.set(id, { date: p.date, patch: p.patch });
+  for (const p of catalog.releases?.patches ?? []) for (const id of p.skins) map.set(id, { kind: 'released', date: p.date, patch: p.patch });
   // Une base sort avec son champion, quelle que soit la date d'un autre skin.
   for (const s of catalog.skins) {
     const date = s.isBase ? catalog.releases?.champions[String(s.championId)] : undefined;
-    if (date) map.set(s.id, { date, patch: null });
+    if (date) map.set(s.id, { kind: 'released', date, patch: null });
   }
   releaseIndexes.set(catalog, map);
   return map;
 }
 
-/** Sortie du skin affiché (en `best`, le skin choisi) ; `null` si elle est inconnue. Emotes et icônes : aucune source. */
-export const releaseOf = (catalog: Catalog, card: CardView): Release | null =>
-  card.kind === 'skin' ? (releasesOf(catalog).get(card.skin.id) ?? null) : null;
+/** Sortie du skin affiché (en `best`, le skin choisi), ou ajout de l'emote ou de l'icône ; `null` si inconnu. */
+export function releaseOf(catalog: Catalog, card: CardView): Release | null {
+  if (card.kind === 'skin') return releasesOf(catalog).get(card.skin.id) ?? null;
+  const { added } = card.item;
+  return added ? { kind: 'added', patch: added.patch, atLatest: added.atLatest ?? false } : null;
+}
 
 /** Tris proposés dans ce mode : la rareté et la date seulement si une source fiable les donne (docs/catalogue.md §10). */
 export function poolSorts(catalog: Catalog, mode: Draft['mode']): readonly PoolSort[] {
   const type = collectibleTypeOf(mode);
-  if (type) return catalog.collectibles?.[type]?.some((c) => c.rarityId !== null) ? ['az', 'za', 'rarity'] : ['az', 'za'];
+  if (type) {
+    const items = catalog.collectibles?.[type] ?? [];
+    return [
+      'az',
+      'za',
+      ...(items.some((c) => c.rarityId !== null) ? (['rarity'] as const) : []),
+      ...(items.some((c) => c.added) ? (['newest', 'oldest'] as const) : []),
+    ];
+  }
   const dated = releasesOf(catalog).size > 0;
   return POOL_SORTS.filter((s) => dated || (s !== 'newest' && s !== 'oldest'));
 }
@@ -264,10 +281,10 @@ function comparator(catalog: Catalog, sort: PoolSort, mode: Draft['mode']): Comp
       const name = (c: CardView): string => (c.kind !== 'skin' ? c.item.name : mode === 'best' || c.skin.isBase ? c.champion.name : c.skin.name);
       const byName: Compare = (a, b) => collator.compare(name(a), name(b)) || tail(a, b);
       return (a, b) => {
-        const x = releaseOf(catalog, a)?.date;
-        const y = releaseOf(catalog, b)?.date;
-        if (x === undefined || y === undefined) return Number(x === undefined) - Number(y === undefined) || byName(a, b);
-        return x === y ? byName(a, b) : x < y ? -dir : dir;
+        const x = releaseOf(catalog, a);
+        const y = releaseOf(catalog, b);
+        if (!x || !y) return Number(!x) - Number(!y) || byName(a, b);
+        return dir * (releaseOrder(x) - releaseOrder(y)) || byName(a, b);
       };
     }
   }

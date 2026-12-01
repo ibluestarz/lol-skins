@@ -6,6 +6,7 @@
 
 import { z } from 'zod';
 import { COLLECTIBLES_SCHEMA_VERSION, type ReleasesFile } from '../../src/catalog/collectibles.ts';
+import { riotPatchName } from '../../src/catalog/patchName.ts';
 import type { Catalog } from '../../src/catalog/schema.ts';
 
 export const UNIVERSE_URL = 'https://universe-meeps.leagueoflegends.com/v1/en_us/champion-browse/index.json';
@@ -72,7 +73,7 @@ export function patchNoteOf(cdragonPatch: string): { patch: string; urls: string
   const [major = 0, minor = 0] = cdragonPatch.split('.').map(Number);
   const year = major >= 15 ? major + 10 : major;
   const slug = `patch-${year}-${minor}-notes`;
-  return { patch: `${year}.${minor}`, urls: [`${NOTES_BASE}league-of-legends-${slug}/`, `${NOTES_BASE}${slug}/`] };
+  return { patch: riotPatchName(cdragonPatch), urls: [`${NOTES_BASE}league-of-legends-${slug}/`, `${NOTES_BASE}${slug}/`] };
 }
 
 const UniverseSchema = z.looseObject({

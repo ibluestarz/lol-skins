@@ -132,7 +132,7 @@ async function plan(): Promise<number> {
     `| Main | \`${repo?.contentHash ?? '—'}\` |`,
     `| Production | ${prodUrl ? `\`${prod?.contentHash ?? 'illisible'}\` (${prodUrl})` : 'non configurée'} |`,
     `| Écart | ${d ? `+${d.skinsAdded.length} / −${d.skinsRemoved.length} entrées, +${d.championsAdded.length} champions` : '—'} |`,
-    `| Emotes, icônes, dates | ${extras ? `${extras.status}${extras.manifest ? ` : ${extras.manifest.emote.total} emotes, ${extras.manifest.icon.total} icônes, ${extras.manifest.releases.skins} skins datés` : ''}` : 'non lancées'} |`,
+    `| Emotes, icônes, dates | ${extras ? `${extras.status}${extras.manifest ? ` : ${extras.manifest.emote.total} emotes, ${extras.manifest.icon.total} icônes, ${extras.manifest.releases.skins} skins datés, ajouts connus : ${extras.manifest.emote.withAdded ?? 0} emotes et ${extras.manifest.icon.withAdded ?? 0} icônes` : ''}` : 'non lancées'} |`,
     `| Couverture des gammes | ${report.familiesCoverage ? `${(report.familiesCoverage.coverage * 100).toFixed(2)} %${report.familiesCoverage.namesVerified ? '' : ', **skinlines.json indisponible**'}` : '—'} |`,
     `| Lignes inconnues (PR) | ${unknown.length ? unknown.map((u) => `${u.lineId} ${u.name ?? '?'}`).join(', ') : '0'} |`,
     `| Familles à ajouter à la liste cible (PR) | ${toAdd.length ? toAdd.join(', ') : '0'} |`,

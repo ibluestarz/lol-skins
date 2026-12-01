@@ -2,18 +2,20 @@
   "schemaVersion": 1,
   "cdragonPatch": "16.23",
   "emote": {
-    "path": "/collectibles-files/8afaf22db17b146c.json",
-    "contentHash": "sha256-8afaf22db17b146cd3278eb3a70599e5999472d174236ef3e61c4f173d24bd02",
+    "path": "/collectibles-files/805e82c9fa947b97.json",
+    "contentHash": "sha256-805e82c9fa947b9766a35bc71fdbe4a6240aff5f121eaa4159780accff0c9899",
     "total": 2444,
     "withRarity": 0,
-    "withTeam": 618
+    "withTeam": 618,
+    "withAdded": 2444
   },
   "icon": {
-    "path": "/collectibles-files/a24eb6070a885aa2.json",
-    "contentHash": "sha256-a24eb6070a885aa2d252e998ef606db9f0125d812fcc5840cfca9f27d04551e5",
+    "path": "/collectibles-files/33ecd4606a2dc7ca.json",
+    "contentHash": "sha256-33ecd4606a2dc7cace0caa0ca883f249e7f209dcf9b04cf596796653392016e4",
     "total": 5128,
     "withRarity": 5002,
-    "withTeam": 1299
+    "withTeam": 1299,
+    "withAdded": 5102
   },
   "releases": {
     "path": "/collectibles-files/6fa7a556cb404316.json",

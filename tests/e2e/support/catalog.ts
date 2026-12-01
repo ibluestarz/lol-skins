@@ -40,6 +40,7 @@ async function serveFrozenCollectibles(page: Page) {
     total: data[type].items.length,
     withRarity: data[type].items.filter((i) => i.rarityId).length,
     withTeam: data[type].items.filter((i) => i.team).length,
+    withAdded: data[type].items.filter((i) => i.added).length,
   });
   const manifest: CollectiblesManifest = {
     schemaVersion: 1,

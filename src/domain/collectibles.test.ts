@@ -87,9 +87,41 @@ describe('Emotes and Summoner Icons (T19)', () => {
     expect(pool(d, catalog, { group: 'champion' }).grouping).toBe('none');
   });
 
-  it('offers rarity only where the source gives one, and never a release date', () => {
+  it('offers rarity and the date added only where the data has them (older files have no patch)', () => {
     expect(poolSorts(catalog, 'icons')).toEqual(['az', 'za', 'rarity']);
     expect(poolSorts(catalog, 'emotes')).toEqual(['az', 'za']);
+    const dated: Catalog = { ...catalog, collectibles: { patch: '16.23', emote: [item('emote', 1, 'Wow', { added: { patch: '8.1' } })] } };
+    expect(poolSorts(dated, 'emotes')).toEqual(['az', 'za', 'newest', 'oldest']);
+  });
+
+  it('sorts by patch number (9.2 before 10.1), ties by name, unknown last both ways; ranks never move', () => {
+    const cat: Catalog = {
+      ...catalog,
+      collectibles: {
+        patch: '16.23',
+        icon: [
+          item('icon', 1, 'Zed', { added: { patch: '10.1' } }),
+          item('icon', 2, 'Beta', { added: { patch: '9.2' } }),
+          item('icon', 3, 'Alpha', { added: { patch: '9.2' } }),
+          item('icon', 4, 'Old', { added: { patch: '3.6', atLatest: true } }),
+          item('icon', 5, 'Unknown B'),
+          item('icon', 6, 'Unknown A'),
+          item('icon', 7, 'Ranked', { added: { patch: '16.23' } }),
+        ],
+      },
+    };
+    const draft = place(newDraft(cat, 'icons'), 7, 't1');
+    expect(ids(pool(draft, cat, { sort: 'newest' }))).toEqual([1, 3, 2, 4, 6, 5]);
+    expect(ids(pool(draft, cat, { sort: 'oldest' }))).toEqual([4, 3, 2, 1, 6, 5]);
+    expect(draft.tiers[0]?.items).toEqual([7]);
+    const label = (id: number) => {
+      const v = resolveCard(cat, draft, id);
+      const r = v.available ? releaseOf(cat, v) : null;
+      return r && releaseLabel(r);
+    };
+    expect(label(4)).toBe('Added in or before patch 3.6');
+    expect(label(7)).toBe('Added in patch 26.23');
+    expect(label(5)).toBeNull();
   });
 
   it('a stored draft is restored as is; an object that left the catalog keeps its place', () => {
@@ -163,11 +195,11 @@ describe('release date sorts (T19)', () => {
       const v = resolveCard(dated, draft, key);
       return v.available ? releaseOf(dated, v) : null;
     };
-    expect(at(base)).toEqual({ date: '2011-11-15', patch: null });
-    expect(at(c)).toEqual({ date: '2026-01-07', patch: '26.1' });
+    expect(at(base)).toEqual({ kind: 'released', date: '2011-11-15', patch: null });
+    expect(at(c)).toEqual({ kind: 'released', date: '2026-01-07', patch: '26.1' });
     expect(at(d)).toBeNull();
-    expect(releaseLabel({ date: '2026-01-07', patch: '26.1' })).toBe('Patch 26.1');
-    expect(releaseLabel({ date: '2011-11-15', patch: null })).toBe('Released 15 Nov 2011');
+    expect(releaseLabel({ kind: 'released', date: '2026-01-07', patch: '26.1' })).toBe('Patch 26.1');
+    expect(releaseLabel({ kind: 'released', date: '2011-11-15', patch: null })).toBe('Released 15 Nov 2011');
   });
 
   it('Best uses the chosen skin: changing it moves an unranked card, never a ranked one', () => {

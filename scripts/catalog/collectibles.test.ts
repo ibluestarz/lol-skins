@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { CollectiblesManifest } from '../../src/catalog/collectibles.ts';
 import { type Catalog, CatalogSchema } from '../../src/catalog/schema.ts';
+import { ADDED_PATH } from './added.ts';
 import { buildEmotes, buildIcons, syncCollectibles, type Teams, TEAMS_PATH, TeamsSchema, validateCollectibles } from './collectibles.ts';
 import { smokeCollectibles } from './pipeline.ts';
 import { buildReleases, parsePatchNotes, patchNoteOf, SKIN_RELEASES_PATH, SkinReleasesSchema } from './releases.ts';
@@ -106,6 +107,8 @@ describe('emotes, icons and dates sync', () => {
     await mkdir(join(root, 'data'));
     await writeFile(join(root, TEAMS_PATH), JSON.stringify(teams));
     await writeFile(join(root, SKIN_RELEASES_PATH), JSON.stringify({ $comment: 'test', patches: [] }));
+    const empty = (scanned: string) => ({ scanned, gaps: [], undated: [], patches: [{ patch: '16.22', ids: [0, 4] }] });
+    await writeFile(join(root, ADDED_PATH), JSON.stringify({ $comment: 'test', emote: empty('16.23'), icon: empty('16.23') }));
     const state: { icons: unknown[]; emotes: unknown[]; down: RegExp | null } = { icons: ICONS, emotes: EMOTES, down: null };
     const fetch = (url: string): Promise<Response> => {
       if (state.down?.test(url)) return Promise.resolve(new Response('', { status: 404 }));
@@ -125,7 +128,7 @@ describe('emotes, icons and dates sync', () => {
     const { root, run } = await setup();
     const first = await run();
     expect(first.status).toBe('published');
-    expect(first.manifest).toMatchObject({ emote: { total: 3, withTeam: 1, withRarity: 0 }, icon: { total: 4, withTeam: 1, withRarity: 3 }, releases: { champions: 1 } });
+    expect(first.manifest).toMatchObject({ emote: { total: 3, withTeam: 1, withRarity: 0, withAdded: 3 }, icon: { total: 4, withTeam: 1, withRarity: 3, withAdded: 4 }, releases: { champions: 1 } });
     expect(first.warnings.join()).toContain('introuvables');
     expect((await validateCollectibles(root)).errors).toEqual([]);
     expect((await run()).status).toBe('unchanged');
@@ -147,6 +150,19 @@ describe('emotes, icons and dates sync', () => {
     expect(shrunk.warnings.join()).toContain('4 → 1');
     // Les fichiers du manifeste précédent restent servis aux pages déjà ouvertes.
     expect((await readdir(join(root, 'public/collectibles-files'))).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('an unreadable history keeps the published patches and blocks nothing; unknown fields are refused in published files', async () => {
+    const { root, state, run } = await setup();
+    await run();
+    await writeFile(join(root, ADDED_PATH), '{');
+    state.emotes = [...EMOTES, emote(5200, 'Brand new')];
+    const r = await run();
+    expect(r.manifest?.emote).toMatchObject({ total: 4, withAdded: 3 });
+    expect(r.warnings.join()).toContain('patchs d’ajout publiés gardés');
+    const path = join(root, 'public/collectibles/current.json');
+    await writeFile(path, JSON.stringify({ ...r.manifest, extra: 1 }));
+    expect((await validateCollectibles(root)).errors.join()).toContain('champ inconnu');
   });
 
   it('a first sync without its sources fails without writing anything', async () => {
