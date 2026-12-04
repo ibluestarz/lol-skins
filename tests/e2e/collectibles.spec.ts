@@ -286,11 +286,14 @@ test.describe('Items (T22)', () => {
       const items = frozenCollectibles().item.items.filter((i) => i.id !== edge);
       await expect(result).toHaveText(`${items.filter((i) => i.item?.now.includes('aram')).length} of ${total - 1} shown`);
     }
+    // Recherche : sur le catalogue réel (712 objets), la réserve n'affiche d'abord qu'une partie des cartes.
     const goredrinker = byName('Goredrinker');
+    await poolSearch(page).fill('Goredrinker');
     await expect(cardOf(page, goredrinker)).toHaveCount(0);
     await choose(page, 'Filter by period', 'Deleted');
     await expect(cardOf(page, goredrinker)).toBeVisible();
     await expect(cardOf(page, goredrinker)).toHaveAccessibleName(/^Goredrinker, Arena, /);
+    await poolSearch(page).fill('');
     await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([edge]);
 
     // « Clear search and filters » remet Mode et Period à zéro.
