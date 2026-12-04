@@ -38,7 +38,11 @@ async function withReleases(): Promise<Catalog> {
 }
 
 async function withCollectibles(type: CollectibleType): Promise<Catalog> {
-  const items = loadManifest().then(async (m): Promise<CollectiblesFile> => CollectiblesFileSchema.parse(await fetchJson(m[type].path)));
+  const items = loadManifest().then(async (m): Promise<CollectiblesFile> => {
+    const ref = m[type];
+    if (!ref) throw new Error(`${type}: not published yet`);
+    return CollectiblesFileSchema.parse(await fetchJson(ref.path));
+  });
   const [catalog, file] = await Promise.all([
     loadCatalog(),
     items.catch((cause: unknown) => {

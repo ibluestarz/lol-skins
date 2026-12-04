@@ -59,5 +59,5 @@ if (published.state === 'ok') {
   const extras = await syncCollectibles({ root: ROOT, fetch: (url, init) => fetch(url, init), catalog: published.catalog, log: (line) => { console.error(`· ${line}`); } });
   for (const w of extras.warnings) console.error(`⚠ ${w}`);
   const m = extras.manifest;
-  console.error(`${extras.status === 'failed' ? '✘' : '✔'} emotes, icônes, dates : ${extras.status}${m ? ` · ${m.emote.total} emotes, ${m.icon.total} icônes, ${m.releases.skins} skins et ${m.releases.champions} champions datés, ajouts connus : ${m.emote.withAdded ?? 0} emotes et ${m.icon.withAdded ?? 0} icônes` : ''}`);
+  console.error(`${extras.status === 'failed' ? '✘' : '✔'} emotes, icônes, objets, dates : ${extras.status}${m ? ` · ${m.emote.total} emotes, ${m.icon.total} icônes, ${m.item?.total ?? 0} objets, ${m.releases.skins} skins et ${m.releases.champions} champions datés, ajouts connus : ${m.emote.withAdded ?? 0} emotes et ${m.icon.withAdded ?? 0} icônes` : ''}`);
 }

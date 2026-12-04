@@ -5,13 +5,15 @@
 // Historique versionné (data/collectible-patches.json) : un patch enregistré n'est jamais changé par la synchro.
 
 import { z } from 'zod';
-import type { Added, CollectibleType } from '../../src/catalog/collectibles.ts';
+import type { Added } from '../../src/catalog/collectibles.ts';
 import { patchOrder } from '../../src/catalog/patchName.ts';
 import { getJson, HttpError, type NetOptions, pool } from './net.ts';
 
 export const ADDED_PATH = 'data/collectible-patches.json';
+/** Types suivis ici ; les objets du jeu ont leur propre historique (items.ts, T22). */
+export type AddedType = 'emote' | 'icon';
 /** Première archive de chaque type. Celle des emotes est vide : le point de départ est exact. */
-export const FIRST_PATCH: Readonly<Record<CollectibleType, string>> = { emote: '7.11', icon: '3.6' };
+export const FIRST_PATCH: Readonly<Record<AddedType, string>> = { emote: '7.11', icon: '3.6' };
 /** Une archive qui perd plus de 5 % de ses objets est traitée comme manquante. */
 const MAX_DROP = 0.05;
 
@@ -48,7 +50,7 @@ const isTemplate = (e: { name?: string | undefined; inventoryIcon?: string | und
   !e.name?.trim() || e.name.includes('DO NOT TRANSLATE') || /placeholder|\/SummonerEmotes\/Templates\//i.test(e.inventoryIcon ?? '');
 
 /** IDs présents dans une archive, sans les gabarits d'emotes. */
-export const idsOf: Readonly<Record<CollectibleType, (raw: unknown) => number[]>> = {
+export const idsOf: Readonly<Record<AddedType, (raw: unknown) => number[]>> = {
   emote: (raw) => EmoteIdsSchema.parse(raw).filter((e) => !isTemplate(e)).map((e) => e.id),
   icon: (raw) => Object.keys(IconIdsSchema.parse(raw).data).filter((k) => /^\d+$/.test(k)).map(Number),
 };
@@ -121,7 +123,7 @@ export function lastVersions(raw: unknown): Map<string, string> {
  * Historique à jour pour le patch courant (`ids` : sa liste, déjà lue). Lit aussi chaque patch manqué depuis le
  * dernier relevé. Un 404 est un trou ; toute autre erreur est levée et rien n'avance.
  */
-export async function updateHistory(type: CollectibleType, history: TypeHistory, current: { patch: string; ids: readonly number[] }, net: NetOptions): Promise<TypeHistory> {
+export async function updateHistory(type: AddedType, history: TypeHistory, current: { patch: string; ids: readonly number[] }, net: NetOptions): Promise<TypeHistory> {
   const { scanned } = history;
   if (scanned !== null && patchOrder(current.patch) < patchOrder(scanned)) return history; // retour en arrière des sources
   if (scanned === current.patch) return recordSnapshots(history, [current]);

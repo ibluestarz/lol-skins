@@ -20,6 +20,7 @@ export function scopeChips(catalog: Catalog, sel: Selection): ScopeChip[] {
     case 'best':
     case 'emotes':
     case 'icons':
+    case 'items':
       return [];
     case 'single':
     case 'multi':

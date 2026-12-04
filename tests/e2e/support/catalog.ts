@@ -33,7 +33,7 @@ export const frozenCollectibles = () =>
 
 async function serveFrozenCollectibles(page: Page) {
   const data = frozenCollectibles();
-  const parts = { emote: 'e'.repeat(16), icon: 'c'.repeat(16), releases: 'd'.repeat(16) };
+  const parts = { emote: 'e'.repeat(16), icon: 'c'.repeat(16), item: 'f'.repeat(16), releases: 'd'.repeat(16) };
   const ref = (name: keyof typeof parts) => ({ path: `/collectibles-files/${parts[name]}.json`, contentHash: `sha256-${parts[name].repeat(4)}` });
   const typeRef = (type: CollectibleType) => ({
     ...ref(type),
@@ -47,11 +47,12 @@ async function serveFrozenCollectibles(page: Page) {
     cdragonPatch: data.icon.cdragonPatch,
     emote: typeRef('emote'),
     icon: typeRef('icon'),
+    item: typeRef('item'),
     releases: { ...ref('releases'), skins: data.releases.patches.reduce((n, p) => n + p.skins.length, 0), champions: Object.keys(data.releases.champions).length },
   };
   await page.route('**/collectibles/current.json', (route) => route.fulfill({ json: manifest }));
-  for (const name of ['emote', 'icon', 'releases'] as const) {
-    await page.route(`**${manifest[name].path}`, (route) => route.fulfill({ json: data[name] }));
+  for (const name of ['emote', 'icon', 'item', 'releases'] as const) {
+    await page.route(`**${parts[name]}.json`, (route) => route.fulfill({ json: data[name] }));
   }
 }
 

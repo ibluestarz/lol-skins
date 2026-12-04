@@ -1,7 +1,7 @@
 // Les huit modes de docs/regles.md §1, tels que présentés à l'accueil.
 // Les identifiants (`id`) sont ceux du contrat T01 : les clés de brouillon en dépendent, ne pas les renommer.
 
-import { collectibleImageUrl } from '../catalog/images.ts';
+import { collectibleImageOf, collectibleImageUrl } from '../catalog/images.ts';
 import { type ModeId, MODE_TITLES } from '../domain/model.ts';
 
 export type { ModeId };
@@ -36,6 +36,10 @@ const EMOTE_THUMBS = [
   'assets/loadouts/summoneremotes/events/poolparty/em_pool_party_pengu_01_inventory.png',
 ].map(asset);
 const ICON_THUMBS = [28, 23, 7, 9].map((id) => asset(`v1/profile-icons/${id}.jpg`));
+/** T22 : Infinity Edge, Rabadon's Deathcap, Warmog's Armor et Deathfire Grasp (de 2013, gardé par Classic Rift), icônes Data Dragon. */
+const ITEM_THUMBS = ['16.23.1/img/item/3031.png', '16.23.1/img/item/3089.png', '16.23.1/img/item/3083.png', '16.23.1/img/item/3128.png'].map(
+  (path) => collectibleImageOf('item', '16.23', path),
+);
 
 /** Ordre et contenu de l'accueil de la maquette (design/claude/LEAGUE OF SKINS.html, « Home ») : grande carte, 2 × 2, bandeau. */
 export const MODES: readonly ModeInfo[] = [
@@ -128,6 +132,17 @@ export const MODES: readonly ModeInfo[] = [
     art: 'Summoner Icons',
     focal: '50% 50%',
   },
+  {
+    id: 'items',
+    title: MODE_TITLES.items,
+    blurb: 'Rank every item ever sold in League, from today’s shop to long-removed relics.',
+    action: 'Open editor',
+    entry: 'edit',
+    splash: '',
+    thumbs: ITEM_THUMBS,
+    art: 'Items',
+    focal: '50% 50%',
+  },
 ];
 
 const BY_ID = new Map<string, ModeInfo>(MODES.map((m) => [m.id, m]));
@@ -136,7 +151,7 @@ export function findMode(id: string | undefined): ModeInfo | undefined {
   return id === undefined ? undefined : BY_ID.get(id);
 }
 
-/** Lien de départ depuis l'accueil : Full, Best, Emotes et Summoner Icons ouvrent l'éditeur, les autres leur sélecteur. */
+/** Lien de départ depuis l'accueil : Full, Best, Emotes, Summoner Icons et Items ouvrent l'éditeur, les autres leur sélecteur. */
 export function modeHref(mode: ModeInfo): string {
   return mode.entry === 'edit' ? `/edit/${mode.id}` : `/select/${mode.id}`;
 }

@@ -19,9 +19,9 @@ import {
   MODE_TITLES,
 } from './model.ts';
 
-/** Grammaire de la clé de brouillon (§5.1) : celle de la référence T01, plus `emotes:all` et `icons:all` (T19). */
+/** Grammaire de la clé de brouillon (§5.1) : celle de la référence T01, plus `emotes:all`, `icons:all` (T19) et `items:all` (T22). */
 export const DRAFT_KEY_RE =
-  /^(?:(?:full|best|emotes|icons):all|single:[1-9]\d*|multi:[1-9]\d*(?:\+[1-9]\d*)+|(?:lines|rarity):[a-z0-9]+(?:-[a-z0-9]+)*(?:\+[a-z0-9]+(?:-[a-z0-9]+)*)*)$/;
+  /^(?:(?:full|best|emotes|icons|items):all|single:[1-9]\d*|multi:[1-9]\d*(?:\+[1-9]\d*)+|(?:lines|rarity):[a-z0-9]+(?:-[a-z0-9]+)*(?:\+[a-z0-9]+(?:-[a-z0-9]+)*)*)$/;
 
 /** Périmètre brut (sélecteur, URL convertie, stockage) : pas encore dédoublonné ni validé. */
 export type ScopeInput = readonly (number | string)[];
@@ -82,6 +82,7 @@ export function tryCanonicalize(catalog: Catalog, mode: string, scope: ScopeInpu
     case 'best':
     case 'emotes':
     case 'icons':
+    case 'items':
       return scope.length ? fail({ code: 'scope-not-allowed', mode }) : { ok: true, value: { mode, scope: [] } };
     case 'single':
     case 'multi': {
@@ -127,6 +128,7 @@ function isCanonicalShape(sel: Selection): boolean {
     case 'best':
     case 'emotes':
     case 'icons':
+    case 'items':
       return s.length === 0;
     case 'single':
       return s.length === 1;
@@ -188,6 +190,9 @@ export function eligibleFor(catalog: Catalog, sel: Selection): readonly CardKey[
       break;
     case 'icons':
       keys = (catalog.collectibles?.icon ?? []).map((c) => c.id);
+      break;
+    case 'items':
+      keys = (catalog.collectibles?.item ?? []).map((c) => c.id);
       break;
     case 'single':
     case 'multi': {
@@ -255,6 +260,7 @@ export function defaultTitle(catalog: Catalog, sel: Selection): string {
     case 'best':
     case 'emotes':
     case 'icons':
+    case 'items':
       return `My ${MODE_TITLES[sel.mode]}`;
     case 'single':
       return `${index.champions.get(sel.scope[0])?.name ?? String(sel.scope[0])} skins`;

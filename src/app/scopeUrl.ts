@@ -44,6 +44,7 @@ export function scopeSegment(catalog: Catalog, sel: Selection): string | undefin
     case 'best':
     case 'emotes':
     case 'icons':
+    case 'items':
       return undefined;
     case 'single':
     case 'multi': {

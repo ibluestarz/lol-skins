@@ -170,7 +170,7 @@ export function Editor({ catalog, selection }: EditorProps) {
   const options = useDeferredValue(poolState);
   const shown = drag?.preview ?? draft;
   const view = useMemo(() => pool(shown, catalog, options), [shown, catalog, options]);
-  const viewKey = `${options.search.trim()}|${options.sort}|${options.group}|${options.rarity ?? ''}|${options.gender ?? ''}|${String(options.teams)}`;
+  const viewKey = `${options.search.trim()}|${options.sort}|${options.group}|${options.rarity ?? ''}|${options.gender ?? ''}|${String(options.teams)}|${options.itemMode ?? ''}|${options.period}`;
   const sorts = useMemo(() => poolSorts(catalog, selection.mode), [catalog, selection.mode]);
   const releaseLabelOf = useCallback(
     (v: CardView) => {
@@ -793,7 +793,7 @@ export function Editor({ catalog, selection }: EditorProps) {
             search={options.search}
             filtering={isFiltering(options)}
             onClearFilters={() => {
-              setPoolState((st) => ({ ...st, search: '', rarity: null, gender: null, teams: false }));
+              setPoolState((st) => ({ ...st, search: '', rarity: null, gender: null, teams: false, itemMode: null, period: 'all' }));
               focusSelector('#pool-search');
             }}
             toolbar={

@@ -16,11 +16,12 @@ export const THEME_KEY = 'league-of-skins:theme';
  * liées en direct (docs/policy.md Q1). Les bouchonner rend la CI indépendante du réseau, et les captures
  * de référence stables : seule la mise en page est comparée, jamais l'image d'un skin.
  */
-const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="308" height="560" viewBox="0 0 308 560">
+const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="308" height="560" viewBox="0 0 308 560" preserveAspectRatio="none">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B5A7A"/><stop offset=".55" stop-color="#7A6A8E"/><stop offset="1" stop-color="#C9A27A"/></linearGradient></defs>
 <rect width="308" height="560" fill="url(#g)"/><circle cx="154" cy="150" r="64" fill="#F0E6D2" fill-opacity=".35"/></svg>`;
 
-export const IMAGE_HOSTS = ['https://ddragon.leagueoflegends.com/cdn/img/**', 'https://raw.communitydragon.org/**'] as const;
+// Objets (T22) : icônes Data Dragon versionnées (`cdn/<version>/img/item/…`).
+export const IMAGE_HOSTS = ['https://ddragon.leagueoflegends.com/cdn/img/**', 'https://ddragon.leagueoflegends.com/cdn/*/img/item/**', 'https://raw.communitydragon.org/**'] as const;
 
 interface Fixtures {
   /** Bouchonne les illustrations distantes (activé par défaut). `test.use({ stubImages: false })` pour le vrai réseau. */

@@ -20,3 +20,9 @@ export const CDRAGON_ASSETS = 'https://raw.communitydragon.org';
 /** Illustration d'une emote ou d'une icône, sur le patch figé du fichier (jamais « latest », gaps G09). */
 export const collectibleImageUrl = (cdragonPatch: string, image: string): string =>
   `${CDRAGON_ASSETS}/${cdragonPatch}/plugins/rcp-be-lol-game-data/global/default/${image}`;
+
+export const DDRAGON_CDN = 'https://ddragon.leagueoflegends.com/cdn';
+
+/** Illustration d'un objet à collectionner : emote et icône sur CommunityDragon, objet du jeu sur Data Dragon (T22). */
+export const collectibleImageOf = (type: 'emote' | 'icon' | 'item', cdragonPatch: string, image: string): string =>
+  type === 'item' ? `${DDRAGON_CDN}/${image}` : collectibleImageUrl(cdragonPatch, image);

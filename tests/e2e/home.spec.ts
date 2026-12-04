@@ -17,6 +17,7 @@ const CARDS = [
   { name: 'Skin Rarity', href: '/select/rarity' },
   { name: 'Emotes', href: '/edit/emotes' },
   { name: 'Summoner Icons', href: '/edit/icons' },
+  { name: 'Items', href: '/edit/items' },
 ] as const;
 
 function modeCards(page: Page) {
@@ -24,7 +25,7 @@ function modeCards(page: Page) {
 }
 
 test.describe('home', () => {
-  test('renders the brand, the prompt and eight mode cards in reading order @smoke', async ({ page }) => {
+  test('renders the brand, the prompt and nine mode cards in reading order @smoke', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
@@ -81,14 +82,14 @@ test.describe('home', () => {
       await page.keyboard.press('Tab');
       order.push(await page.evaluate(() => document.activeElement?.getAttribute('href') ?? document.activeElement?.getAttribute('aria-label') ?? ''));
     }
-    // Lien d'évitement, logo (retour à l'accueil), bascule de thème, puis les huit cartes.
+    // Lien d'évitement, logo (retour à l'accueil), bascule de thème, puis les neuf cartes.
     expect(order[0]).toBe('#main');
     expect(order[1]).toBe('/');
     expect(order[2]).toMatch(/^Switch to (dark|light) mode$/);
     expect(order.slice(3)).toEqual(CARDS.map((c) => c.href));
   });
 
-  test('desktop layout: large Best card on the left, 2 × 2 on the right, Rarity banner, then Emotes and Summoner Icons', async ({ page }, info) => {
+  test('desktop layout: large Best card on the left, 2 × 2 on the right, Rarity banner, then Emotes, Summoner Icons and Items', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-1440', 'desktop layout only');
     await page.goto('/');
     // Mesurer après l'entrée décalée (.reveal, translateY) : en cours d'animation, deux cartes d'une même rangée diffèrent de quelques px.
@@ -102,7 +103,7 @@ test.describe('home', () => {
       return b;
     };
     const [best, full, lines, single, multi, rarity] = [await box(0), await box(1), await box(2), await box(3), await box(4), await box(5)];
-    const [emotes, icons] = [await box(6), await box(7)];
+    const [emotes, icons, items] = [await box(6), await box(7), await box(8)];
 
     expect(best.x).toBeLessThan(full.x);
     expect(best.width).toBeGreaterThan(full.width);
@@ -112,14 +113,16 @@ test.describe('home', () => {
     expect(single.y).toBeGreaterThan(full.y);
     expect(rarity.y).toBeGreaterThan(best.y + best.height);
     expect(Math.abs(rarity.width - (lines.x + lines.width - best.x))).toBeLessThan(1);
-    // T19 : la dernière rangée suit les colonnes de la maquette.
+    // T19, T22 : la dernière rangée suit les trois colonnes de la maquette.
     expect(emotes.y).toBeGreaterThan(rarity.y + rarity.height);
     expect(Math.abs(emotes.y - icons.y)).toBeLessThan(1);
+    expect(Math.abs(icons.y - items.y)).toBeLessThan(1);
     expect(Math.abs(emotes.width - best.width)).toBeLessThan(1);
-    expect(Math.abs(icons.x + icons.width - (lines.x + lines.width))).toBeLessThan(1);
+    expect(Math.abs(icons.x - full.x)).toBeLessThan(1);
+    expect(Math.abs(items.x + items.width - (lines.x + lines.width))).toBeLessThan(1);
   });
 
-  test('mobile layout: eight stacked 128 px cards, no horizontal scroll', async ({ page }, info) => {
+  test('mobile layout: nine stacked 128 px cards, no horizontal scroll', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile-360', 'mobile layout only');
     await page.goto('/');
     const cards = modeCards(page);

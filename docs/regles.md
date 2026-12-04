@@ -30,6 +30,9 @@ L'exécution est déterministe : deux passages sur les mêmes versions donnent d
 | Skin Rarity | `rarity` | skin hors base dont la rareté est cochée | `skinId` | union dédupliquée (un skin n'a qu'une rareté, c'est donc une partition) | `rarityId[]`, ≥ 1, tri par point de code | `rarity:mythic+ultimate` |
 | Emotes (T19) | `emotes` | emote du catalogue | ID de l'emote (≥ 0) | 1 carte par emote | aucun | `emotes:all` |
 | Summoner Icons (T19) | `icons` | icône du catalogue | ID de l'icône (≥ 0, 0 est valide) | 1 carte par icône | aucun | `icons:all` |
+| Items (T22) | `items` | objet du jeu, actuel ou supprimé (`docs/catalogue.md` §11) | clé de l'objet : empreinte FNV-1a de son nom de groupe (> 0) | 1 carte par nom d'objet, tous ses IDs et modes confondus | aucun | `items:all` |
+
+Filtres propres au mode Items (T22), sur la réserve seulement, jamais sur les rangs : **Mode** (un mode de jeu ; « All modes » par défaut) et **Period** (« This patch » : proposé au patch du fichier dans ce mode, ou dans un mode quelconque ; « Deleted » : proposé autrefois dans ce mode, plus aujourd'hui ; « All »). Un objet sans mode connu n'apparaît que sans filtre de mode, et compte comme supprimé. ARAM et ARAM: Mayhem forment un seul mode : Data Dragon ne les distingue pas.
 
 Une emote et une icône peuvent porter le même ID. Le type est explicite (`type` dans le catalogue, `kind` sur la carte) et le mode, dans la clé de brouillon, sépare les deux espaces. `carryOver` ne reporte rien depuis ou vers ces modes.
 
@@ -108,7 +111,7 @@ La rareté vient de CommunityDragon (`skins.json` → `rarity`) et n'est jamais 
 ### 5.1 Grammaire
 
 ```
-draftKey  = ("full" / "best" / "emotes" / "icons") ":all"
+draftKey  = ("full" / "best" / "emotes" / "icons" / "items") ":all"
           / "single:" champId
           / "multi:"  champId 1*("+" champId)
           / ("lines" / "rarity") ":" slug *("+" slug)

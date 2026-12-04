@@ -1207,7 +1207,7 @@ html:has([data-dragging]) {
   background: var(--surface2);
 }
 
-/* T19 — Accueil : Emotes et Summoner Icons, sur leur rangée sous le bandeau, alignées sur les colonnes de la maquette. */
+/* T19, T22 — Accueil : Emotes, Summoner Icons et Items, sur leur rangée sous le bandeau, une colonne de la maquette chacune. */
 .los-modes {
   grid-template-rows: 264px 264px 150px 180px;
 }
@@ -1216,21 +1216,13 @@ html:has([data-dragging]) {
   background: linear-gradient(120deg, #0c182a 0%, #16304a 100%);
 }
 
-.los-mode[data-mode='icons'] {
-  grid-column: 2 / -1;
-}
-
 .los-mode-thumbs {
   position: absolute;
   inset: 0 18px 0 auto;
   display: grid;
-  grid-template-columns: repeat(2, 76px);
+  grid-template-columns: repeat(2, 64px);
   align-content: center;
   gap: 8px;
-}
-
-.los-mode[data-mode='icons'] .los-mode-thumbs {
-  grid-template-columns: repeat(4, 84px);
 }
 
 .los-mode-thumbs img {
@@ -1248,29 +1240,26 @@ html:has([data-dragging]) {
 .los-mode.is-items .los-mode-text {
   top: 0;
   right: auto;
-  width: calc(100% - 190px);
+  width: calc(100% - 160px);
   justify-content: center;
-}
-
-.los-mode[data-mode='icons'] .los-mode-text {
-  width: calc(100% - 390px);
 }
 
 @container los (max-width: 1100px) {
   .los-modes {
-    grid-template-rows: 320px 240px 240px 150px 180px;
+    grid-template-rows: 320px 240px 240px 150px 180px 180px;
   }
 
-  .los-mode[data-mode='icons'] {
-    grid-column: auto;
+  /* Deux colonnes : Items prend la rangée entière, ses vignettes sur une ligne. */
+  .los-mode[data-mode='items'] {
+    grid-column: 1 / -1;
   }
 
-  .los-mode[data-mode='icons'] .los-mode-thumbs {
-    grid-template-columns: repeat(2, 76px);
+  .los-mode[data-mode='items'] .los-mode-thumbs {
+    grid-template-columns: repeat(4, 76px);
   }
 
-  .los-mode[data-mode='icons'] .los-mode-text {
-    width: calc(100% - 190px);
+  .los-mode[data-mode='items'] .los-mode-text {
+    width: calc(100% - 370px);
   }
 }
 
@@ -1280,13 +1269,13 @@ html:has([data-dragging]) {
   }
 
   .los-mode.is-items .los-mode-thumbs,
-  .los-mode[data-mode='icons'] .los-mode-thumbs {
+  .los-mode[data-mode='items'] .los-mode-thumbs {
     grid-template-columns: repeat(2, 48px);
     gap: 6px;
   }
 
   .los-mode.is-items .los-mode-text,
-  .los-mode[data-mode='icons'] .los-mode-text {
+  .los-mode[data-mode='items'] .los-mode-text {
     width: calc(100% - 130px);
   }
 }

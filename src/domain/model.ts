@@ -13,7 +13,7 @@ export type { Champion, Collectible, CollectibleType, Family, RarityId, Skin };
  * viennent de fichiers à part : absents, ils ne retirent que ce qui dépend d'eux (cartes du mode, tri par date).
  */
 export type Catalog = SkinCatalog & {
-  readonly collectibles?: { readonly patch: string; readonly emote?: readonly Collectible[]; readonly icon?: readonly Collectible[] };
+  readonly collectibles?: { readonly patch: string } & Readonly<Partial<Record<CollectibleType, readonly Collectible[]>>>;
   readonly releases?: ReleasesFile;
 };
 
@@ -23,15 +23,15 @@ export type ChampionId = number;
 export type SkinId = number;
 /**
  * Clé de carte : `skinId` dans les modes par skin, `championId` en mode `best` (T01 §3, D5), ID de l'objet en mode
- * `emotes` ou `icons` (T19). Le mode, dans la clé de brouillon, donne le type : le même ID existe dans les deux.
+ * `emotes`, `icons` ou `items` (T19, T22 : clé tirée du nom de l'objet). Le mode, dans la clé de brouillon, donne le type : le même ID existe dans les deux.
  */
 export type CardKey = number;
 /** Identifiant figé de famille (`scripts/family-map.json`, T06). */
 export type FamilyId = string;
 export type TierId = string;
 
-/** Les huit modes (docs/regles.md §1). Identifiants figés : les clés de brouillon en dépendent. */
-export const MODE_IDS = ['full', 'best', 'lines', 'single', 'multi', 'rarity', 'emotes', 'icons'] as const;
+/** Les neuf modes (docs/regles.md §1). Identifiants figés : les clés de brouillon en dépendent. */
+export const MODE_IDS = ['full', 'best', 'lines', 'single', 'multi', 'rarity', 'emotes', 'icons', 'items'] as const;
 export type ModeId = (typeof MODE_IDS)[number];
 
 /** Nom affiché de chaque mode (colonne « Mode (UI) » du contrat). */
@@ -44,13 +44,15 @@ export const MODE_TITLES: Readonly<Record<ModeId, string>> = {
   rarity: 'Skin Rarity',
   emotes: 'Emotes',
   icons: 'Summoner Icons',
+  items: 'Items',
 };
 
 /** Modes d'objets (T19) et type de leurs cartes. `null` : mode de skins. */
-export const collectibleTypeOf = (mode: ModeId): CollectibleType | null => (mode === 'emotes' ? 'emote' : mode === 'icons' ? 'icon' : null);
+export const collectibleTypeOf = (mode: ModeId): CollectibleType | null =>
+  mode === 'emotes' ? 'emote' : mode === 'icons' ? 'icon' : mode === 'items' ? 'item' : null;
 
 /** Modes sans périmètre : une seule clé de brouillon (`full:all`), ouverts directement dans l'éditeur. */
-export type UnscopedMode = 'full' | 'best' | 'emotes' | 'icons';
+export type UnscopedMode = 'full' | 'best' | 'emotes' | 'icons' | 'items';
 export const isUnscoped = (mode: ModeId): mode is UnscopedMode => mode === 'full' || mode === 'best' || collectibleTypeOf(mode) !== null;
 
 /** La clé est-elle du bon espace pour ce mode (§3) ? */
@@ -166,6 +168,7 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
     collectibles: {
       emote: new Map(catalog.collectibles?.emote?.map((c) => [c.id, c])),
       icon: new Map(catalog.collectibles?.icon?.map((c) => [c.id, c])),
+      item: new Map(catalog.collectibles?.item?.map((c) => [c.id, c])),
     },
   };
   indexes.set(catalog, index);

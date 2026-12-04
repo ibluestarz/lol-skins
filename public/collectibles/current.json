@@ -17,6 +17,14 @@
     "withTeam": 1299,
     "withAdded": 5102
   },
+  "item": {
+    "path": "/collectibles-files/81a808feb16b26c1.json",
+    "contentHash": "sha256-81a808feb16b26c154560e22ec358529309405700c5909a97d2a0128daa8c2eb",
+    "total": 712,
+    "withRarity": 0,
+    "withTeam": 0,
+    "withAdded": 712
+  },
   "releases": {
     "path": "/collectibles-files/6fa7a556cb404316.json",
     "contentHash": "sha256-6fa7a556cb404316fdd2324b202b41aec99fc159518509bb3bef487bd5a5cd9d",

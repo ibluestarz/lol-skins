@@ -34,5 +34,5 @@ if (r.catalog && r.manifest) {
 // T19 : emotes, icônes et dates de sortie publiées.
 const extras = await validateCollectibles(ROOT);
 for (const e of extras.errors) console.error(`✘ ${e}`);
-if (extras.manifest) console.error(`${extras.errors.length ? '✘' : '✔'} ${extras.manifest.emote.total} emotes, ${extras.manifest.icon.total} icônes, ${extras.manifest.releases.skins} skins et ${extras.manifest.releases.champions} champions datés, ajouts connus : ${extras.manifest.emote.withAdded ?? 0} emotes et ${extras.manifest.icon.withAdded ?? 0} icônes`);
+if (extras.manifest) console.error(`${extras.errors.length ? '✘' : '✔'} ${extras.manifest.emote.total} emotes, ${extras.manifest.icon.total} icônes, ${extras.manifest.item?.total ?? 0} objets, ${extras.manifest.releases.skins} skins et ${extras.manifest.releases.champions} champions datés, ajouts connus : ${extras.manifest.emote.withAdded ?? 0} emotes et ${extras.manifest.icon.withAdded ?? 0} icônes`);
 if (r.errors.length || extras.errors.length) process.exit(1);

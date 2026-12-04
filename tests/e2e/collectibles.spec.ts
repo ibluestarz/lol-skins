@@ -251,3 +251,66 @@ test('the drafts of the six existing modes are restored after the update @smoke'
     expect(saved[key]?.choice, key).toEqual(d.choice);
   }
 });
+
+test.describe('Items (T22)', () => {
+  const byName = (name: string) => {
+    const found = frozenCollectibles().item.items.find((i) => i.name === name);
+    if (!found) throw new Error(name);
+    return found.id;
+  };
+
+  test('home card → editor; Mode and Period filter the pool, never the tiers; a reload keeps the rank @smoke', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link', { name: /^Items / }).click();
+    await expect(page).toHaveURL('/edit/items');
+    await expect(poolSearch(page)).toHaveAttribute('placeholder', 'Search items');
+    const total = Number(((await unranked(page).textContent()) ?? '').replace(/\D/g, ''));
+    expect(await optionsOf(page, 'Filter by period')).toEqual(['All', 'This patch', 'Deleted']);
+    const modes = await optionsOf(page, 'Filter by game mode');
+    expect(modes.slice(0, 5)).toEqual(['All modes', "Summoner's Rift", 'ARAM', 'Arena', 'Classic Rift']);
+    expect(modes.slice(5).every((m) => m.endsWith('(retired)'))).toBe(true);
+    await expect(page.getByRole('checkbox', teamsOnly)).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Gender' })).toHaveCount(0);
+
+    // Infinity Edge : rangé en S, il y reste quels que soient les filtres.
+    const edge = byName('Infinity Edge');
+    await poolSearch(page).fill('Infinity Edge');
+    await expect(cardOf(page, edge)).toHaveAccessibleName(/^Infinity Edge, SR · ARAM · Arena · Classic, /);
+    await moveWithDialog(page, cardOf(page, edge), 'S');
+    await poolSearch(page).fill('');
+
+    const result = page.locator('.los-result');
+    await choose(page, 'Filter by game mode', 'ARAM');
+    await choose(page, 'Filter by period', 'This patch');
+    if (!LIVE_CATALOG) {
+      const items = frozenCollectibles().item.items.filter((i) => i.id !== edge);
+      await expect(result).toHaveText(`${items.filter((i) => i.item?.now.includes('aram')).length} of ${total - 1} shown`);
+    }
+    const goredrinker = byName('Goredrinker');
+    await expect(cardOf(page, goredrinker)).toHaveCount(0);
+    await choose(page, 'Filter by period', 'Deleted');
+    await expect(cardOf(page, goredrinker)).toBeVisible();
+    await expect(cardOf(page, goredrinker)).toHaveAccessibleName(/^Goredrinker, Arena, /);
+    await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([edge]);
+
+    // « Clear search and filters » remet Mode et Period à zéro.
+    await poolSearch(page).fill('zzzz');
+    await page.getByRole('button', { name: /Clear search and filters/ }).click();
+    await expect(page.getByRole('combobox', { name: 'Filter by period' })).toContainText('All');
+    await expect(result).toHaveText(`${total - 1} cards`);
+
+    // Export en image : les icônes Data Dragon se dessinent (CORS ouvert).
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await expect(dialog(page)).toHaveAccessibleName('Export tier list');
+    const preview = dialog(page).getByRole('img', { name: 'Preview of the exported image: ITEMS' });
+    await expect(preview).toBeVisible();
+    expect(await preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1000);
+    await expect(dialog(page).getByRole('button', { name: 'Download PNG' })).toBeEnabled();
+    await page.keyboard.press('Escape');
+
+    await storedDraft(page, 'items:all');
+    await page.reload();
+    await expect.poll(() => keysIn(tierCards(page, 'S'))).toEqual([edge]);
+    await expect(cardOf(page, edge).locator('img')).toHaveAttribute('src', /^https:\/\/ddragon\.leagueoflegends\.com\/cdn\/[\d.]+\/img\/item\/3031\.png$/);
+  });
+});

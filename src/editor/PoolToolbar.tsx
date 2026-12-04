@@ -1,8 +1,9 @@
 import { type ReactNode, useId } from 'react';
 import type { ChampionGender } from '../catalog/genders.ts';
+import { CURRENT_ITEM_MODES, ITEM_MODE_LABELS, ITEM_MODES, type ItemMode } from '../catalog/itemModes.ts';
 import { RARITIES } from '../catalog/schema.ts';
 import { Select, type SelectOption } from '../components/Select.tsx';
-import { collectibleTypeOf, type ModeId, type PoolRarityFilter, type PoolSort } from '../domain/index.ts';
+import { collectibleTypeOf, type ItemPeriod, type ModeId, type PoolRarityFilter, type PoolSort } from '../domain/index.ts';
 import type { PoolState } from './poolState.ts';
 import { RarityIcon } from './RarityIcon.tsx';
 
@@ -30,7 +31,21 @@ const RARITY_OPTIONS: readonly SelectOption<PoolRarityFilter | 'all'>[] = [
 /** Emotes et icônes : pas de skins de base (T19). */
 const ITEM_RARITY_OPTIONS = RARITY_OPTIONS.filter((o) => o.value !== 'base');
 
-const PLACEHOLDER: Partial<Record<ModeId, string>> = { best: 'Search champions or skins', emotes: 'Search emotes', icons: 'Search summoner icons' };
+const PLACEHOLDER: Partial<Record<ModeId, string>> = { best: 'Search champions or skins', emotes: 'Search emotes', icons: 'Search summoner icons', items: 'Search items' };
+
+/** Mode Items (T22) : modes du client actuel d'abord, puis les anciens, marqués « retired ». */
+const ITEM_MODE_OPTIONS: readonly SelectOption<ItemMode | 'all'>[] = [
+  { value: 'all', label: 'All modes' },
+  ...ITEM_MODES.map((m) => {
+    const current = CURRENT_ITEM_MODES.includes(m);
+    return { value: m, label: current ? ITEM_MODE_LABELS[m] : `${ITEM_MODE_LABELS[m]} (retired)`, wide: !current || m === 'sr' };
+  }),
+];
+const PERIOD_OPTIONS: readonly SelectOption<ItemPeriod>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'now', label: 'This patch' },
+  { value: 'deleted', label: 'Deleted' },
+];
 
 /** Interrupteur à trois positions (demande du 29/11) : gauche Female, milieu Both, droite Male ; icônes (♀, mixte, ♂). */
 const GENDERS: readonly { readonly id: ChampionGender | null; readonly label: string; readonly key: string; readonly icon: ReactNode }[] = [
@@ -122,6 +137,7 @@ export function PoolToolbar({ mode, sorts, state, onChange, controls, chosenSkin
     onChange({ ...state, ...patch });
   };
   const items = collectibleTypeOf(mode) !== null;
+  const gameItems = mode === 'items';
   const canGroup = !items && mode !== 'best' && state.sort !== 'rarity';
 
   return (
@@ -187,7 +203,30 @@ export function PoolToolbar({ mode, sorts, state, onChange, controls, chosenSkin
           set({ rarity: v === 'all' ? null : v });
         }}
       />}
-      {items ? (
+      {gameItems ? (
+        <>
+          <Select
+            label="Mode"
+            ariaLabel="Filter by game mode"
+            controls={controls}
+            value={(state.itemMode as ItemMode | null) ?? 'all'}
+            options={ITEM_MODE_OPTIONS}
+            onChange={(v) => {
+              set({ itemMode: v === 'all' ? null : v });
+            }}
+          />
+          <Select
+            label="Period"
+            ariaLabel="Filter by period"
+            controls={controls}
+            value={state.period}
+            options={PERIOD_OPTIONS}
+            onChange={(period) => {
+              set({ period });
+            }}
+          />
+        </>
+      ) : items ? (
         <label className="los-toggle">
           <input
             type="checkbox"

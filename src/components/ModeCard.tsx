@@ -53,7 +53,7 @@ interface ModeCardProps {
   draftCount?: number | undefined;
 }
 
-const VARIANT: Partial<Record<ModeInfo['id'], string>> = { best: ' is-hero', rarity: ' is-wide', emotes: ' is-items', icons: ' is-items' };
+const VARIANT: Partial<Record<ModeInfo['id'], string>> = { best: ' is-hero', rarity: ' is-wide', emotes: ' is-items', icons: ' is-items', items: ' is-items' };
 
 /** Initiales du repli quand le splash manque (maquette : .los-ph-mono). */
 const mono = (name: string): string => {

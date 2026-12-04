@@ -208,7 +208,7 @@ export function canonicalize(catalog, mode, scope = []) {
 }
 
 /** Grammaire de la clé de brouillon (§5.1). */
-export const DRAFT_KEY_RE = /^(?:(?:full|best|emotes|icons):all|single:[1-9]\d*|multi:[1-9]\d*(?:\+[1-9]\d*)+|(?:lines|rarity):[a-z0-9]+(?:-[a-z0-9]+)*(?:\+[a-z0-9]+(?:-[a-z0-9]+)*)*)$/;
+export const DRAFT_KEY_RE = /^(?:(?:full|best|emotes|icons|items):all|single:[1-9]\d*|multi:[1-9]\d*(?:\+[1-9]\d*)+|(?:lines|rarity):[a-z0-9]+(?:-[a-z0-9]+)*(?:\+[a-z0-9]+(?:-[a-z0-9]+)*)*)$/;
 
 /** Clé de brouillon (§5) : `mode:scope` après canonisation. */
 export function draftKey(catalog, mode, scope) {

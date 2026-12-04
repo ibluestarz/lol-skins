@@ -115,9 +115,10 @@ const MODES = [
   { id: 'rarity', name: 'Skin Rarity', select: [['mythic', /^Mythic/]], edit: '/edit/rarity/mythic' },
   { id: 'emotes', name: 'Emotes', edit: '/edit/emotes' },
   { id: 'icons', name: 'Summoner Icons', edit: '/edit/icons' },
+  { id: 'items', name: 'Items', edit: '/edit/items' },
 ] as const satisfies readonly { id: string; name: string; edit: string; select?: readonly (readonly [string, RegExp])[] }[];
 
-test.describe('E8 — the eight modes, the brand, the theme', () => {
+test.describe('E8 — the nine modes, the brand, the theme', () => {
   test('every mode opens, ranks and is kept; the brand goes home without loss; Dark → Light mid-ranking survives a reload @smoke', async ({ page }) => {
     test.slow();
     await page.emulateMedia({ colorScheme: 'dark' });

@@ -143,7 +143,7 @@ Le pied de page du site affiche la même formule Legal Jibber Jabber :
 | C6 | Pas d'application de store (iOS ou Android), uniquement un site web | LJJ §3 |
 | C7 | Données lues depuis Data Dragon (officiel). CommunityDragon sert à la rareté et aux gammes, absentes de Data Dragon, et depuis T19 aux noms, raretés et équipes des icônes, aux emotes et aux **illustrations** des deux types. Elle est créditée (§3.3). Dates de sortie : notes de patch et Universe (Riot). Voir Q2. Dates d'ajout des emotes et des icônes (T20) : CommunityDragon et Data Dragon. **T19 et T20 sont postérieurs au dossier envoyé à Riot le 29/11 : voir C9** | Product Registration (« supported services ») |
 | C8 | Aucune fonction de pari, de classement compétitif ou d'avantage en jeu | Monetization, Game Integrity |
-| C9 | Toute nouvelle fonction après l'enregistrement repasse par l'audit du portail | Product Registration |
+| C9 | Toute nouvelle fonction après l'enregistrement repasse par l'audit du portail. **À déclarer** : T19 et T20 (emotes, icônes, dates), puis T22 (mode « Items » : objets actuels et supprimés, noms et icônes Data Dragon, `docs/catalogue.md` §11). Rien n'a été envoyé à Riot | Product Registration |
 
 ## 6. Risques et points flous à poser à Riot
 

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { CollectiblesManifest } from '../../src/catalog/collectibles.ts';
 import { type Catalog, CatalogSchema } from '../../src/catalog/schema.ts';
 import { ADDED_PATH } from './added.ts';
+import { ITEM_HISTORY_PATH, ITEM_RULES_PATH } from './items.ts';
 import { buildEmotes, buildIcons, syncCollectibles, type Teams, TEAMS_PATH, TeamsSchema, validateCollectibles } from './collectibles.ts';
 import { smokeCollectibles } from './pipeline.ts';
 import { buildReleases, parsePatchNotes, patchNoteOf, SKIN_RELEASES_PATH, SkinReleasesSchema } from './releases.ts';
@@ -109,6 +110,10 @@ describe('emotes, icons and dates sync', () => {
     await writeFile(join(root, SKIN_RELEASES_PATH), JSON.stringify({ $comment: 'test', patches: [] }));
     const empty = (scanned: string) => ({ scanned, gaps: [], undated: [], patches: [{ patch: '16.22', ids: [0, 4] }] });
     await writeFile(join(root, ADDED_PATH), JSON.stringify({ $comment: 'test', emote: empty('16.23'), icon: empty('16.23') }));
+    // Objets (T22) : historique déjà à jour, règles réelles ; 120 objets, au-dessus du seuil d'une archive cassée.
+    await writeFile(join(root, ITEM_HISTORY_PATH), JSON.stringify({ $comment: 'test', scanned: '16.23', gaps: [], ids: {} }));
+    await writeFile(join(root, ITEM_RULES_PATH), await readFile(join(REPO_ROOT, ITEM_RULES_PATH), 'utf8'));
+    const items = { data: Object.fromEntries(Array.from({ length: 120 }, (_, i) => [1000 + i, { name: `Item ${i}`, maps: { 11: true, 12: i % 2 === 0 } }])) };
     const state: { icons: unknown[]; emotes: unknown[]; down: RegExp | null } = { icons: ICONS, emotes: EMOTES, down: null };
     const fetch = (url: string): Promise<Response> => {
       if (state.down?.test(url)) return Promise.resolve(new Response('', { status: 404 }));
@@ -116,6 +121,7 @@ describe('emotes, icons and dates sync', () => {
       if (url.endsWith('summoner-icons.json')) return json(state.icons);
       if (url.endsWith('summoner-emotes.json')) return json(state.emotes);
       if (url.endsWith('profileicon.json')) return json(DD);
+      if (url.endsWith('item.json')) return json(items);
       if (url.includes('champion-browse')) return json({ champions: [{ slug: 'annie', name: 'Annie', 'release-date': '2009-02-21T00:00:00.000Z' }] });
       if (url.includes('-notes/')) return Promise.resolve(new Response('', { status: 404 }));
       return Promise.resolve(new Response('', { status: 200 }));
@@ -128,7 +134,7 @@ describe('emotes, icons and dates sync', () => {
     const { root, run } = await setup();
     const first = await run();
     expect(first.status).toBe('published');
-    expect(first.manifest).toMatchObject({ emote: { total: 3, withTeam: 1, withRarity: 0, withAdded: 3 }, icon: { total: 4, withTeam: 1, withRarity: 3, withAdded: 4 }, releases: { champions: 1 } });
+    expect(first.manifest).toMatchObject({ emote: { total: 3, withTeam: 1, withRarity: 0, withAdded: 3 }, icon: { total: 4, withTeam: 1, withRarity: 3, withAdded: 4 }, item: { total: 120, withAdded: 120 }, releases: { champions: 1 } });
     expect(first.warnings.join()).toContain('introuvables');
     expect((await validateCollectibles(root)).errors).toEqual([]);
     expect((await run()).status).toBe('unchanged');
@@ -184,7 +190,7 @@ describe('emotes, icons and dates sync', () => {
     let t = 0;
     const opts = { timeoutMs: 100, now: () => t, sleep: () => { t += 10; return Promise.resolve(); } };
     const checks = await smokeCollectibles('https://example.test', manifest, serve, opts);
-    expect(checks.map((c) => c.ok)).toEqual([true, true, true, true]);
+    expect(checks.map((c) => c.ok)).toEqual([true, true, true, true, true]);
     const missing = await smokeCollectibles('https://example.test', manifest, () => Promise.resolve(new Response('', { status: 404 })));
     expect(missing).toEqual([{ name: 'emotes et icônes', ok: false, detail: 'HTTP 404' }]);
   });

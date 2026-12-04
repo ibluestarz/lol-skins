@@ -1,19 +1,17 @@
 {
   "generatedBy": "scripts/sync-catalog.ts",
-  "status": "published",
+  "status": "unchanged",
   "version": "16.23.1",
   "cdragonPatch": "16.23",
   "locale": "en_US",
-  "startedAt": "2026-11-29T21:59:53.330Z",
-  "finishedAt": "2026-11-29T22:04:05.962Z",
+  "startedAt": "2026-12-04T18:15:08.213Z",
+  "finishedAt": "2026-12-04T18:15:08.771Z",
   "durationsMs": {
-    "resolve": 143,
-    "fetch": 275,
-    "build": 129,
-    "validate": 47,
-    "images": 252026,
-    "write": 10,
-    "total": 252631
+    "resolve": 82,
+    "fetch": 228,
+    "build": 184,
+    "validate": 59,
+    "total": 558
   },
   "sources": {
     "versions": "https://ddragon.leagueoflegends.com/api/versions.json",
@@ -23,10 +21,7 @@
     "cdSkinlines": "https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/default/v1/skinlines.json"
   },
   "contentHash": "sha256-530bbac3bb69e05317d75b80c3e8bfa3530c84e04992e978d01d308fd5c8b0e0",
-  "previous": {
-    "version": "16.23.1",
-    "contentHash": "sha256-0cf65bb38567506587e76fd51140e134a7fd0dd422be9aabde98768bd7c9e755"
-  },
+  "previous": null,
   "totals": {
     "ddEntries": 9287,
     "chromas": 7142,
@@ -63,13 +58,7 @@
     "champions": 173,
     "nonBase": 1972
   },
-  "images": {
-    "checked": 4297,
-    "ok": 4290,
-    "overridden": 7,
-    "failed": 0,
-    "staleOverrides": []
-  },
+  "images": null,
   "familiesCoverage": {
     "mapValidatedAt": "2026-11-27",
     "mapPatch": "16.23",
@@ -82,21 +71,12 @@
   "diff": {
     "championsAdded": [],
     "championsRemoved": [],
-    "skinsAdded": [
-      18080,
-      103086,
-      145071,
-      147002,
-      147003
-    ],
+    "skinsAdded": [],
     "skinsRemoved": [],
-    "skinDelta": 0.002336448598130841
+    "skinDelta": 0
   },
   "written": [
-    "reports/reconcile-16.23.1.json",
-    "public/catalog/16.23.1/catalog.json",
-    "public/catalog-files/530bbac3bb69e053.json",
-    "public/catalog/current.json"
+    "reports/reconcile-16.23.1.json"
   ],
   "warnings": [],
   "errors": []

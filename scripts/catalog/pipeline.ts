@@ -179,12 +179,15 @@ export async function smokeCollectibles(
     }
     checks.push({ name: 'emotes et icônes', ok, detail: manifest && !ok ? 'version attendue pas encore servie' : detail });
     if (!manifest) return checks;
-    for (const [name, schema] of [['emote', CollectiblesFileSchema], ['icon', CollectiblesFileSchema], ['releases', ReleasesFileSchema]] as const) {
+    const files = [['emote', CollectiblesFileSchema], ['icon', CollectiblesFileSchema], ['item', CollectiblesFileSchema], ['releases', ReleasesFileSchema]] as const;
+    for (const [name, schema] of files) {
+      const ref = manifest[name];
+      if (!ref) continue; // objets : absents des manifestes d'avant T22
       try {
-        const f = await getText(fetch, `${url}${manifest[name].path}`);
-        const valid = f.status === 200 && schema.safeParse(JSON.parse(f.text)).success && sha256(f.text) === manifest[name].contentHash;
+        const f = await getText(fetch, `${url}${ref.path}`);
+        const valid = f.status === 200 && schema.safeParse(JSON.parse(f.text)).success && sha256(f.text) === ref.contentHash;
         const cached = (f.headers.get('cache-control') ?? '').includes('immutable');
-        checks.push({ name: `fichier ${name}`, ok: valid && cached, detail: `${manifest[name].path} HTTP ${f.status}${cached ? '' : ', cache non immuable'}` });
+        checks.push({ name: `fichier ${name}`, ok: valid && cached, detail: `${ref.path} HTTP ${f.status}${cached ? '' : ', cache non immuable'}` });
       } catch (err) {
         checks.push({ name: `fichier ${name}`, ok: false, detail: err instanceof Error ? err.message.slice(0, 120) : String(err) });
       }

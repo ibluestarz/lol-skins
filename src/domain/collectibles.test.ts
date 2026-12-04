@@ -221,3 +221,57 @@ describe('release date sorts (T19)', () => {
     expect(changed.tiers[0]?.items).toEqual([SWAIN, FIZZ]);
   });
 });
+
+describe('items mode (T22)', () => {
+  const info = (now: string[], modes: Record<string, string>, last = '16.23') => ({ item: { now, modes, last } });
+  const items: Catalog = {
+    ...skins,
+    collectibles: {
+      patch: '16.23',
+      item: [
+        item('item', 11, 'Infinity Edge', { image: '16.23.1/img/item/3031.png', added: { patch: '3.6', atLatest: true }, ...info(['sr', 'aram', 'arena'], { sr: '16.23', aram: '16.23', arena: '16.23', dominion: '8.6' }) }),
+        item('item', 12, 'Sightstone', { image: '16.23.1/img/item/772049.png', ...info(['classic'], { sr: '8.1', aram: '6.4', classic: '16.23' }) }),
+        item('item', 13, 'Goredrinker', { image: '13.24.1/img/item/6630.png', ...info([], { sr: '13.24', aram: '13.24' }, '13.24') }),
+        item('item', 14, 'Lucky Urf Statue', { image: null, ...info([], {}, '9.2') }),
+        // Mode ajouté après cette page : ignoré dans l'étiquette, sans erreur.
+        item('item', 15, 'Future Thing', { ...info(['sr', 'future-mode'], { sr: '16.23', 'future-mode': '16.23' }) }),
+      ],
+    },
+  };
+  const draft = newDraft(items, 'items');
+  const names = (o: Parameters<typeof pool>[2]) => (pool(draft, items, o).groups[0]?.items ?? []).map((c) => (c.kind === 'skin' ? '' : c.item.name));
+
+  it('opens as an unscoped mode keyed by item card', () => {
+    expect(draftKey(canonicalize(items, 'items'))).toBe('items:all');
+    expect(parseDraftKey('items:all')).toMatchObject({ mode: 'items' });
+    expect(draft.title).toBe('My Items');
+    expect(rankedKeys(draft)).toEqual([]);
+  });
+
+  it('Mode and Period filters: this patch, deleted, all; items without a mode only without a mode filter', () => {
+    expect(names({})).toEqual(['Future Thing', 'Goredrinker', 'Infinity Edge', 'Lucky Urf Statue', 'Sightstone']);
+    expect(names({ period: 'now' })).toEqual(['Future Thing', 'Infinity Edge', 'Sightstone']);
+    expect(names({ period: 'deleted' })).toEqual(['Goredrinker', 'Lucky Urf Statue']);
+    expect(names({ itemMode: 'aram', period: 'now' })).toEqual(['Infinity Edge']);
+    expect(names({ itemMode: 'aram', period: 'deleted' })).toEqual(['Goredrinker', 'Sightstone']);
+    expect(names({ itemMode: 'sr' })).toEqual(['Future Thing', 'Goredrinker', 'Infinity Edge', 'Sightstone']);
+    expect(names({ itemMode: 'dominion', period: 'now' })).toEqual([]);
+    expect(names({ itemMode: 'dominion', period: 'deleted' })).toEqual(['Infinity Edge']);
+  });
+
+  it('cards show their current modes or their removal, in the visible text and the accessible name; Data Dragon icons', () => {
+    const view = (key: number) => {
+      const c = resolveCard(items, draft, key);
+      if (!c.available) throw new Error('unavailable');
+      return c;
+    };
+    expect(cardText('items', view(11))).toMatchObject({ title: 'Infinity Edge', subtitle: 'SR · ARAM · Arena', name: 'Infinity Edge, SR · ARAM · Arena' });
+    expect(cardText('items', view(13)).subtitle).toBe('Removed after patch 13.24');
+    expect(cardText('items', view(15)).subtitle).toBe('SR');
+    expect(cardLabel('items', view(11), 'Unranked')).toBe('Infinity Edge, SR · ARAM · Arena, Unranked');
+    expect(cardTitle('items', view(12))).toBe('Sightstone — Classic');
+    expect(cardImage(view(11))).toEqual({ src: 'https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3031.png', width: 64, height: 64, square: true });
+    expect(releaseLabel(releaseOf(items, view(11)) ?? { kind: 'added', patch: '0.0', atLatest: false })).toBe('Added in or before patch 3.6');
+    expect(poolSorts(items, 'items')).toEqual(['az', 'za', 'newest', 'oldest']);
+  });
+});

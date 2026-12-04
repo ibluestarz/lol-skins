@@ -7,7 +7,7 @@ import { CdragonPatchSchema, ContentHashSchema, NameSchema, RarityIdSchema } fro
 export const COLLECTIBLES_SCHEMA_VERSION = 1;
 
 /** Type d'objet, toujours explicite : une emote et une icône peuvent porter le même ID numérique. */
-export const COLLECTIBLE_TYPES = ['emote', 'icon'] as const;
+export const COLLECTIBLE_TYPES = ['emote', 'icon', 'item'] as const;
 export type CollectibleType = (typeof COLLECTIBLE_TYPES)[number];
 
 /**
@@ -17,6 +17,20 @@ export type CollectibleType = (typeof COLLECTIBLE_TYPES)[number];
 export const AddedSchema = z.object({ patch: CdragonPatchSchema, atLatest: z.literal(true).optional() });
 export type Added = z.infer<typeof AddedSchema>;
 
+/**
+ * Objet du jeu (T22, docs/catalogue.md §11) : une carte par nom, tous ses IDs confondus (Infinity Edge en a cinq).
+ * `modes` : dernier patch où un de ses IDs était proposé dans chaque mode ; `now` : modes où il l'est au patch du fichier.
+ */
+// Clés de mode lues comme du texte : une page ouverte ignore un mode ajouté après elle (`isItemMode`) ; les scripts
+// refusent une clé inconnue (`validateCollectibles`).
+export const ItemInfoSchema = z.object({
+  modes: z.record(z.string().min(1), CdragonPatchSchema),
+  now: z.array(z.string().min(1)),
+  /** Dernier patch où l'objet était proposé dans un mode ; sans mode connu, dernier patch où il figurait dans les fichiers. */
+  last: CdragonPatchSchema,
+});
+export type ItemInfo = z.infer<typeof ItemInfoSchema>;
+
 // Objets lus sans refuser les champs inconnus : une page restée ouverte doit pouvoir lire les données d'une version
 // plus récente du site. Les scripts, eux, les refusent (`readPublishedCollectibles`).
 export const CollectibleSchema = z.object({
@@ -24,7 +38,10 @@ export const CollectibleSchema = z.object({
   /** ID de la source, stable ; 0 est un ID valide (icône « Blue Minion Bruiser »). Unique par type seulement. */
   id: z.int().min(0),
   name: NameSchema,
-  /** Chemin CommunityDragon sous `global/default/`, en minuscules ; `null` si la source n'en donne pas. */
+  /**
+   * Chemin CommunityDragon sous `global/default/`, en minuscules ; objets : chemin Data Dragon sous `cdn/`
+   * (« 16.23.1/img/item/3031.png »), dernière version qui contenait l'objet. `null` si la source n'en donne pas.
+   */
   image: z.string().regex(/^[a-z0-9][^?#\\]*\.(?:png|jpg)$/).nullable(),
   /** `null` : rareté inconnue de la source. */
   rarityId: RarityIdSchema.nullable(),
@@ -32,6 +49,8 @@ export const CollectibleSchema = z.object({
   team: z.string().min(1).nullable(),
   /** Absent : patch d'ajout inconnu. */
   added: AddedSchema.optional(),
+  /** Objets seulement. */
+  item: ItemInfoSchema.optional(),
 });
 export type Collectible = z.infer<typeof CollectibleSchema>;
 
@@ -79,6 +98,8 @@ export const CollectiblesManifestSchema = z.object({
   cdragonPatch: CdragonPatchSchema,
   emote: TypeRefSchema,
   icon: TypeRefSchema,
+  /** Absent des manifestes d'avant T22. */
+  item: TypeRefSchema.optional(),
   releases: FileRefSchema.extend({ skins: z.int().min(0), champions: z.int().min(0) }),
 });
 export type CollectiblesManifest = z.infer<typeof CollectiblesManifestSchema>;

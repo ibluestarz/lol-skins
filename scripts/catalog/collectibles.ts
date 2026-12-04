@@ -21,12 +21,24 @@ import {
   ReleasesFileSchema,
   type ReleasesFile,
 } from '../../src/catalog/collectibles.ts';
-import { collectibleImageUrl } from '../../src/catalog/images.ts';
+import { collectibleImageOf } from '../../src/catalog/images.ts';
+import { isItemMode } from '../../src/catalog/itemModes.ts';
 import type { Catalog, RarityId } from '../../src/catalog/schema.ts';
-import { ADDED_PATH, addedIndex, AddedHistorySchema, formatAdded, idsOf, updateHistory } from './added.ts';
+import { ADDED_PATH, addedIndex, type AddedType, AddedHistorySchema, formatAdded, idsOf, updateHistory } from './added.ts';
 import { sha256 } from './canonical-json.ts';
 import { type FetchLike, getJson, getText, headStatus, HttpError, type NetOptions, pool } from './net.ts';
 import { readTextOrNull } from './published.ts';
+import {
+  buildItems,
+  formatItemHistory,
+  ITEM_HISTORY_PATH,
+  ITEM_RULES_PATH,
+  ItemHistorySchema,
+  itemFileUrl,
+  ItemRulesSchema,
+  scanItems,
+  updateItemHistory,
+} from './items.ts';
 import { buildReleases, parsePatchNotes, patchNoteOf, SKIN_RELEASES_PATH, SkinReleasesSchema, UNIVERSE_URL } from './releases.ts';
 
 export const COLLECTIBLES_CURRENT = 'public/collectibles/current.json';
@@ -144,7 +156,16 @@ const formatItems = (file: CollectiblesFile): string => {
   return `${JSON.stringify(head).slice(0, -1)},"items":[\n${items.map((i) => JSON.stringify(i)).join(',\n')}\n]}\n`;
 };
 
-async function readPublishedCollectibles(root: string): Promise<{ manifest: CollectiblesManifest; emote: CollectiblesFile; icon: CollectiblesFile; releases: ReleasesFile } | null> {
+interface Published {
+  manifest: CollectiblesManifest;
+  emote: CollectiblesFile;
+  icon: CollectiblesFile;
+  /** Absent avant T22. */
+  item?: CollectiblesFile;
+  releases: ReleasesFile;
+}
+
+async function readPublishedCollectibles(root: string): Promise<Published | null> {
   const text = await readTextOrNull(join(root, COLLECTIBLES_CURRENT));
   if (text === null) return null;
   const manifest = CollectiblesManifestSchema.parse(JSON.parse(text));
@@ -164,6 +185,7 @@ async function readPublishedCollectibles(root: string): Promise<{ manifest: Coll
     manifest,
     emote: strict(CollectiblesFileSchema, await load(manifest.emote)),
     icon: strict(CollectiblesFileSchema, await load(manifest.icon)),
+    ...(manifest.item ? { item: strict(CollectiblesFileSchema, await load(manifest.item)) } : {}),
     releases: strict(ReleasesFileSchema, await load(manifest.releases)),
   };
 }
@@ -174,16 +196,25 @@ export async function validateCollectibles(root: string): Promise<{ manifest: Co
     const p = await readPublishedCollectibles(root);
     if (!p) return { manifest: null, errors: [`${COLLECTIBLES_CURRENT} absent`] };
     const errors: string[] = [];
-    for (const type of ['emote', 'icon'] as const) {
-      const items = p[type].items;
+    for (const type of ['emote', 'icon', 'item'] as const) {
+      const file = p[type];
       const ref = p.manifest[type];
-      if (p[type].type !== type || items.some((i) => i.type !== type)) errors.push(`${type} : type d’objet inattendu`);
+      if (!file || !ref) {
+        errors.push(`${type} : absent du manifeste`);
+        continue;
+      }
+      const items = file.items;
+      if (file.type !== type || items.some((i) => i.type !== type)) errors.push(`${type} : type d’objet inattendu`);
+      if (items.some((i) => (type === 'item') !== (i.item !== undefined))) errors.push(`${type} : champ « item » réservé aux objets du jeu`);
+      const modes = items.flatMap((i) => (i.item ? [...Object.keys(i.item.modes), ...i.item.now] : []));
+      if (modes.some((m) => !isItemMode(m))) errors.push(`${type} : mode inconnu (${modes.filter((m) => !isItemMode(m)).join(', ')})`);
+      if (items.some((i) => i.item?.now.some((m) => i.item?.modes[m] !== file.cdragonPatch))) errors.push(`${type} : mode actuel sans le patch du fichier`);
       if (items.some((i, k) => k > 0 && i.id <= (items[k - 1] as Collectible).id)) errors.push(`${type} : IDs en double ou non triés`);
       if (ref.total !== items.length || ref.withRarity !== items.filter((i) => i.rarityId).length || ref.withTeam !== items.filter((i) => i.team).length || (ref.withAdded ?? 0) !== items.filter((i) => i.added).length) errors.push(`${type} : totaux du manifeste différents du fichier`);
     }
     return { manifest: p.manifest, errors };
   } catch (e) {
-    return { manifest: null, errors: [`emotes et icônes : ${message(e)}`] };
+    return { manifest: null, errors: [`emotes, icônes et objets : ${message(e)}`] };
   }
 }
 
@@ -219,11 +250,11 @@ async function updateSkinReleases(opts: CollectiblesOptions, net: NetOptions, wa
  */
 async function updateAdded(
   root: string,
-  current: Partial<Record<CollectibleType, { patch: string; ids: readonly number[] }>>,
-  previous: Partial<Record<CollectibleType, CollectiblesFile>> | null,
+  current: Partial<Record<AddedType, { patch: string; ids: readonly number[] }>>,
+  previous: Partial<Record<AddedType, CollectiblesFile>> | null,
   net: NetOptions,
   warnings: string[],
-): Promise<Record<CollectibleType, ReadonlyMap<number, Added>>> {
+): Promise<Record<AddedType, ReadonlyMap<number, Added>>> {
   try {
     const path = join(root, ADDED_PATH);
     const text = await readFile(path, 'utf8');
@@ -242,7 +273,7 @@ async function updateAdded(
     return { emote: addedIndex(history.emote), icon: addedIndex(history.icon) };
   } catch (e) {
     warnings.push(`${ADDED_PATH} illisible, patchs d’ajout publiés gardés : ${message(e)}`);
-    const published = (type: CollectibleType) => new Map(previous?.[type]?.items.flatMap((i) => (i.added ? [[i.id, i.added] as const] : [])));
+    const published = (type: AddedType) => new Map(previous?.[type]?.items.flatMap((i) => (i.added ? [[i.id, i.added] as const] : [])));
     return { emote: published('emote'), icon: published('icon') };
   }
 }
@@ -275,8 +306,10 @@ export async function syncCollectibles(opts: CollectiblesOptions): Promise<Colle
         return prev;
       }
     };
-    const current: Partial<Record<CollectibleType, { patch: string; ids: readonly number[] }>> = {};
-    const [builtEmote, builtIcon, universe] = await Promise.all([
+    const current: Partial<Record<AddedType, { patch: string; ids: readonly number[] }>> = {};
+    // Historique des objets (T22) : écrit seulement si la liste est publiée, après les autres fichiers de données.
+    const itemHistory: { text: string | null } = { text: null };
+    const [builtEmote, builtIcon, item, universe] = await Promise.all([
       part('emote', async () => {
         const raw = await getJson(`${base}/summoner-emotes.json`, net);
         current.emote = { patch: cdragonPatch, ids: idsOf.emote(raw) };
@@ -290,6 +323,19 @@ export async function syncCollectibles(opts: CollectiblesOptions): Promise<Colle
         current.icon = { patch: version.split('.').slice(0, 2).join('.'), ids: idsOf.icon(dd) };
         return buildIcons(icons, dd, teams);
       }),
+      part('item', async () => {
+        const [historyText, rulesText, raw] = await Promise.all([
+          readFile(join(opts.root, ITEM_HISTORY_PATH), 'utf8'),
+          readFile(join(opts.root, ITEM_RULES_PATH), 'utf8'),
+          getJson(itemFileUrl(version), net),
+        ]);
+        const patch = version.split('.').slice(0, 2).join('.');
+        const history = await updateItemHistory(ItemHistorySchema.parse(JSON.parse(historyText)), { patch, version, items: scanItems(raw, patch) }, net);
+        const items = buildItems(history, ItemRulesSchema.parse(JSON.parse(rulesText)));
+        const next = formatItemHistory(history);
+        if (next !== historyText) itemHistory.text = next;
+        return items;
+      }),
       getJson(UNIVERSE_URL, net).catch((e: unknown) => {
         warnings.push(`Riot Universe indisponible, dates des champions gardées : ${message(e)}`);
         return null;
@@ -299,32 +345,32 @@ export async function syncCollectibles(opts: CollectiblesOptions): Promise<Colle
     if (builtEmote === previous?.emote) delete current.emote;
     if (builtIcon === previous?.icon) delete current.icon;
     const added = await updateAdded(opts.root, current, previous, net, warnings);
-    const withAdded = (file: CollectiblesFile): CollectiblesFile => ({
+    const withAdded = (file: CollectiblesFile, type: AddedType): CollectiblesFile => ({
       ...file,
       items: file.items.map((i) => {
         const item = { ...i };
         delete item.added;
-        const patch = added[file.type].get(i.id);
+        const patch = added[type].get(i.id);
         return patch ? { ...item, added: patch } : item;
       }),
     });
-    const emote = withAdded(builtEmote);
-    const icon = withAdded(builtIcon);
+    const emote = withAdded(builtEmote, 'emote');
+    const icon = withAdded(builtIcon, 'icon');
     const notes = await updateSkinReleases(opts, net, warnings);
     const releases = buildReleases(opts.catalog, notes, universe, previous?.releases ?? null);
     if (releases.conflicting.length) warnings.push(`skins annoncés par deux notes, laissés sans date : ${releases.conflicting.join(', ')}`);
 
     // Illustrations des nouveaux objets : signalées si elles manquent. La carte affiche alors son nom et reste classable.
-    for (const file of [emote, icon]) {
-      const before = new Map(previous?.[file.type].items.map((i) => [i.id, i.image]));
+    for (const file of [emote, icon, item]) {
+      const before = new Map(previous?.[file.type]?.items.map((i) => [i.id, i.image]));
       const fresh = file.items.filter((i) => i.image !== null && before.get(i.id) !== i.image);
-      const status = await pool(fresh, 6, (i) => headStatus(collectibleImageUrl(file.cdragonPatch, i.image as string), net));
+      const status = await pool(fresh, 6, (i) => headStatus(collectibleImageOf(file.type, file.cdragonPatch, i.image as string), net));
       const missing = fresh.filter((_, k) => status[k] !== 200);
       log(`${file.type} : ${fresh.length} nouvelles illustrations, ${missing.length} manquantes`);
       if (missing.length) warnings.push(`${file.type} : ${missing.length} illustration(s) manquante(s) : ${missing.slice(0, 20).map((i) => i.id).join(', ')}`);
     }
 
-    const texts = { emote: formatItems(emote), icon: formatItems(icon), releases: `${JSON.stringify(ReleasesFileSchema.parse(releases.file))}\n` };
+    const texts = { emote: formatItems(emote), icon: formatItems(icon), item: formatItems(item), releases: `${JSON.stringify(ReleasesFileSchema.parse(releases.file))}\n` };
     const ref = (text: string) => ({ path: collectiblesFilePath(sha256(text)), contentHash: sha256(text) });
     const typeRef = (file: CollectiblesFile, text: string) => ({
       ...ref(text),
@@ -338,17 +384,22 @@ export async function syncCollectibles(opts: CollectiblesOptions): Promise<Colle
       cdragonPatch,
       emote: typeRef(emote, texts.emote),
       icon: typeRef(icon, texts.icon),
+      item: typeRef(item, texts.item),
       releases: { ...ref(texts.releases), skins: releases.skins, champions: releases.champions },
     } satisfies CollectiblesManifest);
     const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
+    if (itemHistory.text !== null && item !== previous?.item) await writeAtomic(join(opts.root, ITEM_HISTORY_PATH), itemHistory.text);
     if (previous && (await readTextOrNull(join(opts.root, COLLECTIBLES_CURRENT))) === manifestText) return { status: 'unchanged', manifest, warnings };
 
     // Fichiers d'abord, manifeste en dernier ; les fichiers du manifeste précédent restent servis aux pages ouvertes.
     const keep = new Set<string>();
-    for (const type of ['emote', 'icon', 'releases'] as const) {
-      await writeAtomic(join(opts.root, 'public', manifest[type].path), texts[type]);
-      keep.add(manifest[type].path);
-      if (previous) keep.add(previous.manifest[type].path);
+    for (const type of ['emote', 'icon', 'item', 'releases'] as const) {
+      const ref = manifest[type];
+      if (!ref) throw new Error(`${type} : absent du manifeste construit`);
+      await writeAtomic(join(opts.root, 'public', ref.path), texts[type]);
+      keep.add(ref.path);
+      const before = previous?.manifest[type];
+      if (before) keep.add(before.path);
     }
     await writeAtomic(join(opts.root, COLLECTIBLES_CURRENT), manifestText);
     for (const name of await readdir(join(opts.root, COLLECTIBLES_DIR))) {
@@ -356,6 +407,6 @@ export async function syncCollectibles(opts: CollectiblesOptions): Promise<Colle
     }
     return { status: 'published', manifest, warnings };
   } catch (e) {
-    return { status: 'failed', manifest: null, warnings: [...warnings, `emotes, icônes et dates non synchronisées : ${message(e)}`] };
+    return { status: 'failed', manifest: null, warnings: [...warnings, `emotes, icônes, objets et dates non synchronisées : ${message(e)}`] };
   }
 }

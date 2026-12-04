@@ -63,7 +63,7 @@ const STATES: { name: string; setup: (page: Page) => Promise<void> }[] = [
     name: 'home',
     setup: async (page) => {
       await page.goto('/');
-      await expect(page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link')).toHaveCount(8);
+      await expect(page.getByRole('navigation', { name: 'Tier list modes' }).getByRole('link')).toHaveCount(9);
     },
   },
   {
@@ -76,6 +76,14 @@ const STATES: { name: string; setup: (page: Page) => Promise<void> }[] = [
   {
     name: 'editor — Emotes',
     setup: (page) => openEditor(page, '/edit/emotes'),
+  },
+  {
+    name: 'editor — Items, ARAM, Deleted',
+    setup: async (page) => {
+      await openEditor(page, '/edit/items');
+      await choose(page, 'Filter by game mode', 'ARAM');
+      await choose(page, 'Filter by period', 'Deleted');
+    },
   },
   {
     name: 'selector — Skin Lines, empty',

@@ -309,3 +309,33 @@ Historique versionné : `data/collectible-patches.json`, tenu par `scripts/catal
 `pnpm catalog:sync` et le pipeline (T14) lancent `syncCollectibles` après le catalogue des skins. Une source en panne, ou qui perd plus de 5 % de ses objets, garde la version publiée de sa partie (avertissement). Rien ici ne bloque les skins. Une mise à jour de cette partie seule déclenche une publication. La note du patch courant est relevée une fois ; si elle n'existe pas encore, elle est recherchée au passage suivant. Seules les nouvelles illustrations sont contrôlées (HEAD). `pnpm catalog:validate` et le contrôle d'un site servi (`catalog:smoke`) couvrent les trois fichiers.
 
 Le retour arrière du §9.4 ne concerne que le catalogue des skins. Pour les emotes, les icônes et les dates : annuler le commit fautif, puis corriger la table ou le script, sinon la synchro suivante republie la même version.
+
+## 11. Objets du jeu (T22, relevé du 04/12/2026)
+
+Mode « Items » : tous les objets du jeu, actuels et supprimés, une carte par objet.
+
+### 11.1 Source et historique
+
+- **Source.** Data Dragon `item.json` (en_US), dernière version de chaque patch : 316 archives, de 3.6 à 16.23. Image : `cdn/<version>/img/item/<id>.png` de la dernière version qui contenait l'objet, donc aussi pour un objet supprimé. Ni le wiki officiel (robots.txt) ni Meraki.
+- **Modes.** Champ `maps` de chaque objet, à chaque patch. Avant 5.18, il ne liste que les exclusions : valeurs par défaut de `basic.maps`. Depuis 5.18, il est complet et `basic.maps` est périmé, donc ignoré. Correspondance carte → mode : `MAP_MODES` (`src/catalog/itemModes.ts`) ; 1 et 11 Summoner's Rift, 12 et 14 (Butcher's Bridge) ARAM, 30 Arena, 453 Classic Rift, puis les anciens modes (8 Dominion, 10 Twisted Treeline, 16 Dark Star, 18 Invasion, 19 Overcharge, 20 Odyssey, 21 Nexus Blitz, 33 Swarm, 35 Brawl). TFT (22) et les cartes inconnues sont ignorées.
+- **Historique** `data/item-history.json`, tenu par `scripts/catalog/items.ts` : pour chaque ID, ses noms successifs, avec premier et dernier patch, dernière version et dernier patch dans chaque mode. Construit une fois depuis les 316 archives ; la synchro relit le dernier patch lu, puis chaque patch manqué (comme §10.4). Un 404 est un trou ; une autre erreur laisse l'historique intact et garde la liste publiée.
+
+### 11.2 Une carte par objet
+
+- **Regroupement par nom.** Infinity Edge a cinq IDs (Faille, Arena, Classic Rift, ARAM: Mayhem…) : une seule carte, avec tous ses modes. Le nom est d'abord nettoyé (`strip` : icône `%i:…%` des chefs-d'œuvre d'Ornn, suffixes « (Melee Only) », « (Trinket) », « (Showdown) »…, prix « 500 Silver Serpents »), puis comparé sans casse, sans « The » initial ni ponctuation.
+- **Renommages** (`data/item-rules.json`, `aliases`) : relus un par un, seulement quand c'est le même objet (Ninja Tabi → Plated Steelcaps, Sunfire Cape → Sunfire Aegis, Navori Quickblades → Navori Flickerblades…). Un ID réattribué à un autre objet (3001 Abyssal Mask puis Evenshroud) donne deux cartes. Les objets de Classic Rift gardent leur ancien nom dans le jeu (« Ninja Tabi ») : ils rejoignent la carte du nom actuel.
+- **Clé de carte** : empreinte FNV-1a (31 bits) du nom de groupe. Un renommage futur s'ajoute en `nouveau nom → nom de carte actuel` : la clé, donc les brouillons, ne changent pas. Deux groupes sur la même clé : la construction échoue.
+- **Nom et image** : ceux de l'ID vu le plus récemment (à égalité, le plus petit ID, celui de la Faille).
+- **Exclusions** (`exclude`) : entrées techniques, jamais un objet qu'un joueur a eu : quêtes et récompenses de quête, rappels, barres de vie, bons d'Arena, emplacements (« Legendary Fighter Item », « Stat Bonus », « Locked Weapon Slot »), plaques de tourelle, entrées de test, et trois IDs « Vanguard » sans prix ni description. Objets achetables, consommables, trinkets, objets de champion et évolutions restent.
+- **Modes imposés** (`modes`) : Eye of the Herald (Faille), objets de Dark Star: Singularity, Siege Teleport (Nexus Siege). Les objets d'Arena (22xxxx) sans carte comptent pour Arena. Les objets de Classic Rift (77xxxx) ne comptent que pour Classic Rift : le fichier les marque aussi en ARAM pour une file temporaire.
+
+### 11.3 Ce que publie le fichier
+
+`public/collectibles-files/<empreinte>.json` (type `item`), désigné par `item` dans `public/collectibles/current.json`. Par objet : `item.modes` (dernier patch dans chaque mode), `item.now` (modes où il est proposé au patch du fichier), `item.last` (dernier patch dans un mode ; sans mode connu, dernier patch dans les fichiers), et `added` (premier patch ; « au plus tard » pour ceux déjà là en 3.6). 16.23 : **712 objets**, dont 380 proposés aujourd'hui (Faille 268, ARAM 234, Arena 210, Classic Rift 306) ; 13 sans mode connu (Lucky Urf Statue, Party Favor…), visibles seulement sans filtre de mode.
+
+### 11.4 Limites
+
+- ARAM et ARAM: Mayhem sont confondus : Data Dragon n'a qu'une carte (12) pour les deux.
+- Les modes actuels du filtre (`CURRENT_ITEM_MODES`) sont écrits à la main : à revoir quand Riot ouvre ou ferme un mode.
+- Un patch d'ajout est un ajout aux fichiers du jeu, pas une sortie (comme §10.4).
+- Une nouvelle entrée technique entre dans la liste à la synchro suivante : l'ajouter à `exclude` quand elle apparaît.

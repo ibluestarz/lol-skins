@@ -161,6 +161,26 @@ export interface PoolOptions {
   readonly gender?: ChampionGender | null;
   /** « Esports teams only » (T19, emotes et icônes) : seulement les objets liés à une équipe identifiée. */
   readonly teams?: boolean;
+  /** Mode Items (T22) : mode de jeu de l'objet (`ItemMode`). Absent ou `null` : tous les modes, et les objets sans mode connu. */
+  readonly itemMode?: string | null;
+  /** Mode Items (T22) : proposé aujourd'hui (dans `itemMode`, ou un mode quelconque), supprimé, ou tout. */
+  readonly period?: ItemPeriod;
+}
+
+export type ItemPeriod = 'now' | 'deleted' | 'all';
+
+/**
+ * Filtres Mode et Period des objets (T22). « now » : proposé au patch du fichier dans le mode (ou un mode) ;
+ * « deleted » : proposé autrefois dans le mode (ou ailleurs), plus aujourd'hui. Un objet sans mode connu n'est retenu
+ * que sans filtre de mode, et compte comme supprimé.
+ */
+export function matchesItem(item: Collectible, itemMode: string | null, period: ItemPeriod): boolean {
+  const info = item.item;
+  if (!info) return itemMode === null && period !== 'now';
+  if (itemMode !== null && !(itemMode in info.modes)) return false;
+  if (period === 'all') return true;
+  const now = itemMode === null ? info.now.length > 0 : info.now.includes(itemMode);
+  return period === 'now' ? now : !now;
 }
 
 /** Valeur du filtre de rareté : une rareté du §4, ou les skins de base. */
@@ -306,7 +326,7 @@ function groupBy(items: readonly CardView[], keyOf: (c: CardView) => string, lab
  * En `best`, rareté, nom et tri `skin` utilisent le skin choisi (T09).
  */
 export function pool(draft: Draft, catalog: Catalog, options: PoolOptions = {}): PoolView {
-  const { search = '', sort = 'az', group = 'none', rarity = null, gender = null, teams = false } = options;
+  const { search = '', sort = 'az', group = 'none', rarity = null, gender = null, teams = false, itemMode = null, period = 'all' } = options;
   const eligible = eligibleFor(catalog, draft);
   const ranked = new Set(rankedKeys(draft));
   const tokens = queryTokens(search);
@@ -321,6 +341,7 @@ export function pool(draft: Draft, catalog: Catalog, options: PoolOptions = {}):
     const isBase = card.kind === 'skin' && card.skin.isBase;
     if (rarity !== null && (rarity === 'base' ? !isBase : isBase || rarityOf(card) !== rarity)) continue;
     if (card.kind === 'skin' ? !matchesGender(card.champion.alias, gender) : teams && card.item.team === null) continue;
+    if (card.kind !== 'skin' && card.item.type === 'item' && !matchesItem(card.item, itemMode, period)) continue;
     // Le texte cherchable contient le nom du champion : en `best`, celui du skin affiché suffit.
     if (tokens.length) {
       const hay = card.kind === 'skin' ? haystackOf(catalog, card.skin) : itemHaystack(card.item);

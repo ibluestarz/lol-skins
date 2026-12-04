@@ -1,6 +1,7 @@
 // T08 — Textes d'une carte : nom visible (deux lignes), sous-titre et rareté.
 // TS pur (vérifié aussi par tsconfig.node.json).
 
+import { isItemMode, ITEM_MODE_SHORT } from '../catalog/itemModes.ts';
 import { riotPatchName } from '../catalog/patchName.ts';
 import { RARITIES } from '../catalog/schema.ts';
 import type { CardView, ModeId, RarityId, Release, UnavailableCard } from '../domain/index.ts';
@@ -39,7 +40,12 @@ export interface CardText {
  */
 export function cardText(mode: ModeId, card: CardView): CardText {
   if (card.kind !== 'skin') {
-    const { name, rarityId } = card.item;
+    const { name, rarityId, item } = card.item;
+    // Objet du jeu (T22) : ses modes actuels, ou son retrait ; dans le nom accessible, après le nom, comme à l'écran.
+    if (item) {
+      const subtitle = itemModesLabel(item);
+      return { title: name, year: null, subtitle, rarity: null, rarityLabel: null, name: `${name}, ${subtitle}`, short: name };
+    }
     const label = rarityId ? (RARITY_LABEL.get(rarityId) ?? null) : null;
     return { title: name, year: null, subtitle: label, rarity: rarityId, rarityLabel: label, name, short: name };
   }
@@ -106,3 +112,9 @@ export const releaseLabel = (release: Release): string =>
     : release.patch
       ? `Patch ${release.patch}`
       : `Released ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(release.date))}`;
+
+/** Modes où l'objet est proposé aujourd'hui (« SR · ARAM · Arena »), sinon « Removed after patch 13.24 » (T22). */
+export function itemModesLabel(item: { readonly now: readonly string[]; readonly last: string }): string {
+  const now = item.now.filter(isItemMode).map((m) => ITEM_MODE_SHORT[m]);
+  return now.length ? now.join(' · ') : `Removed after patch ${riotPatchName(item.last)}`;
+}

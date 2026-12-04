@@ -1,0 +1,47 @@
+{
+  "$comment": "Règles des objets (T22, docs/catalogue.md §11), relues à la main le 04/12/2026 sur les 316 archives Data Dragon de 3.6 à 16.23. « aliases » : renommages d'un même objet seulement (ancien nom → nom de la carte) ; un ID réattribué à un autre objet (3001 Abyssal Mask puis Evenshroud) garde deux cartes. Pour un renommage futur, ajouter « nouveau nom → nom de carte actuel » : la clé de carte ne change pas. « exclude » : entrées techniques (quêtes, emplacements, barres de vie…), jamais un objet qu'un joueur a pu avoir.",
+  "strip": ["%i:[^%]*%", "\\d+ Silver Serpents$", " \\((?:Quick Charge|Showdown|Disabled|Inactive|Melee Only|Ranged Only|Trinket|Crystal Scar)\\)$"],
+  "aliases": {
+    "Boots of Speed": "Boots",
+    "Total Biscuit of Rejuvenation": "Total Biscuit of Everlasting Will",
+    "Sight Ward": "Stealth Ward",
+    "Warding Totem": "Stealth Ward",
+    "Shurelya's Reverie": "Shurelya's Battlesong",
+    "Slightly Magical Boots": "Slightly Magical Footwear",
+    "Slightly Magical Footware": "Slightly Magical Footwear",
+    "Abyssal Scepter": "Abyssal Mask",
+    "Catalyst the Protector": "Catalyst of Aeons",
+    "Glacial Shroud": "Glacial Buckler",
+    "Ninja Tabi": "Plated Steelcaps",
+    "Zeke's Harbinger": "Zeke's Convergence",
+    "Sunfire Cape": "Sunfire Aegis",
+    "Hextech Protobelt-01": "Hextech Rocketbelt",
+    "Mikael's Crucible": "Mikael's Blessing",
+    "Boots of Mobility": "Mobility Boots",
+    "Farsight Orb": "Farsight Alteration",
+    "Oracle's Lens": "Oracle Lens",
+    "Oracle Alteration": "Oracle Lens",
+    "The Black Spear": "Kalista's Black Spear",
+    "Siege Warp": "Siege Teleport",
+    "Tower Surge: Beam of Ruination": "Tower: Beam of Ruination",
+    "Tower Surge: Firestorm Bulwark": "Tower: Storm Bulwark",
+    "Poacher's Knife": "Tracker's Knife",
+    "Bloodletter's Veil": "Bloodletter's Curse",
+    "Navori Quickblades": "Navori Flickerblades",
+    "Navori Flickerblade": "Navori Flickerblades"
+  },
+  "exclude": {
+    "names": [
+      "Augment Level", "Recall", "Enhanced Recall", "Disabled Recall", "Prismatic Item", "Stat Bonus", "Structure Bounty",
+      "Locked Weapon Slot", "Nexus Siege: Siege Weapon Slot", "Gangplank Placeholder", "OvererchargedHA", "Overcharged",
+      "YuumiBot_Final_FINAL", "Deprecated item", "Spectral Cutlass - TESTING", "Turret Plating", "Siege Refund", "Tower Power-Up", "Unleashed Teleport"
+    ],
+    "patterns": ["\\bQuest\\b", "^Healthbar ", "Voucher$", "^Legendary \\w+ Item$"],
+    "ids": [1504, 2008, 3349]
+  },
+  "modes": [
+    { "ids": [1104, 3513, 3514], "mode": "sr", "why": "Eye of the Herald : objet de la Faille, sans carte dans Data Dragon" },
+    { "ids": [3690, 3691, 3692, 3693, 3694, 3695], "mode": "dark-star", "why": "objets de Dark Star: Singularity (Cosmic Ruins), marqués sans carte" },
+    { "ids": [3630, 3633], "mode": "nexus-siege", "why": "Siege Teleport : Nexus Siege, joué sur la Faille" }
+  ]
+}
