@@ -1,6 +1,49 @@
-import { useState } from 'react';
+import { type CSSProperties, type RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { type Frame, frameImage, type Point } from '../home/framing.ts';
 import { modeHref, splashUrl, type ModeInfo } from '../home/modes.ts';
+
+/** Taille des splashes Data Dragon. */
+const SPLASH = { width: 1215, height: 717 } as const;
+
+/**
+ * Cadrage mesuré (T21) : la carte change de forme avec l'écran ; à chaque taille, le visage est replacé hors du
+ * texte. Avant la première mesure (et sans ResizeObserver), le point focal en pourcentage de la maquette s'applique.
+ */
+function useFrame(ref: RefObject<HTMLElement | null>, subject: Point | undefined): Frame | null {
+  const [frame, setFrame] = useState<Frame | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !subject || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const width = el.clientWidth;
+      const height = el.clientHeight;
+      if (width > 0 && height > 0) setFrame(frameImage({ width, height }, SPLASH, subject));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, [ref, subject]);
+  return frame;
+}
+
+function imageStyle(mode: ModeInfo, frame: Frame | null): CSSProperties {
+  if (!frame || !mode.subject) return { objectPosition: mode.focal };
+  return {
+    inset: 'auto',
+    left: frame.left,
+    top: frame.top,
+    width: frame.width,
+    height: frame.height,
+    maxWidth: 'none',
+    objectFit: 'fill',
+    // Le léger zoom du survol part du visage.
+    transformOrigin: `${mode.subject.x * frame.width}px ${mode.subject.y * frame.height}px`,
+  };
+}
 
 interface ModeCardProps {
   mode: ModeInfo;
@@ -25,9 +68,11 @@ const mono = (name: string): string => {
  */
 export function ModeCard({ mode, priority = false, draftCount }: ModeCardProps) {
   const [failed, setFailed] = useState(false);
+  const cardRef = useRef<HTMLAnchorElement>(null);
+  const frame = useFrame(cardRef, mode.thumbs ? undefined : mode.subject);
   const hasDraft = draftCount !== undefined && draftCount > 0;
   return (
-    <Link to={modeHref(mode)} className={`los-mode${VARIANT[mode.id] ?? ''}`} data-mode={mode.id}>
+    <Link ref={cardRef} to={modeHref(mode)} className={`los-mode${VARIANT[mode.id] ?? ''}`} data-mode={mode.id}>
       {mode.thumbs ? (
         <span className="los-mode-thumbs" aria-hidden="true">
           {mode.thumbs.map((src) => (
@@ -50,7 +95,7 @@ export function ModeCard({ mode, priority = false, draftCount }: ModeCardProps) 
           decoding="async"
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : 'auto'}
-          style={{ objectPosition: mode.focal }}
+          style={imageStyle(mode, frame)}
           onError={() => {
             setFailed(true);
           }}

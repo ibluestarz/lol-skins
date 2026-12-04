@@ -23,6 +23,8 @@
     "src/app/knownRoute.ts",
     "src/app/modeRoutes.ts",
     "src/home/modes.ts",
+    "src/home/framing.ts",
+    "src/home/framing.test.ts",
     "worker",
     "src/editor/dnd.ts",
     "src/editor/cardText.ts",

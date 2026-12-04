@@ -134,6 +134,36 @@ test.describe('home', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
+  // T21 (retour du 04/12) : le visage de chaque illustration reste dans la carte et, sur les cartes basses (téléphone,
+  // bandeau Skin Rarity), à droite du texte.
+  test('every illustration keeps the face in the card, clear of the text on low cards', async ({ page }) => {
+    await page.goto('/');
+    const subjects = await import('../../src/home/modes.ts').then((m) => new Map(m.MODES.filter((x) => x.subject).map((x) => [x.id, x.subject])));
+    for (const [id, subject] of subjects) {
+      const card = page.locator(`.los-mode[data-mode="${id}"]`);
+      const img = card.locator('img.los-img');
+      await expect(img).toHaveAttribute('style', /object-fit: fill/);
+      const r = await card.evaluate((el) => {
+        const c = el.getBoundingClientRect();
+        const i = el.querySelector('img')?.getBoundingClientRect();
+        // Repère : l'intérieur de la bordure de 1 px, où l'image est posée.
+        return { cw: el.clientWidth, ch: el.clientHeight, l: (i?.left ?? 0) - c.left - el.clientLeft, t: (i?.top ?? 0) - c.top - el.clientTop, w: i?.width ?? 0, h: i?.height ?? 0 };
+      });
+      const fx = r.l + (subject?.x ?? 0) * r.w;
+      const fy = r.t + (subject?.y ?? 0) * r.h;
+      expect(fx, id).toBeGreaterThan(r.cw * 0.06);
+      expect(fx, id).toBeLessThan(r.cw * 0.94);
+      expect(fy, id).toBeGreaterThan(r.ch * 0.06);
+      expect(fy, id).toBeLessThan(r.ch * 0.94);
+      if (r.ch <= 160) expect(fx, id).toBeGreaterThan(r.cw * 0.58);
+      // Jamais de bord vide.
+      expect(r.l).toBeLessThanOrEqual(0.5);
+      expect(r.t).toBeLessThanOrEqual(0.5);
+      expect(r.l + r.w).toBeGreaterThanOrEqual(r.cw - 0.5);
+      expect(r.t + r.h).toBeGreaterThanOrEqual(r.ch - 0.5);
+    }
+  });
+
   test('has English metadata for search and sharing', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Build tier lists of League of Legends skins/);

@@ -24,5 +24,6 @@ Statuts : `À faire` · `En cours` · `Fait (vérifié)`. Une tâche ne passe à
 | 15 | [T18](done/T18-defilement-paliers-annee.md) | Défilement au doigt, paliers Immortalized Legend, année des rééditions | T05, T08, T10 | Fait (vérifié) | Appui long 500 ms ; D3 révisée (2 145 entrées) ; pastille d'année ; « Reset skins » (Best) |
 | 16 | [T19](done/T19-emotes-icones-dates.md) | Modes Emotes et Summoner Icons, tri par date de sortie | T05, T07, T09, T11, T14, T16 | Fait (vérifié) | `docs/catalogue.md` §10 ; 2 444 emotes, 5 128 icônes ; dates : 874 skins et 173 bases ; `collectibles.spec.ts` |
 | 17 | [T20](done/T20-date-ajout-logo.md) | Tri « Date added » (emotes, icônes), patch sans cercle, nouveau logo | T14, T19 | Fait (vérifié) | `docs/catalogue.md` §10.4 ; 2 444 emotes et 5 102 icônes datées ; `added.test.ts`, `collectibles.spec.ts`, `install.spec.ts` |
+| 18 | [T21](done/T21-cadrage-accueil.md) | Cadrage des illustrations de l'accueil (téléphone, ordinateur) | T04 | Fait (vérifié) | `src/home/framing.ts` ; visage mesuré par illustration |
 
 Chemin critique : T01 → T03 → T05 → T06 → T07 → T08/T09 → T10 → T11 → T12 → T13 → T14 → T15.

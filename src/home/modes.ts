@@ -22,8 +22,10 @@ export interface ModeInfo {
   splash: string;
   /** Nom du skin illustré, en étiquette sur la carte. */
   art: string;
-  /** Point focal (object-position) de la maquette. */
+  /** Point focal (object-position) de la maquette : cadrage avant la première mesure de la carte. */
   focal: string;
+  /** Visage du personnage, en fractions de l'image (T21) : `frameImage` le garde visible, hors du texte. */
+  subject?: { readonly x: number; readonly y: number };
 }
 
 const asset = (path: string): string => collectibleImageUrl('16.23', path);
@@ -44,6 +46,7 @@ export const MODES: readonly ModeInfo[] = [
     action: 'Open editor',
     entry: 'edit',
     splash: 'Swain_12',
+    subject: { x: 0.58, y: 0.14 },
     art: 'Crystal Rose Swain',
     focal: '58% 24%',
   },
@@ -54,6 +57,7 @@ export const MODES: readonly ModeInfo[] = [
     action: 'Open editor',
     entry: 'edit',
     splash: 'Ahri_28',
+    subject: { x: 0.6, y: 0.125 },
     art: 'K/DA ALL OUT Ahri',
     focal: '62% 22%',
   },
@@ -64,6 +68,7 @@ export const MODES: readonly ModeInfo[] = [
     action: 'Choose skin lines',
     entry: 'select',
     splash: 'Jinx_4',
+    subject: { x: 0.455, y: 0.31 },
     art: 'Star Guardian Jinx',
     focal: '55% 20%',
   },
@@ -74,6 +79,7 @@ export const MODES: readonly ModeInfo[] = [
     action: 'Choose a champion',
     entry: 'select',
     splash: 'Fizz_16',
+    subject: { x: 0.54, y: 0.36 },
     art: 'Little Devil Fizz',
     focal: '50% 30%',
   },
@@ -84,6 +90,7 @@ export const MODES: readonly ModeInfo[] = [
     action: 'Choose champions',
     entry: 'select',
     splash: 'Zed_3',
+    subject: { x: 0.59, y: 0.41 },
     art: 'PROJECT: Zed',
     focal: '50% 22%',
   },
@@ -94,6 +101,7 @@ export const MODES: readonly ModeInfo[] = [
     action: 'Choose rarities',
     entry: 'select',
     splash: 'Ahri_85',
+    subject: { x: 0.545, y: 0.235 },
     art: 'Risen Legend Ahri',
     focal: '50% 26%',
   },
