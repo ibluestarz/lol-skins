@@ -26,6 +26,11 @@ export interface ModeInfo {
   focal: string;
   /** Visage du personnage, en fractions de l'image (T21) : `frameImage` le garde visible, hors du texte. */
   subject?: { readonly x: number; readonly y: number };
+  /**
+   * Hors téléphone : zoom maximal et point visé propres à la carte (retour du 05/12 : Swain sans zoom, comme avant
+   * T21 ; Ahri du bandeau dézoomée et plus basse, la tête entière visible). Le téléphone garde le cadrage commun.
+   */
+  large?: { readonly maxZoom: number; readonly target?: { readonly x: number; readonly y: number } };
 }
 
 const asset = (path: string): string => collectibleImageUrl('16.23', path);
@@ -51,6 +56,7 @@ export const MODES: readonly ModeInfo[] = [
     entry: 'edit',
     splash: 'Swain_12',
     subject: { x: 0.58, y: 0.14 },
+    large: { maxZoom: 1 },
     art: 'Crystal Rose Swain',
     focal: '58% 24%',
   },
@@ -106,6 +112,7 @@ export const MODES: readonly ModeInfo[] = [
     entry: 'select',
     splash: 'Ahri_85',
     subject: { x: 0.545, y: 0.235 },
+    large: { maxZoom: 1, target: { x: 0.6, y: 0.62 } },
     art: 'Risen Legend Ahri',
     focal: '50% 26%',
   },

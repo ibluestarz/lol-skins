@@ -27,6 +27,9 @@ export const MAX_ZOOM = 1.8;
 
 const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
 
+/** Carte de téléphone (< 700 px : toutes les cartes font environ 332 × 128). */
+export const isPhoneCard = (box: Size): boolean => box.height <= 160 && box.width < 600;
+
 /**
  * Où mettre le visage : les cartes basses (téléphone, bandeau) ont le texte à gauche, le visage va à droite ; les
  * autres ont le texte en bas, le visage va dans le tiers haut. La grande carte paysage (1100 px) est entre les deux.

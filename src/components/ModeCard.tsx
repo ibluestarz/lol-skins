@@ -1,6 +1,6 @@
 import { type CSSProperties, type RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { type Frame, frameImage, type Point } from '../home/framing.ts';
+import { type Frame, frameImage, isPhoneCard, MAX_ZOOM, targetFor } from '../home/framing.ts';
 import { modeHref, splashUrl, type ModeInfo } from '../home/modes.ts';
 
 /** Taille des splashes Data Dragon. */
@@ -10,15 +10,17 @@ const SPLASH = { width: 1215, height: 717 } as const;
  * Cadrage mesuré (T21) : la carte change de forme avec l'écran ; à chaque taille, le visage est replacé hors du
  * texte. Avant la première mesure (et sans ResizeObserver), le point focal en pourcentage de la maquette s'applique.
  */
-function useFrame(ref: RefObject<HTMLElement | null>, subject: Point | undefined): Frame | null {
+function useFrame(ref: RefObject<HTMLElement | null>, mode: ModeInfo): Frame | null {
   const [frame, setFrame] = useState<Frame | null>(null);
+  const { subject, large } = mode;
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !subject || typeof ResizeObserver === 'undefined') return;
     const measure = () => {
-      const width = el.clientWidth;
-      const height = el.clientHeight;
-      if (width > 0 && height > 0) setFrame(frameImage({ width, height }, SPLASH, subject));
+      const box = { width: el.clientWidth, height: el.clientHeight };
+      if (box.width <= 0 || box.height <= 0) return;
+      const own = isPhoneCard(box) ? undefined : large;
+      setFrame(frameImage(box, SPLASH, subject, own?.target ?? targetFor(box), own?.maxZoom ?? MAX_ZOOM));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -26,7 +28,7 @@ function useFrame(ref: RefObject<HTMLElement | null>, subject: Point | undefined
     return () => {
       observer.disconnect();
     };
-  }, [ref, subject]);
+  }, [ref, subject, large]);
   return frame;
 }
 
@@ -69,7 +71,7 @@ const mono = (name: string): string => {
 export function ModeCard({ mode, priority = false, draftCount }: ModeCardProps) {
   const [failed, setFailed] = useState(false);
   const cardRef = useRef<HTMLAnchorElement>(null);
-  const frame = useFrame(cardRef, mode.thumbs ? undefined : mode.subject);
+  const frame = useFrame(cardRef, mode);
   const hasDraft = draftCount !== undefined && draftCount > 0;
   return (
     <Link ref={cardRef} to={modeHref(mode)} className={`los-mode${VARIANT[mode.id] ?? ''}`} data-mode={mode.id}>

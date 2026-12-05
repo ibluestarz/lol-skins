@@ -137,8 +137,8 @@ test.describe('home', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
-  // T21 (retour du 04/12) : le visage de chaque illustration reste dans la carte et, sur les cartes basses (téléphone,
-  // bandeau Skin Rarity), à droite du texte.
+  // T21 (retour du 04/12) : le visage de chaque illustration reste dans la carte et, sur téléphone, à droite du texte.
+  // Le bandeau Skin Rarity, sans zoom depuis le retour du 05/12, garde le visage où l'illustration le met (≈ 55 %).
   test('every illustration keeps the face in the card, clear of the text on low cards', async ({ page }) => {
     await page.goto('/');
     const subjects = await import('../../src/home/modes.ts').then((m) => new Map(m.MODES.filter((x) => x.subject).map((x) => [x.id, x.subject])));
@@ -158,7 +158,7 @@ test.describe('home', () => {
       expect(fx, id).toBeLessThan(r.cw * 0.94);
       expect(fy, id).toBeGreaterThan(r.ch * 0.06);
       expect(fy, id).toBeLessThan(r.ch * 0.94);
-      if (r.ch <= 160) expect(fx, id).toBeGreaterThan(r.cw * 0.58);
+      if (r.ch <= 160) expect(fx, id).toBeGreaterThan(r.cw * (r.cw < 600 ? 0.58 : 0.45));
       // Jamais de bord vide.
       expect(r.l).toBeLessThanOrEqual(0.5);
       expect(r.t).toBeLessThanOrEqual(0.5);
