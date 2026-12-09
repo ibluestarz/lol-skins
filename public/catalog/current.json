@@ -1,14 +1,14 @@
 {
   "schemaVersion": 2,
-  "version": "16.23.1",
-  "cdragonPatch": "16.23",
+  "version": "16.24.1",
+  "cdragonPatch": "16.24",
   "locale": "en_US",
-  "syncedAt": "2026-11-29T22:04:05.952Z",
-  "contentHash": "sha256-530bbac3bb69e05317d75b80c3e8bfa3530c84e04992e978d01d308fd5c8b0e0",
-  "path": "/catalog-files/530bbac3bb69e053.json",
+  "syncedAt": "2026-12-09T08:50:17.277Z",
+  "contentHash": "sha256-8280a58f9e0ee87f3c87c1a2ad82622c9aa3daddd2453a22649e9da49acee5b8",
+  "path": "/catalog-files/8280a58f9e0ee87f.json",
   "totals": {
     "champions": 173,
-    "skins": 2145,
+    "skins": 2149,
     "bases": 173,
     "lines": 107
   },
@@ -16,13 +16,13 @@
     "mapValidatedAt": "2026-11-27",
     "mapPatch": "16.23",
     "namesVerified": true,
-    "nonBaseSkins": 1972,
-    "mappedSkins": 1972,
+    "nonBaseSkins": 1976,
+    "mappedSkins": 1976,
     "coverage": 1,
     "unknownLines": []
   },
   "previous": {
     "version": "16.23.1",
-    "contentHash": "sha256-0cf65bb38567506587e76fd51140e134a7fd0dd422be9aabde98768bd7c9e755"
+    "contentHash": "sha256-530bbac3bb69e05317d75b80c3e8bfa3530c84e04992e978d01d308fd5c8b0e0"
   }
 }

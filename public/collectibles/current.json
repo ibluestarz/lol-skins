@@ -1,34 +1,34 @@
 {
   "schemaVersion": 1,
-  "cdragonPatch": "16.23",
+  "cdragonPatch": "16.24",
   "emote": {
-    "path": "/collectibles-files/805e82c9fa947b97.json",
-    "contentHash": "sha256-805e82c9fa947b9766a35bc71fdbe4a6240aff5f121eaa4159780accff0c9899",
-    "total": 2444,
+    "path": "/collectibles-files/83b1e2a3ab2c824d.json",
+    "contentHash": "sha256-83b1e2a3ab2c824dbf2fbf7b900545011d54377ff7b6180fc351ff0bc8f2b68e",
+    "total": 2458,
     "withRarity": 0,
     "withTeam": 618,
-    "withAdded": 2444
+    "withAdded": 2458
   },
   "icon": {
-    "path": "/collectibles-files/33ecd4606a2dc7ca.json",
-    "contentHash": "sha256-33ecd4606a2dc7cace0caa0ca883f249e7f209dcf9b04cf596796653392016e4",
-    "total": 5128,
-    "withRarity": 5002,
+    "path": "/collectibles-files/92a72e268b2adeff.json",
+    "contentHash": "sha256-92a72e268b2adeff20385b612805d3e38cfadc295c1be4a4f7dcb8047d412d69",
+    "total": 5147,
+    "withRarity": 5021,
     "withTeam": 1299,
-    "withAdded": 5102
+    "withAdded": 5121
   },
   "item": {
-    "path": "/collectibles-files/81a808feb16b26c1.json",
-    "contentHash": "sha256-81a808feb16b26c154560e22ec358529309405700c5909a97d2a0128daa8c2eb",
+    "path": "/collectibles-files/517ce502d28aa03f.json",
+    "contentHash": "sha256-517ce502d28aa03f87356e190d46a75c387f6ef836f02af73df7b13e20b176a6",
     "total": 712,
     "withRarity": 0,
     "withTeam": 0,
     "withAdded": 712
   },
   "releases": {
-    "path": "/collectibles-files/6fa7a556cb404316.json",
-    "contentHash": "sha256-6fa7a556cb404316fdd2324b202b41aec99fc159518509bb3bef487bd5a5cd9d",
-    "skins": 874,
+    "path": "/collectibles-files/7e200103e321fa37.json",
+    "contentHash": "sha256-7e200103e321fa370e77204c74719047ba4806ddb1897e91665d07c7d94a8c0a",
+    "skins": 878,
     "champions": 173
   }
 }

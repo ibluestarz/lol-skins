@@ -1,6 +1,6 @@
 # Familles : calcul contre liste cible
 
-Généré par `pnpm catalog:check-families`. Ne pas éditer à la main. Catalogue `16.23.1` (`public/catalog/current.json`) contre `data/target-families.json` (Liste fournie par le porteur du projet le 27/11/2026 (ticket T06), en remplacement du fichier cité par le ticket, absent du dépôt.). Règle : une famille est proposée à partir de 6 champions distincts, ou si elle est `pinned` (docs/familles-cibles.md).
+Généré par `pnpm catalog:check-families`. Ne pas éditer à la main. Catalogue `16.24.1` (`public/catalog/current.json`) contre `data/target-families.json` (Liste fournie par le porteur du projet le 27/11/2026 (ticket T06), en remplacement du fichier cité par le ticket, absent du dépôt.). Règle : une famille est proposée à partir de 6 champions distincts, ou si elle est `pinned` (docs/familles-cibles.md).
 
 ## Synthèse
 
@@ -104,9 +104,9 @@ Aucun écart : chaque famille cible est présente et proposée, et aucune autre 
 | Sentinels of Light | `sentinels-of-light` | 8 | 8 |  | ✔ |
 | Shan Hai Scrolls | `shan-hai-scrolls` | 8 | 8 |  | ✔ |
 | Silver Age | `silver-age` | 14 | 13 |  | ✔ |
-| Snow Day | `snow-day` | 7 | 7 |  | ✔ |
+| Snow Day | `snow-day` | 8 | 8 |  | ✔ |
 | Snow Moon | `snow-moon` | 6 | 6 |  | ✔ |
-| Snowdown Showdown | `snowdown-showdown` | 20 | 20 |  | ✔ |
+| Snowdown Showdown | `snowdown-showdown` | 21 | 21 |  | ✔ |
 | Soccer Cup | `soccer-cup` | 11 | 11 |  | ✔ |
 | Soul Fighter | `soul-fighter` | 12 | 10 |  | ✔ |
 | Space Groove | `space-groove` | 18 | 16 |  | ✔ |
@@ -119,10 +119,10 @@ Aucun écart : chaque famille cible est présente et proposée, et aucune autre 
 | Toy Box | `toy-box` | 12 | 12 |  | ✔ |
 | Trick-or-Treat | `trick-or-treat` | 22 | 22 |  | ✔ |
 | Vandal | `vandal` | 6 | 6 |  | ✔ |
-| Victorious | `victorious` | 22 | 22 |  | ✔ |
+| Victorious | `victorious` | 23 | 23 |  | ✔ |
 | Warden | `warden` | 6 | 6 |  | ✔ |
 | Winter Sports | `winter-sports` | 8 | 8 |  | ✔ |
-| Winter Wonder | `winter-wonder` | 15 | 15 |  | ✔ |
+| Winter Wonder | `winter-wonder` | 16 | 16 |  | ✔ |
 | Winterblessed | `winterblessed` | 17 | 15 |  | ✔ |
 | Wonders of the World | `wonders-of-the-world` | 19 | 16 |  | ✔ |
 | World Champions | `world-champions` | 84 | 72 |  | ✔ |
