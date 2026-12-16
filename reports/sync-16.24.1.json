@@ -1,19 +1,17 @@
 {
   "generatedBy": "scripts/sync-catalog.ts",
-  "status": "published",
+  "status": "unchanged",
   "version": "16.24.1",
   "cdragonPatch": "16.24",
   "locale": "en_US",
-  "startedAt": "2026-12-09T08:49:41.765Z",
-  "finishedAt": "2026-12-09T08:50:17.280Z",
+  "startedAt": "2026-12-16T05:26:46.317Z",
+  "finishedAt": "2026-12-16T05:26:47.282Z",
   "durationsMs": {
-    "resolve": 88,
-    "fetch": 1530,
-    "build": 93,
-    "validate": 46,
-    "images": 33755,
-    "write": 3,
-    "total": 35515
+    "resolve": 222,
+    "fetch": 547,
+    "build": 130,
+    "validate": 57,
+    "total": 964
   },
   "sources": {
     "versions": "https://ddragon.leagueoflegends.com/api/versions.json",
@@ -23,10 +21,7 @@
     "cdSkinlines": "https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/default/v1/skinlines.json"
   },
   "contentHash": "sha256-8280a58f9e0ee87f3c87c1a2ad82622c9aa3daddd2453a22649e9da49acee5b8",
-  "previous": {
-    "version": "16.23.1",
-    "contentHash": "sha256-530bbac3bb69e05317d75b80c3e8bfa3530c84e04992e978d01d308fd5c8b0e0"
-  },
+  "previous": null,
   "totals": {
     "ddEntries": 9328,
     "chromas": 7179,
@@ -63,13 +58,7 @@
     "champions": 173,
     "nonBase": 1976
   },
-  "images": {
-    "checked": 4305,
-    "ok": 4298,
-    "overridden": 7,
-    "failed": 0,
-    "staleOverrides": []
-  },
+  "images": null,
   "familiesCoverage": {
     "mapValidatedAt": "2026-11-27",
     "mapPatch": "16.23",
@@ -82,20 +71,12 @@
   "diff": {
     "championsAdded": [],
     "championsRemoved": [],
-    "skinsAdded": [
-      83059,
-      92073,
-      106038,
-      267069
-    ],
+    "skinsAdded": [],
     "skinsRemoved": [],
-    "skinDelta": 0.0018648018648018648
+    "skinDelta": 0
   },
   "written": [
-    "reports/reconcile-16.24.1.json",
-    "public/catalog/16.24.1/catalog.json",
-    "public/catalog-files/8280a58f9e0ee87f.json",
-    "public/catalog/current.json"
+    "reports/reconcile-16.24.1.json"
   ],
   "warnings": [],
   "errors": []
