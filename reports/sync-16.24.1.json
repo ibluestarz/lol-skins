@@ -4,14 +4,14 @@
   "version": "16.24.1",
   "cdragonPatch": "16.24",
   "locale": "en_US",
-  "startedAt": "2026-12-16T23:40:00.850Z",
-  "finishedAt": "2026-12-16T23:40:01.611Z",
+  "startedAt": "2026-12-18T17:11:27.228Z",
+  "finishedAt": "2026-12-18T17:11:27.632Z",
   "durationsMs": {
-    "resolve": 235,
-    "fetch": 370,
-    "build": 101,
-    "validate": 52,
-    "total": 760
+    "resolve": 77,
+    "fetch": 172,
+    "build": 111,
+    "validate": 40,
+    "total": 404
   },
   "sources": {
     "versions": "https://ddragon.leagueoflegends.com/api/versions.json",
